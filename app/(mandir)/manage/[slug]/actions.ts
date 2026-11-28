@@ -401,6 +401,7 @@ export type ConnectState = {
     outcome: "found" | "none" | "blocked";
     found: number;
     published: number;
+    updated: number;
     queued: number;
     posters: number;
     readingPosters: number;
@@ -419,6 +420,9 @@ export async function connectWebsite(
   if (!website) return { error: "address" };
   const autoPublish = formData.get("auto_publish") === "on";
   const readPosters = formData.get("read_posters") === "on";
+  // "Check my website now" on a connected website keeps its settings; the
+  // first connection records whether they chose to publish straight away.
+  const again = formData.get("again") === "1";
 
   const user = await getCurrentUser();
   const supabase = await createSessionClient();
@@ -453,9 +457,11 @@ export async function connectWebsite(
     auto_publish: autoPublish,
     read_posters: readPosters,
   };
-  const { error } = await supabase
-    .from("website_connections")
-    .upsert({ ...connection, connected_by: user.id });
+  const { error } = await supabase.from("website_connections").upsert({
+    ...connection,
+    connected_by: user.id,
+    ...(again ? {} : { auto_publish_chosen: autoPublish }),
+  });
   if (error) return { error: "failed" };
 
   // Toran's own access publishes and queues, as the nightly job does.
@@ -467,6 +473,7 @@ export async function connectWebsite(
         outcome: result.outcome,
         found: result.events.length,
         published: 0,
+        updated: 0,
         queued: 0,
         posters: result.documents.length,
         readingPosters: 0,
@@ -499,6 +506,7 @@ export async function connectWebsite(
       outcome: summary.outcome === "unreachable" ? "none" : summary.outcome,
       found: summary.found,
       published: summary.published,
+      updated: summary.updated,
       queued: summary.queued,
       posters: summary.posters,
       readingPosters: reading.length,
@@ -527,6 +535,7 @@ export async function saveWebsiteSettings(formData: FormData) {
     .from("website_connections")
     .update({
       auto_publish: formData.get("auto_publish") === "on",
+      auto_publish_chosen: true,
       read_posters: formData.get("read_posters") === "on",
     })
     .eq("mandir_id", mandir.id);

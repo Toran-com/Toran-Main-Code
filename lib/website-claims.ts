@@ -38,10 +38,14 @@ export function newEvents(
     .slice(0, MAX_NEW);
 }
 
+// "toQueue" is what to put in the review queue, when it isn't everything
+// the check found (a connected website publishes and follows the rest:
+// lib/website-sync.ts).
 export async function recordWebsiteCheck(
   db: SupabaseClient<Database>,
   mandir: { id: string; website: string },
   result: CheckResult,
+  toQueue: FoundEvent[] = result.events,
 ): Promise<{ added: number } | null> {
   const { data: existing } = await db
     .from("sources")
@@ -61,7 +65,7 @@ export async function recordWebsiteCheck(
   }
   if (!sourceId) return null;
 
-  const added = await queueFound(db, mandir, sourceId, result.events);
+  const added = await queueFound(db, mandir, sourceId, toQueue);
   if (added === null) return null;
 
   await db

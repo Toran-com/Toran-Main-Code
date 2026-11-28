@@ -93,6 +93,7 @@ import {
   updatePracticalDetails,
 } from "./actions";
 import { WebsiteConnectForm } from "@/components/website-connect";
+import { TRUST_TO_EARN } from "@/lib/website-trust";
 import { ApiKeyMaker } from "@/components/api-keys";
 import { EVENTS_API_PATH } from "@/lib/events-api";
 
@@ -231,7 +232,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
   const { data: connection } = await supabase!
     .from("website_connections")
     .select(
-      "website, auto_publish, read_posters, last_checked_at, last_outcome, last_found, last_published, last_queued, last_posters, help_asked_at",
+      "website, auto_publish, auto_publish_chosen, auto_publish_earned_at, trust_streak, read_posters, last_checked_at, last_outcome, last_found, last_published, last_updated, last_cancelled, last_queued, last_posters, last_suspicious_at, help_asked_at",
     )
     .eq("mandir_id", mandir.id)
     .maybeSingle();
@@ -1625,6 +1626,12 @@ function ConnectWebsite({
     last_published: number | null;
     last_queued: number | null;
     last_posters: number | null;
+    last_updated: number | null;
+    last_cancelled: number | null;
+    last_suspicious_at: string | null;
+    auto_publish_chosen: boolean;
+    auto_publish_earned_at: string | null;
+    trust_streak: number;
     help_asked_at: string | null;
   } | null;
   forwardTo: string | null;
@@ -1687,6 +1694,12 @@ function ConnectWebsite({
                   n(connection.last_published)
                     ? `${n(connection.last_published)} added to your page`
                     : "",
+                  n(connection.last_updated)
+                    ? `${n(connection.last_updated)} changed to match it`
+                    : "",
+                  n(connection.last_cancelled)
+                    ? `${n(connection.last_cancelled)} cancelled (gone from your website)`
+                    : "",
                   n(connection.last_queued)
                     ? `${n(connection.last_queued)} waiting for you`
                     : "",
@@ -1705,6 +1718,28 @@ function ConnectWebsite({
           <p className="text-muted">Toran reads it tonight.</p>
         )}
       </div>
+      {connection.last_suspicious_at &&
+        connection.last_suspicious_at === connection.last_checked_at && (
+          <p className="border-marigold bg-marigold/10 rounded-2xl border-l-4 p-4">
+            Your website looked different from before last time, with far fewer
+            events, so Toran didn&apos;t cancel anything. If you&apos;ve rebuilt
+            your website, press &ldquo;Check my website now&rdquo;.
+          </p>
+        )}
+      {connection.auto_publish && connection.auto_publish_earned_at ? (
+        <p>
+          Toran now puts your website&apos;s new events on Toran straight away:
+          it was right {TRUST_TO_EARN} times in a row.
+        </p>
+      ) : !connection.auto_publish && !connection.auto_publish_chosen ? (
+        <p>
+          New events from your website wait for you to check. Once you&apos;ve
+          published {TRUST_TO_EARN} just as Toran read them, it will publish
+          them straight away ({Math.min(connection.trust_streak, TRUST_TO_EARN)}{" "}
+          of {TRUST_TO_EARN} so far). Changes and cancellations on your website
+          follow automatically.
+        </p>
+      ) : null}
       {connection.last_checked_at &&
         !n(connection.last_found) &&
         !n(connection.last_posters) &&

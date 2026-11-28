@@ -815,6 +815,14 @@ are read with AI and wait to be checked. Nothing to switch on: it uses
 Connections are in the `website_connections` table, posters already read
 in `website_reads`.
 
+After that, Toran keeps the page in step with the website every night
+(`lib/website-sync.ts`, decision 0033): changes and cancellations there
+follow on Toran (cancellations after two nights), repeating calendar
+events are read properly, and events the committee changed on Toran are
+left alone. New connections check first; Toran publishes straight away
+once it's been right ten times in a row, unless the committee chose. Which
+Toran event each website event became is in the `website_events` table.
+
 Under "For web developers" on the same card, a committee can make a key
 for its own system instead, with the instructions at
 `/for-mandirs/events-api`. Keys (hashes only) are in `mandir_api_keys`,
