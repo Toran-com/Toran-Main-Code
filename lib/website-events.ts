@@ -37,6 +37,9 @@ export type FoundEvent = {
   // One event a website lists date by date (every Sunday's love feast as
   // its own listing): the ids of those listings (lib/website-series.ts).
   members?: string[];
+  // When the website says it last changed the event (an ISO time), if it
+  // says: how soon a change there reached Toran (decision 0034).
+  modifiedAt?: string;
 };
 
 // ---- Cleaning text -----------------------------------------------------------
@@ -187,7 +190,25 @@ type RawEvent = {
   cost?: string;
   ticketsUrl?: string;
   repeat?: SourceRepeat;
+  modifiedAt?: string;
 };
+
+// A time a website gives for when it changed an event, as an ISO time:
+// "20261111T155642Z" (a calendar), "2026-11-11 15:56:42" (the Events
+// Calendar plugin, in UTC), "2026-11-11T15:56:42+00:00" (JSON-LD).
+export function changedTime(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const v = value.trim();
+  const ics = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/.exec(v);
+  const iso = ics
+    ? `${ics[1]}-${ics[2]}-${ics[3]}T${ics[4]}:${ics[5]}:${ics[6]}Z`
+    : /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(v)
+      ? `${v.replace(" ", "T")}Z`
+      : v;
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(iso)) return undefined;
+  const at = Date.parse(iso);
+  return Number.isNaN(at) ? undefined : new Date(at).toISOString();
+}
 
 // An end time on the start's own day, after the start; otherwise none.
 function endOn(
@@ -246,6 +267,7 @@ function finish(raw: RawEvent): FoundEvent | null {
     event.ticketsUrl = raw.ticketsUrl.slice(0, 300);
   }
   if (raw.repeat) event.repeat = raw.repeat;
+  if (raw.modifiedAt) event.modifiedAt = raw.modifiedAt;
   return event;
 }
 
@@ -382,6 +404,7 @@ export function eventsFromJsonLd(html: string, pageUrl: string): FoundEvent[] {
             endTime: endOn(start, end),
             location: placeOf(obj.location),
             ...offerOf(obj.offers, pageUrl),
+            modifiedAt: changedTime(obj.dateModified),
           })
         : null;
       if (event) found.push(event);
@@ -602,6 +625,7 @@ export function eventsFromTribeApi(json: string, base: string): FoundEvent[] {
       location: venue,
       cost: text(e.cost) || undefined,
       ticketsUrl: linkOf(e.website, base) || undefined,
+      modifiedAt: changedTime(e.modified_utc),
     });
     return event ? [event] : [];
   });
@@ -808,6 +832,7 @@ export function eventsFromIcs(
       endTime: endOn(start, end),
       location: unescapeIcs(one(item, "LOCATION")?.value ?? ""),
       repeat,
+      modifiedAt: changedTime(one(item, "LAST-MODIFIED")?.value),
     });
     if (event) found.push(event);
   }

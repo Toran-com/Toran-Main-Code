@@ -75,6 +75,13 @@ export const OPS_GROUPS: { label: string; tools: OpsTool[] }[] = [
         icon: "globe",
       },
       {
+        href: "/ops/accuracy",
+        label: "Accuracy",
+        about:
+          "How often what Toran reads goes live as read, and how soon websites' changes reach it.",
+        icon: "target",
+      },
+      {
         href: "/ops/festivals",
         label: "Festival dates",
         about: "The festival calendar every page uses.",

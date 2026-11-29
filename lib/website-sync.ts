@@ -402,7 +402,15 @@ export async function applySync(
     autoPublish,
     suspicious,
     now = new Date(),
-  }: { autoPublish: boolean; suspicious: boolean; now?: Date },
+    lastRead = null,
+  }: {
+    autoPublish: boolean;
+    suspicious: boolean;
+    now?: Date;
+    // When Toran last read this website: a change there since then is
+    // one it was waiting for, and how soon it followed is measured.
+    lastRead?: string | null;
+  },
 ): Promise<SyncResult> {
   const today = londonDate(now);
   const { data: mandir } = await db
@@ -466,6 +474,30 @@ export async function applySync(
     merged: 0,
   };
   const byKey = new Map(mappings.map((m) => [m.key, m]));
+  // What Toran changed to follow the website, and when the website changed
+  // it (decision 0034).
+  const changes: {
+    mandir_id: string;
+    kind: "added" | "changed" | "cancelled";
+    changed_at: string | null;
+    seen_at: string;
+  }[] = [];
+  const noteChange = (
+    kind: "added" | "changed" | "cancelled",
+    found?: FoundEvent,
+  ) =>
+    changes.push({
+      mandir_id: mandirId,
+      kind,
+      changed_at:
+        found?.modifiedAt &&
+        lastRead &&
+        found.modifiedAt > lastRead &&
+        found.modifiedAt <= now.toISOString()
+          ? found.modifiedAt
+          : null,
+      seen_at: now.toISOString(),
+    });
   for (const action of plan) {
     switch (action.type) {
       case "create": {
@@ -496,6 +528,7 @@ export async function applySync(
         await skipDates(db, saved.id, action.found);
         await remember(db, mandirId, action.key, saved.id, action.found);
         result.created += 1;
+        noteChange("added", action.found);
         break;
       }
       case "queue":
@@ -516,6 +549,7 @@ export async function applySync(
         await skipDates(db, action.eventId, action.found);
         await remember(db, mandirId, action.key, action.eventId, action.found);
         result.updated += 1;
+        noteChange("changed", action.found);
         break;
       }
       case "adopt": {
@@ -566,6 +600,7 @@ export async function applySync(
                 .eq("id", action.eventId);
               await skipDates(db, action.eventId, action.found);
               result.updated += 1;
+              noteChange("changed", action.found);
             }
           }
         }
@@ -624,10 +659,12 @@ export async function applySync(
           .eq("mandir_id", mandirId)
           .eq("source_key", action.key);
         result.cancelled += 1;
+        noteChange("cancelled");
         break;
       }
     }
   }
+  if (changes.length) await db.from("website_changes").insert(changes);
   return result;
 }
 
