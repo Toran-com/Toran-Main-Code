@@ -1,0 +1,17 @@
+{
+ "slug": "highgate-hill-murugan-temple-archway",
+ "website": "https://highgatehillmurugan.org/",
+ "savedAt": "2026-11-29T10:53:41.051Z",
+ "responses": {
+  "https://highgatehillmurugan.org/robots.txt": {
+   "status": 200,
+   "type": "text/plain",
+   "body": "User-agent: *\nAllow: /\n\nSitemap: https://highgatehillmurugan.org/sitemap.xml"
+  },
+  "https://highgatehillmurugan.org/": {
+   "status": 200,
+   "type": "text/html",
+   "body": "<!doctype html>\n<meta name=\"generator\" content=\"Framer 45ee59f\">\n<link rel=\"canonical\" href=\"https://highgatehillmurugan.org/\">\n<link href=\"https://framerusercontent.com/images/AIFJvUs6Uo9Y1omBPbDhs6acYvg.png\" rel=\"icon\">\n<link rel=\"apple-touch-icon\" href=\"https://framerusercontent.com/images/AIFJvUs6Uo9Y1omBPbDhs6acYvg.png\">\n<link href=\"https://fonts.gstatic.com\" rel=\"preconnect\">\n<script src=\"https://events.framer.com/script?v=2\">\n<a href=\"./\"></a>\n<a href=\"./history\"></a>\n<a href=\"./management\"></a>\n<a href=\"./gallery\"></a>\n<a href=\"./membership\"></a>\n<a href=\"./services\"></a>\n<a href=\"./contact-us\"></a>\n<a href=\"https://framerusercontent.com/assets/jWMvMwedyBBmIpKJSis4II3K1LY.pdf\"></a>\n<a href=\"./#more-info\"></a>\n<a href=\"https://www.google.com/search?q=200A+Archway+Rd%2C+London+N6+5BA+United+Kingdom&amp;oq=200A+Archway+Rd%2C+London+N6+5BA+United+Kingdom&amp;gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIHCAEQABjvBTIKCAIQABiABBiiBDIKCAMQABiABBiiBDIKCAQQABiABBiiBDIHCAUQABjvBdIBBzM4NmowajeoAgCwAgA&amp;sourceid=chrome&amp;ie=UTF-8\"></a>\n<a href=\"https://web.archive.org/web/20250629105225/https://www.google.co.uk/maps/place/Highgate+Hill+Murugan+Temple/@51.573562,-0.140805,16z/data=!4m6!3m5!1s0x48761bb4b18122bb:0xfd405aa039d04f1!8m2!3d51.5734319!4d-0.1405911!16s%2Fg%2F1td582nt?hl=en\"></a>\n<a href=\"https://huex.io/\"></a>\n<link rel=\"modulepreload\" href=\"https://framerusercontent.com/sites/7vep50CD6fO5eYjaQEnuw7/rolldown-runtime.Bi-D_2cA.mjs\">\n<link rel=\"modulepreload\" href=\"https://framerusercontent.com/sites/7vep50CD6fO5eYjaQEnuw7/react.9bCZLW43.mjs\">\n<link rel=\"modulepreload\" href=\"https://framerusercontent.com/sites/7vep50CD6fO5eYjaQEnuw7/motion.B_7aYKz0.mjs\">\n<link rel=\"modulepreload\" href=\"https://framerusercontent.com/sites/7vep50CD6fO5eYjaQEnuw7/framer.CrnWNXRr.mjs\">\n<link rel=\"modulepreload\" href=\"https://framerusercontent.com/sites/7vep50CD6fO5eYjaQEnuw7/pz8hqEMRS.B77A-rSY.mjs\">\n<link rel=\"modulepreload\" href=\"https://framerusercontent.com/sites/7vep50CD6fO5eYjaQEnuw7/shared-lib.C-cmSJcE.mjs\">\n<link rel=\"modulepreload\" href=\"https://framerusercontent.com/sites/7vep50CD6fO5eYjaQEnuw7/mpvJL-VqM4bLw_t9-qlEJ_xDuAhA6nB17TlrEhF72gA.CemkRAJf.mjs\">\n<link rel=\"modulepreload\" href=\"https://framerusercontent.com/sites/7vep50CD6fO5eYjaQEnuw7/Download.B3IWZ14a.mjs\">\n<link rel=\"modulepreload\" href=\"https://framerusercontent.com/sites/7vep50CD6fO5eYjaQEnuw7/S4bfsQJiw.CJjbxFT_.mjs\">\n<link rel=\"modulepreload\" href=\"https://framerusercontent.com/sites/7vep50CD6fO5eYjaQEnuw7/vFIjQGs4T.DYAXmIPo.mjs\">\n<link rel=\"modulepreload\" href=\"https://framerusercontent.com/sites/7vep50CD6fO5eYjaQEnuw7/o2BQIbetv.BK0HRuRl.mjs\">\n<link rel=\"modulepreload\" href=\"https://framerusercontent.com/sites/7vep50CD6fO5eYjaQEnuw7/7QXVj3eg1nmqRezXr9hCNmCk2sXHLLfM3d7nHvbWeHU.CLf3Y_Dh.mjs\">\n<script type=\"module\" src=\"https://framerusercontent.com/sites/7vep50CD6fO5eYjaQEnuw7/script_main.BgeKirWV.mjs\">\n"
+  }
+ }
+}

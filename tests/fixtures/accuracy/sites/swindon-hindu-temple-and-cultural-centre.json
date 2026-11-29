@@ -1,0 +1,15 @@
+{
+ "slug": "swindon-hindu-temple-and-cultural-centre",
+ "website": "https://swindonhindutemple.org.uk/",
+ "savedAt": "2026-11-29T10:56:58.034Z",
+ "responses": {
+  "https://swindonhindutemple.org.uk/robots.txt": {
+   "status": 503,
+   "type": "text/plain"
+  },
+  "https://swindonhindutemple.org.uk/": {
+   "status": 503,
+   "type": "text/plain"
+  }
+ }
+}

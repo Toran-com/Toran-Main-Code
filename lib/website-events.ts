@@ -12,7 +12,11 @@
 
 import { type EventKind, guessKind } from "@/lib/event-kinds";
 import { londonDate, londonTime } from "@/lib/format";
-import { repeatFromIcs, type SourceRepeat } from "@/lib/website-repeat";
+import {
+  nextDateOf,
+  repeatFromIcs,
+  type SourceRepeat,
+} from "@/lib/website-repeat";
 
 export type FoundEvent = {
   title: string;
@@ -187,7 +191,28 @@ type RawEvent = {
   cost?: string;
   ticketsUrl?: string;
   repeat?: SourceRepeat;
+  // An event over several whole days (a month-long book marathon, three
+  // days of a festival): its last day.
+  lastDate?: string;
 };
+
+// The last day of an event over whole days: "2026-11-27" to "2026-12-24",
+// or midnight to 23:59 (or to the next midnight) days later.
+function lastWholeDay(
+  start: { date: string; time: string },
+  end: { date: string; time: string } | null,
+): string | undefined {
+  if (!end || end.date <= start.date) return undefined;
+  if (start.time && start.time !== "00:00") return undefined;
+  if (!end.time || end.time >= "23:59") return end.date;
+  if (end.time === "00:00") return dayBefore(end.date);
+  return undefined;
+}
+
+const dayBefore = (date: string) =>
+  new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000)
+    .toISOString()
+    .slice(0, 10);
 
 // An end time on the start's own day, after the start; otherwise none.
 function endOn(
@@ -246,6 +271,20 @@ function finish(raw: RawEvent): FoundEvent | null {
     event.ticketsUrl = raw.ticketsUrl.slice(0, 300);
   }
   if (raw.repeat) event.repeat = raw.repeat;
+  // Every day from the first to the last (Toran's "every day until").
+  else if (
+    raw.lastDate &&
+    raw.lastDate > raw.date &&
+    (!raw.time || raw.time === "00:00")
+  ) {
+    event.repeat = {
+      choice: "daily",
+      first: raw.date,
+      until: raw.lastDate,
+      skipped: [],
+      source: `span|${raw.date}|${raw.lastDate}`,
+    };
+  }
   return event;
 }
 
@@ -382,6 +421,7 @@ export function eventsFromJsonLd(html: string, pageUrl: string): FoundEvent[] {
             endTime: endOn(start, end),
             location: placeOf(obj.location),
             ...offerOf(obj.offers, pageUrl),
+            lastDate: lastWholeDay(start, end),
           })
         : null;
       if (event) found.push(event);
@@ -602,6 +642,7 @@ export function eventsFromTribeApi(json: string, base: string): FoundEvent[] {
       location: venue,
       cost: text(e.cost) || undefined,
       ticketsUrl: linkOf(e.website, base) || undefined,
+      lastDate: e.all_day === true && end ? end.date : undefined,
     });
     return event ? [event] : [];
   });
@@ -674,6 +715,11 @@ export function eventsFromFeed(json: string, origin: string): FoundEvent[] {
       time: e.is_all_day === true ? "" : startTime,
       key: slug ? `feed:${slug}` : undefined,
       endTime: e.is_all_day === true ? "" : endTime,
+      lastDate:
+        typeof e.end_date === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(e.end_date.trim())
+          ? e.end_date.trim()
+          : undefined,
       summary: described || other,
       link: slug
         ? (absolute(`/events/${encodeURIComponent(slug)}`, origin) ?? origin)
@@ -788,9 +834,16 @@ export function eventsFromIcs(
         ...(moved.get(uid) ?? []),
       ]);
       const repeated = repeatFromIcs(rule, start.date, today, skipped);
-      if (!repeated) continue; // every date has passed
-      date = repeated.first;
-      if (repeated.choice !== "none") repeat = repeated;
+      if (repeated) {
+        date = repeated.first;
+        if (repeated.choice !== "none") repeat = repeated;
+      } else {
+        // One Toran can't show as a repeat (once a year, say): its next
+        // date. None left: every date has passed.
+        const next = nextDateOf(rule, start.date, today, skipped);
+        if (!next) continue;
+        date = next;
+      }
     }
     const event = finish({
       title: unescapeIcs(summary),
@@ -808,6 +861,11 @@ export function eventsFromIcs(
       endTime: endOn(start, end),
       location: unescapeIcs(one(item, "LOCATION")?.value ?? ""),
       repeat,
+      // A date-only end is the day after the last.
+      lastDate:
+        !rule && !start.time && end && !end.time
+          ? dayBefore(end.date)
+          : undefined,
     });
     if (event) found.push(event);
   }
@@ -1013,23 +1071,59 @@ export function mentionsDates(html: string): boolean {
 
 // Lines in a mandir's calendar that say when to end a fast, not an event
 // to go to: "Break fast 07:10 (sunrise) - 10:15", "Fasting till noon",
-// "Parana". A breakfast that is an event ("Charity breakfast") stays.
+// "(Fast till noon) for Sri Advaita Acarya Appearance", "Parana". A breakfast that is an event ("Charity breakfast") stays.
 const FAST_NOTE =
-  /^\s*(?:break\s?fast\b.*\d{1,2}[:.]\d{2}|fast(?:ing)?\s+(?:till|until)\b|parana\b)/i;
+  /^[\s(]*(?:break\s?fast\b.*\d{1,2}[:.]\d{2}|fast(?:ing)?\s+(?:till|until)\b|parana\b)/i;
 
 // Upcoming events only (today to two years ahead), one per title and day,
 // leaving out notes about fasting.
 export function upcoming(events: FoundEvent[], now = new Date()): FoundEvent[] {
   const today = londonDate(now);
   const latest = londonDate(new Date(now.getTime() + 2 * 366 * 86_400_000));
-  const seen = new Set<string>();
-  return events.filter((e) => {
-    const key = `${e.title.toLowerCase()}|${e.date}`;
-    if (FAST_NOTE.test(e.title)) return false;
-    if (e.date < today || e.date > latest || seen.has(key)) return false;
-    seen.add(key);
-    return true;
+  // An event over several days that has already begun is on from today.
+  const current = events.flatMap((e): FoundEvent[] => {
+    if (!e.repeat?.source.startsWith("span|") || e.date >= today) return [e];
+    if (e.repeat.until < today) return [];
+    if (e.repeat.until === today) {
+      const { repeat: _done, ...rest } = e;
+      return [{ ...rest, date: today }];
+    }
+    return [{ ...e, date: today, repeat: { ...e.repeat, first: today } }];
   });
+  const kept = new Map<string, FoundEvent>();
+  const out: FoundEvent[] = [];
+  for (const e of current) {
+    const key = `${e.title.toLowerCase()}|${e.date}`;
+    if (FAST_NOTE.test(e.title)) continue;
+    if (e.date < today || e.date > latest) continue;
+    const first = kept.get(key);
+    // The same event twice (an events plugin and its calendar): once, with
+    // what either says.
+    if (first) fillFrom(first, e);
+    else {
+      const copy = { ...e };
+      kept.set(key, copy);
+      out.push(copy);
+    }
+  }
+  return out;
+}
+
+// Fills in what one copy of an event leaves out from another copy of it:
+// the start time (and its end), the end, the place, the price, where to
+// book.
+export function fillFrom(one: FoundEvent, other: FoundEvent): FoundEvent {
+  if (!one.time && other.time && other.date === one.date) {
+    one.time = other.time;
+    if (other.endTime) one.endTime = other.endTime;
+  }
+  if (!one.endTime && other.endTime && other.time === one.time) {
+    one.endTime = other.endTime;
+  }
+  if (!one.location && other.location) one.location = other.location;
+  if (!one.cost && other.cost) one.cost = other.cost;
+  if (!one.ticketsUrl && other.ticketsUrl) one.ticketsUrl = other.ticketsUrl;
+  return one;
 }
 
 // ---- robots.txt --------------------------------------------------------------

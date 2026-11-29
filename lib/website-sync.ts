@@ -11,7 +11,7 @@ import { checkEvent, type EventInput } from "@/lib/event-form";
 import { saveEvent, updateEvent } from "@/lib/event-store";
 import { londonDate, londonToUtc } from "@/lib/format";
 import { compareEvents } from "@/lib/duplicates";
-import type { FoundEvent } from "@/lib/website-events";
+import { fillFrom, type FoundEvent } from "@/lib/website-events";
 import { groupSeries } from "@/lib/website-series";
 
 // Keeping a connected website and the mandir's page in step (decision
@@ -159,6 +159,37 @@ const addDays = (date: string, n: number) =>
     .toISOString()
     .slice(0, 10);
 
+// The website's listings, with the copies of each event together.
+export function copiesOf(found: FoundEvent[]): FoundEvent[][] {
+  const groups: FoundEvent[][] = [];
+  for (const f of found) {
+    const group = groups.find((g) =>
+      g.some(
+        (other) =>
+          sourceKey(other) === sourceKey(f) ||
+          (!f.repeat && !other.repeat && compareEvents(other, f) === "same") ||
+          sameRepeat(f, other),
+      ),
+    );
+    if (group) group.push(f);
+    else groups.push([f]);
+  }
+  return groups;
+}
+
+// One event from its copies: the one Toran follows (or the first), with
+// what it leaves out filled in from the others. An events plugin may give
+// the price and a calendar the start time, for the same event.
+export function oneOf(
+  group: FoundEvent[],
+  followed: (f: FoundEvent) => boolean = () => false,
+): FoundEvent {
+  const main = group.find(followed) ?? group[0];
+  const one: FoundEvent = { ...main };
+  for (const other of group) if (other !== main) fillFrom(one, other);
+  return one;
+}
+
 export function planSync({
   found,
   mappings,
@@ -190,19 +221,7 @@ export function planSync({
 
   // One event a website lists twice (its events plugin and its calendar
   // feed, say) is one event: the copy Toran already follows, if any.
-  const groups: FoundEvent[][] = [];
-  for (const f of found) {
-    const group = groups.find((g) =>
-      g.some(
-        (other) =>
-          sourceKey(other) === sourceKey(f) ||
-          (!f.repeat && !other.repeat && compareEvents(other, f) === "same") ||
-          sameRepeat(f, other),
-      ),
-    );
-    if (group) group.push(f);
-    else groups.push([f]);
-  }
+  const groups = copiesOf(found);
   // Every id this read lists, copies and the listings of a repeating
   // event included.
   const listed = new Set([
@@ -211,7 +230,7 @@ export function planSync({
   ]);
 
   for (const group of groups) {
-    const f = group.find((g) => byKey.has(sourceKey(g))) ?? group[0];
+    const f = oneOf(group, (g) => byKey.has(sourceKey(g)));
     const key = sourceKey(f);
     const m = byKey.get(key);
     const event = m ? events.get(m.eventId) : undefined;

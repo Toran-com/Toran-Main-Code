@@ -6,3 +6,6 @@ test-results/
 coverage/
 AGENTS.md
 lib/database.types.ts
+
+# Saved websites and answers for the accuracy test set, written by scripts.
+tests/fixtures/accuracy/

@@ -1,0 +1,16 @@
+{
+ "slug": "vedic-society-hindu-temple-southampton",
+ "website": "https://vedicsociety.com/",
+ "savedAt": "2026-11-29T10:57:06.598Z",
+ "responses": {
+  "https://vedicsociety.com/robots.txt": {
+   "status": 404,
+   "type": "text/html"
+  },
+  "https://vedicsociety.com/": {
+   "status": 200,
+   "type": "text/html",
+   "body": "<!doctype html>\n<base href=\"/\">\n<link rel=\"icon\" type=\"image/jpeg\" href=\"assets/favicon.jpeg\">\n<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css\">\n<script src=\"https://www.googletagmanager.com/gtag/js?id=G-9SKCLEH6EV\">\n<link rel=\"stylesheet\" href=\"styles.7ce4ac9b42ddb187.css\">\n<script src=\"runtime.032e62b5acdc432d.js\" type=\"module\">\n<script src=\"polyfills.9b6d6c650debd5ab.js\" type=\"module\">\n<script src=\"scripts.425520de70bbab43.js\">\n<script src=\"main.9bea667d1716357e.js\" type=\"module\">\n"
+  }
+ }
+}

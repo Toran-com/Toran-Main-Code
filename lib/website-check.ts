@@ -370,7 +370,7 @@ export async function checkWebsite(
     if (!result || !/BEGIN:VCALENDAR/i.test(result.text)) continue;
     read.feeds++;
     if (/calendar\.google\.com/.test(feed)) read.google = true;
-    found.push(...eventsFromIcs(result.text, result.url));
+    found.push(...eventsFromIcs(result.text, result.url, londonDate(now)));
   }
 
   // Some sites describe each event only on its own page.

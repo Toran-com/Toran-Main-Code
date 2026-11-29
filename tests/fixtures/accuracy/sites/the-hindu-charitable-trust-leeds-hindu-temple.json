@@ -1,0 +1,17 @@
+{
+ "slug": "the-hindu-charitable-trust-leeds-hindu-temple",
+ "website": "https://leedsmandir.org.uk/",
+ "savedAt": "2026-11-29T10:57:00.913Z",
+ "responses": {
+  "https://leedsmandir.org.uk/robots.txt": {
+   "status": 200,
+   "type": "text/plain",
+   "body": "User-agent: *\nAllow: /\nDisallow: /visit/\nSitemap: https://leedsmandir.org.uk/sitemap.xml"
+  },
+  "https://leedsmandir.org.uk/": {
+   "status": 200,
+   "type": "text/html",
+   "body": "<!doctype html>\n<link rel=\"icon\" href=\"https://leedsmandir.org.uk/assets/01m3v2vatmc1xwheqdp5t0ndsy.svg\">\n<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"Mobile Online Non GamStop Casinos UK - No Deposit Casino Offers\",\"description\":\"–\",\"dateModified\":\"2026-11-18\"}</script>\n<a href=\"https://leedsmandir.org.uk/\"></a>\n<a href=\"https://leedsmandir.org.uk/about/\"></a>\n<a href=\"https://leedsmandir.org.uk/contact/\"></a>\n<a href=\"https://leedsmandir.org.uk/responsible-gambling/\"></a>\n<a href=\"https://leedsmandir.org.uk/terms-and-conditions/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/ragnabet/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/kikibet/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/dieselwin/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/betninja/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/nightluck/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/winnerisland/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/trixino-11/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/daytonaspin/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/betmica/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/smash-casino/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/kingia/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/slotroyals/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/bananzia-2/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/wager-whale-4/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/rolletto/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/7abet/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/luna-loots/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/gqbet/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/wolf-io/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/slotosport/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/cleanwins/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/nitrobet/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/greatslots/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/spartaza/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/velobet/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/cashlounge/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/cosmobet/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/betbluff/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/zizobet/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/casino-joy/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/hahaspin/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/spin-chester/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/booty-casino/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/spinpolo/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/kazeeno/\"></a>\n<a href=\"https://leedsmandir.org.uk/visit/villaspin/\"></a>\n<script type=\"module\" src=\"https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092\">\n"
+  }
+ }
+}
