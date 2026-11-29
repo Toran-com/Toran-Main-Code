@@ -120,6 +120,7 @@ describe("eventsFromJsonLd", () => {
           "Join us on Sundays - 11:30am-1pm & 4:30pm-6:30pm - Chanting & dancing, enlivening wisdom, culture & entertainment, and of course the delicious prasadam (feast).",
         link: "https://mandir.example.org/event/sunday-love-feast/2026-10-18/",
         kind: "community",
+        key: "https://mandir.example.org/event/sunday-love-feast/2026-10-18/",
       },
     ]);
   });
@@ -168,6 +169,7 @@ describe("eventsFromMicrodata", () => {
         summary: "An evening of bhajans.",
         link: "https://mandir.example.org/bhajan-sandhya",
         kind: "bhajan",
+        key: "https://mandir.example.org/bhajan-sandhya",
       },
     ]);
   });
@@ -204,6 +206,7 @@ describe("a web app's events feed", () => {
         summary: "ஏகாதசி விரதம்",
         link: "https://temple.example.org/events/ekadasi-viratham--2026-11-20",
         kind: guessKind("Ekadasi Viratham"),
+        key: "feed:ekadasi-viratham--2026-11-20",
       },
       {
         title: "Mandala Pooja",
@@ -212,6 +215,7 @@ describe("a web app's events feed", () => {
         summary: "Abhishekam and annadanam.",
         link: "https://temple.example.org/events/mandala-pooja",
         kind: guessKind("Mandala Pooja"),
+        key: "feed:mandala-pooja",
       },
     ]);
     expect(eventsFromFeed("<html>", "https://temple.example.org")).toEqual([]);
@@ -223,6 +227,22 @@ describe("a web app's events feed", () => {
     ).toEqual({
       name: "Karthikai Somavaram - 2",
       other: "கார்த்திகை சோமவாரம் - 2",
+    });
+    expect(splitScripts("Sappara Thiruvila / சப்பர திருவிழா")).toEqual({
+      name: "Sappara Thiruvila",
+      other: "சப்பர திருவிழா",
+    });
+    expect(
+      splitScripts(
+        "Sri Ayyappan alankara Thiruvila arambam | Ekadasi Viratham / ஸ்ரீ ஐயப்பன் | ஏகாதசி விரதம்",
+      ),
+    ).toEqual({
+      name: "Sri Ayyappan alankara Thiruvila arambam | Ekadasi Viratham",
+      other: "ஸ்ரீ ஐயப்பன் | ஏகாதசி விரதம்",
+    });
+    expect(splitScripts("Mother / Daughter Yoga")).toEqual({
+      name: "Mother / Daughter Yoga",
+      other: "",
     });
     expect(splitScripts("Diwali - Lakshmi Puja")).toEqual({
       name: "Diwali - Lakshmi Puja",

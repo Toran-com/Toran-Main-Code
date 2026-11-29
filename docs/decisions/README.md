@@ -47,3 +47,4 @@ that replaces it and mark the old one Superseded.
 | 0030 | [Email committees weekly, with last week drawn as pictures](0030-weekly-committee-email.md)                        | Proposed           |
 | 0031 | [Committees forward posters to their mandir's own Toran email address](0031-forward-to-toran.md)                   | Proposed           |
 | 0032 | [Committees connect their own website with one button (and a key for developers)](0032-events-api.md)              | Proposed           |
+| 0033 | [A connected website and the mandir's page stay in step, and trust is earned](0033-website-sync.md)                | Proposed           |

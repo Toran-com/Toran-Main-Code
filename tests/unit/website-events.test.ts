@@ -70,6 +70,7 @@ describe("eventsFromJsonLd", () => {
         summary: "Fireworks at 8pm.",
         link: "https://mandir.example.org/events/diwali",
         kind: "festival",
+        key: "https://mandir.example.org/events/diwali",
       },
     ]);
   });

@@ -30,10 +30,10 @@ select lives_ok($$ insert into public.website_connections (mandir_id, website, c
 select throws_ok($$ insert into public.website_connections (mandir_id, website, connected_by)
   values ('10000000-0000-0000-0000-000000000002', 'https://two.example/', 'aaaaaaaa-0000-0000-0000-000000000001') $$,
   '42501', null, 'but not another mandir''s');
-select is((select auto_publish from public.website_connections), true,
-  'what it lists goes live straight away, unless they say otherwise');
-update public.website_connections set auto_publish = false;
-select is((select auto_publish from public.website_connections), false, 'and they can change that');
+select is((select auto_publish from public.website_connections), false,
+  'what it lists waits to be checked at first (decision 0033)');
+update public.website_connections set auto_publish = true;
+select is((select auto_publish from public.website_connections), true, 'and they can change that');
 select throws_ok($$ select * from public.website_reads $$, '42501', null,
   'the posters read aren''t for committees to list');
 select throws_ok($$ select public.website_connections_due(10) $$, '42501', null,

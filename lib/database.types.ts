@@ -589,20 +589,46 @@ isOneToOne: false
                   ]
                 },"website_connections": {
                   Row: {
-                    "auto_publish": boolean,"connected_at": string,"connected_by": string | null,"help_asked_at": string | null,"last_checked_at": string | null,"last_found": number | null,"last_outcome": string | null,"last_posters": number | null,"last_published": number | null,"last_queued": number | null,"mandir_id": string,"read_posters": boolean,"website": string
+                    "auto_publish": boolean,"auto_publish_chosen": boolean,"auto_publish_earned_at": string | null,"connected_at": string,"connected_by": string | null,"help_asked_at": string | null,"last_cancelled": number | null,"last_checked_at": string | null,"last_found": number | null,"last_outcome": string | null,"last_posters": number | null,"last_published": number | null,"last_queued": number | null,"last_suspicious_at": string | null,"last_updated": number | null,"mandir_id": string,"read_posters": boolean,"trust_streak": number,"website": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "auto_publish"?: boolean,"connected_at"?: string,"connected_by"?: string | null,"help_asked_at"?: string | null,"last_checked_at"?: string | null,"last_found"?: number | null,"last_outcome"?: string | null,"last_posters"?: number | null,"last_published"?: number | null,"last_queued"?: number | null,"mandir_id": string,"read_posters"?: boolean,"website": string
+                    "auto_publish"?: boolean,"auto_publish_chosen"?: boolean,"auto_publish_earned_at"?: string | null,"connected_at"?: string,"connected_by"?: string | null,"help_asked_at"?: string | null,"last_cancelled"?: number | null,"last_checked_at"?: string | null,"last_found"?: number | null,"last_outcome"?: string | null,"last_posters"?: number | null,"last_published"?: number | null,"last_queued"?: number | null,"last_suspicious_at"?: string | null,"last_updated"?: number | null,"mandir_id": string,"read_posters"?: boolean,"trust_streak"?: number,"website": string
                   }
                   Update: {
-                    "auto_publish"?: boolean,"connected_at"?: string,"connected_by"?: string | null,"help_asked_at"?: string | null,"last_checked_at"?: string | null,"last_found"?: number | null,"last_outcome"?: string | null,"last_posters"?: number | null,"last_published"?: number | null,"last_queued"?: number | null,"mandir_id"?: string,"read_posters"?: boolean,"website"?: string
+                    "auto_publish"?: boolean,"auto_publish_chosen"?: boolean,"auto_publish_earned_at"?: string | null,"connected_at"?: string,"connected_by"?: string | null,"help_asked_at"?: string | null,"last_cancelled"?: number | null,"last_checked_at"?: string | null,"last_found"?: number | null,"last_outcome"?: string | null,"last_posters"?: number | null,"last_published"?: number | null,"last_queued"?: number | null,"last_suspicious_at"?: string | null,"last_updated"?: number | null,"mandir_id"?: string,"read_posters"?: boolean,"trust_streak"?: number,"website"?: string
                   }
                   Relationships: [
                     {
       foreignKeyName: "website_connections_mandir_id_fkey"
       columns: ["mandir_id"]
 isOneToOne: true
+      referencedRelation: "mandirs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"website_events": {
+                  Row: {
+                    "applied_at": string,"cancelled_by_sync": boolean,"event_id": string,"fingerprint": string,"mandir_id": string,"missing": number,"source_key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "applied_at": string,"cancelled_by_sync"?: boolean,"event_id": string,"fingerprint": string,"mandir_id": string,"missing"?: number,"source_key": string
+                  }
+                  Update: {
+                    "applied_at"?: string,"cancelled_by_sync"?: boolean,"event_id"?: string,"fingerprint"?: string,"mandir_id"?: string,"missing"?: number,"source_key"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "website_events_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: true
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "website_events_mandir_id_fkey"
+      columns: ["mandir_id"]
+isOneToOne: false
       referencedRelation: "mandirs"
       referencedColumns: ["id"]
     }

@@ -38,6 +38,25 @@ describe("posterFrom", () => {
     );
   });
 
+  it("keeps where and what it costs, from a website", () => {
+    const details = {
+      end_time: "20:30",
+      location_note: "Main hall",
+      cost_note: "£10",
+      tickets_url: "https://tickets.example/garba",
+      repeat: "weekly",
+      until: "2027-01-03",
+    };
+    expect(posterFrom({ ...poster, ...details, from: "website" })).toEqual({
+      ...poster,
+      ...details,
+      from: "website",
+    });
+    expect(
+      posterFrom({ ...poster, tickets_url: "javascript:alert(1)" }),
+    ).toEqual(poster);
+  });
+
   it.each([
     null,
     "Annakut",

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { ConnectState } from "@/app/(mandir)/manage/[slug]/actions";
 import { buttonClass, inputClass, Notice } from "@/components/ui";
+import { TRUST_TO_EARN } from "@/lib/website-trust";
 
 // "Connect your website" (decision 0032): one address and one button.
 // Toran reads the website while the committee waits (up to half a
@@ -24,7 +25,7 @@ const plural = (n: number, one: string, many: string) =>
 export function WebsiteConnectForm({
   slug,
   website,
-  autoPublish = true,
+  autoPublish = false,
   readPosters = true,
   readingOn,
   action,
@@ -48,6 +49,20 @@ export function WebsiteConnectForm({
   const [state, run, pending] = useActionState(action, {});
   const r = state.result;
   const nothing = r && r.found === 0 && r.posters === 0;
+  // What became of the events it found.
+  const outcomes = r
+    ? [
+        r.published > 0
+          ? `${plural(r.published, "is", "are")} now on your page`
+          : "",
+        r.updated > 0
+          ? `${plural(r.updated, "was", "were")} changed to match it`
+          : "",
+        r.queued > 0
+          ? `${plural(r.queued, "waits", "wait")} for you under “Posters waiting for you”`
+          : "",
+      ].filter(Boolean)
+    : [];
   return (
     <div className="flex flex-col gap-4">
       {r ? (
@@ -64,16 +79,17 @@ export function WebsiteConnectForm({
           {r.found > 0 && (
             <p>
               Toran found {plural(r.found, "event", "events")} on your website
-              {r.published > 0
-                ? `: ${plural(r.published, "is", "are")} now on your page`
-                : ""}
-              {r.queued > 0
-                ? `${r.published > 0 ? ", and " : ": "}${plural(r.queued, "waits", "wait")} for you under “Posters waiting for you”`
-                : ""}
-              {r.published === 0 && r.queued === 0
-                ? ", all already on your page"
-                : ""}
+              {outcomes.length
+                ? `: ${outcomes.join(", ")}`
+                : ", all already on your page"}
               .
+            </p>
+          )}
+          {r.queued > 0 && !r.autoPublish && (
+            <p>
+              Once you&apos;ve published {TRUST_TO_EARN} of them just as Toran
+              read them, it will put your website&apos;s new events on Toran
+              straight away.
             </p>
           )}
           {r.posters > 0 && (
@@ -127,6 +143,7 @@ export function WebsiteConnectForm({
         {again ? (
           <>
             <input type="hidden" name="website" value={website} />
+            <input type="hidden" name="again" value="1" />
             {autoPublish && (
               <input type="hidden" name="auto_publish" value="on" />
             )}
@@ -158,7 +175,9 @@ export function WebsiteConnectForm({
               <span>
                 Put the events your website lists on Toran straight away
                 <span className="text-muted block text-base">
-                  Untick to check each one first.
+                  Leave it unticked to check them first. Once Toran has been
+                  right {TRUST_TO_EARN} times in a row, it publishes them by
+                  itself.
                 </span>
               </span>
             </label>

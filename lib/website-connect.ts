@@ -1,8 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
-import { knownFor } from "@/lib/duplicate-check";
-import { checkEvent } from "@/lib/event-form";
-import { saveEvent } from "@/lib/event-store";
 import { londonDate } from "@/lib/london";
 import { queueRead } from "@/lib/poster-queue";
 import {
@@ -16,8 +13,9 @@ import {
   fetchDocument,
   type CheckResult,
 } from "@/lib/website-check";
-import { newEvents, recordWebsiteCheck } from "@/lib/website-claims";
-import type { FoundEvent } from "@/lib/website-events";
+import { recordWebsiteCheck } from "@/lib/website-claims";
+import { applySync } from "@/lib/website-sync";
+import { TRUST_TO_EARN } from "@/lib/website-trust";
 
 // "Connect your website" (decision 0032): a committee presses one button
 // and Toran keeps the mandir's page in step with its own website, every
@@ -77,11 +75,17 @@ export function isCalendarAddress(value: string): boolean {
 
 export type SyncSummary = {
   outcome: CheckResult["outcome"];
-  // Events the website lists, how many went live, and how many wait to
-  // be checked.
+  // Events the website lists; how many went live, were changed or
+  // cancelled to follow it, and how many wait to be checked.
   found: number;
   published: number;
+  updated: number;
+  cancelled: number;
   queued: number;
+  // The read looked wrong, so nothing was cancelled.
+  suspicious: boolean;
+  // Toran has been right often enough to publish straight away now.
+  earned: boolean;
   // Posters and patrikas on the site, and how many were read this time.
   posters: number;
   postersRead: number;
@@ -92,9 +96,24 @@ export type SyncSummary = {
 
 type FoundDocumentRef = { url: string };
 
-// Reads the website once: publishes (or queues) what it lists, and notes
-// how it went on the connection. Posters are read separately
-// (readWebsitePosters), so a committee isn't kept waiting for them.
+// Whether a read looks wrong: the website couldn't be read, or lists far
+// fewer events than last time (a broken or rebuilt page). Nothing is
+// cancelled on a read like that.
+export function looksWrong(
+  outcome: CheckResult["outcome"],
+  found: number,
+  lastFound: number | null,
+): boolean {
+  const before = lastFound ?? 0;
+  if (outcome !== "found") return before > 0;
+  return before >= 4 && found < before / 2;
+}
+
+// Reads the website once and keeps the page in step with it
+// (lib/website-sync.ts): adds, changes and cancels events, queues what
+// needs checking, earns trust, and notes how it went on the connection.
+// Posters are read separately (readWebsitePosters), so a committee isn't
+// kept waiting for them.
 export async function syncWebsite(
   db: Db,
   mandir: ConnectedMandir,
@@ -105,18 +124,48 @@ export async function syncWebsite(
   }: { check?: typeof checkWebsite; now?: Date } = {},
 ): Promise<SyncSummary> {
   const result = await check(connection.website, now);
-  let published = 0;
-  if (connection.auto_publish && result.events.length) {
-    published = await publishFound(db, mandir.id, result.events, now);
-  }
-  // Whatever wasn't published waits to be checked, as from any website
-  // check; already listed or waiting ones are left out.
+  const { data: before } = await db
+    .from("website_connections")
+    .select(
+      "last_found, last_checked_at, auto_publish, auto_publish_chosen, trust_streak",
+    )
+    .eq("mandir_id", mandir.id)
+    .maybeSingle();
+  const suspicious = looksWrong(
+    result.outcome,
+    result.events.length,
+    before?.last_found ?? null,
+  );
+  const synced = await applySync(db, mandir.id, result.events, {
+    autoPublish: connection.auto_publish,
+    suspicious,
+    now,
+  });
+  // The rest waits to be checked, as from any website check.
   const saved = await recordWebsiteCheck(
     db,
     { id: mandir.id, website: connection.website },
     result,
+    synced.queued,
   );
   const queued = saved?.added ?? 0;
+
+  // Trust: each event the committee published just as Toran read it
+  // counts; one they turned down, or changed, starts the count again.
+  let streak = before?.trust_streak ?? 0;
+  const { count: rejected } = await db
+    .from("event_claims")
+    .select("id", { count: "exact", head: true })
+    .eq("mandir_id", mandir.id)
+    .eq("status", "rejected")
+    .filter("proposed->>from", "eq", "website")
+    .gt("reviewed_at", before?.last_checked_at ?? "1970-01-01");
+  if (rejected || synced.adopted > synced.clean) streak = 0;
+  streak += synced.clean;
+  const earned =
+    !connection.auto_publish &&
+    !(before?.auto_publish_chosen ?? false) &&
+    streak >= TRUST_TO_EARN;
 
   const unread = await unreadPosters(db, mandir.id, result.documents);
   await db
@@ -124,58 +173,34 @@ export async function syncWebsite(
     .update({
       last_checked_at: now.toISOString(),
       last_outcome: result.outcome,
-      last_found: result.events.length,
-      last_published: published,
+      last_found: suspicious ? (before?.last_found ?? 0) : result.events.length,
+      last_published: synced.created,
+      last_updated: synced.updated,
+      last_cancelled: synced.cancelled,
       last_queued: queued,
       last_posters: result.documents.length,
+      trust_streak: streak,
+      ...(suspicious ? { last_suspicious_at: now.toISOString() } : {}),
+      ...(earned
+        ? { auto_publish: true, auto_publish_earned_at: now.toISOString() }
+        : {}),
     })
     .eq("mandir_id", mandir.id);
 
   return {
     outcome: result.outcome,
     found: result.events.length,
-    published,
+    published: synced.created,
+    updated: synced.updated,
+    cancelled: synced.cancelled,
     queued,
+    suspicious,
+    earned,
     posters: result.documents.length,
     postersRead: 0,
     postersAdded: 0,
     postersLeft: connection.read_posters ? unread : [],
   };
-}
-
-// The website's own listed events not already on the page, published as
-// the mandir's, confirmed (the committee asked for them to go live).
-// Anything that doesn't pass the event checks is left to be queued.
-async function publishFound(
-  db: Db,
-  mandirId: string,
-  events: FoundEvent[],
-  now: Date,
-): Promise<number> {
-  const known = (await knownFor(db, [mandirId])).get(mandirId) ?? [];
-  let published = 0;
-  for (const found of newEvents(events, known)) {
-    const checked = checkEvent(
-      {
-        title: found.title,
-        date: found.date,
-        time: found.time,
-        summary: found.summary,
-        repeat: "none",
-        until: "",
-        kind: found.kind,
-      },
-      now,
-    );
-    if (!checked.ok) continue;
-    const saved = await saveEvent(db, mandirId, checked.event, {
-      confirmed: true,
-      link: found.link && found.link.length <= 300 ? found.link : null,
-      origin: "website",
-    });
-    if (saved.ok) published += 1;
-  }
-  return published;
 }
 
 // The posters and patrikas not read before.

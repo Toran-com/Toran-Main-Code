@@ -12,6 +12,7 @@
 
 import { type EventKind, guessKind } from "@/lib/event-kinds";
 import { londonDate, londonTime } from "@/lib/format";
+import { repeatFromIcs, type SourceRepeat } from "@/lib/website-repeat";
 
 export type FoundEvent = {
   title: string;
@@ -20,6 +21,22 @@ export type FoundEvent = {
   summary: string;
   link: string;
   kind: EventKind;
+  // The website's own id for the event (a calendar's UID, an events
+  // plugin's id, a page's address), so a later read can tell it's the
+  // same event even if its name or date changed (lib/website-sync.ts).
+  key?: string;
+  // When it ends ("21:00"), on the same day; where it's held, as the site
+  // wrote it; what it costs; where to book.
+  endTime?: string;
+  location?: string;
+  cost?: string;
+  ticketsUrl?: string;
+  // A repeating event (a weekly aarti in a calendar): how it repeats, from
+  // its next date ("date" above), and the dates it skips.
+  repeat?: SourceRepeat;
+  // One event a website lists date by date (every Sunday's love feast as
+  // its own listing): the ids of those listings (lib/website-series.ts).
+  members?: string[];
 };
 
 // ---- Cleaning text -----------------------------------------------------------
@@ -164,7 +181,28 @@ type RawEvent = {
   time: string;
   summary: string;
   link: string;
+  key?: string;
+  endTime?: string;
+  location?: string;
+  cost?: string;
+  ticketsUrl?: string;
+  repeat?: SourceRepeat;
 };
+
+// An end time on the start's own day, after the start; otherwise none.
+function endOn(
+  start: { date: string; time: string },
+  end: { date: string; time: string } | null,
+): string {
+  if (!end || !start.time || !end.time || end.date !== start.date) return "";
+  return end.time > start.time ? end.time : "";
+}
+
+// Text trimmed to a length, or nothing.
+function clip(value: string | undefined, max: number): string | undefined {
+  const t = plainText(value ?? "").trim();
+  return t ? t.slice(0, max) : undefined;
+}
 
 // A found event made ready for the queue: clean name and description, a
 // time (websites often give midnight when they mean "no time", with the
@@ -179,7 +217,7 @@ function finish(raw: RawEvent): FoundEvent | null {
     raw.time && raw.time !== "00:00"
       ? raw.time
       : (timeIn(`${title} ${summary}`) ?? "");
-  return {
+  const event: FoundEvent = {
     title,
     date: raw.date,
     time,
@@ -188,6 +226,27 @@ function finish(raw: RawEvent): FoundEvent | null {
     // The name says more than the description.
     kind: guessKind(title) === "other" ? guessKind(summary) : guessKind(title),
   };
+  if (raw.key) event.key = raw.key.slice(0, 300);
+  // An end only with a real start time, and not a site's "23:59" for the
+  // end of the day.
+  if (
+    raw.endTime &&
+    raw.time &&
+    raw.time !== "00:00" &&
+    raw.endTime < "23:59" &&
+    raw.endTime > time
+  ) {
+    event.endTime = raw.endTime;
+  }
+  const location = clip(raw.location, 160);
+  if (location) event.location = location;
+  const cost = clip(raw.cost, 80);
+  if (cost) event.cost = cost;
+  if (raw.ticketsUrl && /^https?:\/\/\S+$/.test(raw.ticketsUrl)) {
+    event.ticketsUrl = raw.ticketsUrl.slice(0, 300);
+  }
+  if (raw.repeat) event.repeat = raw.repeat;
+  return event;
 }
 
 function absolute(href: string, base: string): string | null {
@@ -248,6 +307,50 @@ function linkOf(value: unknown, base: string): string {
   return "";
 }
 
+// Where a schema.org event is held: a place's name (and address), or text.
+function placeOf(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) return placeOf(value[0]);
+  if (!value || typeof value !== "object") return "";
+  const place = value as Record<string, unknown>;
+  if (place["@type"] === "VirtualLocation") return "Online";
+  const name = text(place.name);
+  const address = place.address;
+  const street =
+    typeof address === "string"
+      ? address
+      : address && typeof address === "object"
+        ? [
+            text((address as Record<string, unknown>).streetAddress),
+            text((address as Record<string, unknown>).addressLocality),
+            text((address as Record<string, unknown>).postalCode),
+          ]
+            .filter(Boolean)
+            .join(", ")
+        : "";
+  return [name, street].filter(Boolean).join(", ");
+}
+
+// What a schema.org event costs and where to book: "£10", "Free".
+function offerOf(
+  value: unknown,
+  base: string,
+): { cost?: string; ticketsUrl?: string } {
+  const offer = Array.isArray(value) ? value[0] : value;
+  if (!offer || typeof offer !== "object") return {};
+  const o = offer as Record<string, unknown>;
+  const price = typeof o.price === "number" ? String(o.price) : text(o.price);
+  const currency = text(o.priceCurrency);
+  const cost =
+    price === "0" || price === "0.00"
+      ? "Free"
+      : price
+        ? `${currency === "GBP" || !currency ? "£" : `${currency} `}${price}`
+        : undefined;
+  const url = linkOf(o.url, base);
+  return { cost, ticketsUrl: url || undefined };
+}
+
 // Every schema.org event in the page's JSON-LD blocks, wherever it sits
 // (top level, in a list, in "@graph", or under an organisation's "event").
 export function eventsFromJsonLd(html: string, pageUrl: string): FoundEvent[] {
@@ -265,12 +368,20 @@ export function eventsFromJsonLd(html: string, pageUrl: string): FoundEvent[] {
     if (isEventType(obj["@type"])) {
       const start =
         typeof obj.startDate === "string" ? parseStart(obj.startDate) : null;
+      const end =
+        typeof obj.endDate === "string" ? parseStart(obj.endDate) : null;
+      const link = linkOf(obj.url, pageUrl) || pageUrl;
+      const id = typeof obj["@id"] === "string" ? obj["@id"] : "";
       const event = start
         ? finish({
             title: text(obj.name),
             ...start,
             summary: text(obj.description),
-            link: linkOf(obj.url, pageUrl) || pageUrl,
+            link,
+            key: id || (link !== pageUrl ? link : undefined),
+            endTime: endOn(start, end),
+            location: placeOf(obj.location),
+            ...offerOf(obj.offers, pageUrl),
           })
         : null;
       if (event) found.push(event);
@@ -347,13 +458,21 @@ export function eventsFromMicrodata(
     const href = url
       ? (attr(url.attrs, "href") ?? attr(url.attrs, "content") ?? "")
       : "";
+    const ends = itemProp(chunk, "endDate");
+    const endValue =
+      ends && (attr(ends.attrs, "content") ?? attr(ends.attrs, "datetime"));
+    const place = itemProp(chunk, "location");
+    const link = (href && absolute(href, pageUrl)) || pageUrl;
     const event = finish({
       title: attr(name.attrs, "content") ?? name.inner,
       ...parsed,
       summary: description
         ? (attr(description.attrs, "content") ?? description.inner)
         : "",
-      link: (href && absolute(href, pageUrl)) || pageUrl,
+      link,
+      key: link !== pageUrl ? link : undefined,
+      endTime: endOn(parsed, endValue ? parseStart(endValue) : null),
+      location: place ? plainText(place.inner) : undefined,
     });
     if (event) found.push(event);
   });
@@ -463,12 +582,26 @@ export function eventsFromTribeApi(json: string, base: string): FoundEvent[] {
     const start =
       typeof e.start_date === "string" ? parseStart(e.start_date) : null;
     if (!start) return [];
+    const end = typeof e.end_date === "string" ? parseStart(e.end_date) : null;
+    const venue =
+      e.venue && typeof e.venue === "object"
+        ? text((e.venue as Record<string, unknown>).venue)
+        : "";
+    const time = e.all_day === true ? "" : start.time;
     const event = finish({
       title: text(e.title),
       date: start.date,
-      time: e.all_day === true ? "" : start.time,
+      time,
       summary: text(e.excerpt) || text(e.description),
       link: linkOf(e.url, base) || base,
+      key:
+        typeof e.id === "number" || typeof e.id === "string"
+          ? `tribe:${e.id}`
+          : undefined,
+      endTime: endOn({ date: start.date, time }, end),
+      location: venue,
+      cost: text(e.cost) || undefined,
+      ticketsUrl: linkOf(e.website, base) || undefined,
     });
     return event ? [event] : [];
   });
@@ -491,11 +624,12 @@ export function eventsFeedUrl(origin: string): string {
   return `${origin}/api/events?upcoming=true&limit=200`;
 }
 
-// "Ekadasi Viratham - ஏகாதசி விரதம்": an English name, then the same in
+// "Ekadasi Viratham - ஏகாதசி விரதம்" (or "/" between them): an English
+// name, then the same in
 // the mandir's own script. The English is the name; the other, the start
 // of the description.
 export function splitScripts(title: string): { name: string; other: string } {
-  const m = /^(.*?[A-Za-z].*?)\s+[-–]\s+([^\x00-\x7F][^A-Za-z]*)$/.exec(
+  const m = /^(.*?[A-Za-z].*?)\s+[-–/]\s+([^\x00-\x7F][^A-Za-z]*)$/.exec(
     title.trim(),
   );
   return m ? { name: m[1], other: m[2].trim() } : { name: title, other: "" };
@@ -530,10 +664,16 @@ export function eventsFromFeed(json: string, origin: string): FoundEvent[] {
       .filter((line) => line && line !== name && line !== text(e.title))
       .join(" ");
     const slug = typeof e.slug === "string" ? e.slug : "";
+    const endTime =
+      typeof e.end_time === "string"
+        ? (/^([01]\d|2[0-3]):[0-5]\d/.exec(e.end_time)?.[0] ?? "")
+        : "";
     const event = finish({
       title: name,
       date,
       time: e.is_all_day === true ? "" : startTime,
+      key: slug ? `feed:${slug}` : undefined,
+      endTime: e.is_all_day === true ? "" : endTime,
       summary: described || other,
       link: slug
         ? (absolute(`/events/${encodeURIComponent(slug)}`, origin) ?? origin)
@@ -580,40 +720,96 @@ export function parseIcsStart(
   return { date, time: `${m[4]}:${m[5]}` };
 }
 
-export function eventsFromIcs(ics: string, feedUrl: string): FoundEvent[] {
-  const found: FoundEvent[] = [];
-  let current: Record<string, { params: string; value: string }> | null = null;
+// Every event in a calendar feed. A repeating one (a weekly aarti) comes
+// once, from its next date, with how it repeats and the dates it skips
+// (EXDATE, and any date moved or cancelled on its own, RECURRENCE-ID);
+// a date moved on its own comes as an event of its own.
+export function eventsFromIcs(
+  ics: string,
+  feedUrl: string,
+  today: string = londonDate(new Date()),
+): FoundEvent[] {
+  type Prop = { params: string; value: string };
+  const items: Record<string, Prop[]>[] = [];
+  let current: Record<string, Prop[]> | null = null;
   for (const line of unfold(ics)) {
     if (/^BEGIN:VEVENT/i.test(line)) {
       current = {};
       continue;
     }
     if (/^END:VEVENT/i.test(line)) {
-      const summary = current?.SUMMARY?.value;
-      const start = current?.DTSTART
-        ? parseIcsStart(current.DTSTART.params, current.DTSTART.value)
-        : null;
-      if (
-        summary &&
-        start &&
-        !/CANCELLED/i.test(current?.STATUS?.value ?? "")
-      ) {
-        const event = finish({
-          title: unescapeIcs(summary),
-          ...start,
-          summary: unescapeIcs(current?.DESCRIPTION?.value ?? ""),
-          link:
-            absolute(unescapeIcs(current?.URL?.value ?? ""), feedUrl) ??
-            feedUrl,
-        });
-        if (event) found.push(event);
-      }
+      if (current) items.push(current);
       current = null;
       continue;
     }
     if (!current) continue;
     const m = /^([A-Z-]+)((?:;[^:]*)?):(.*)$/i.exec(line);
-    if (m) current[m[1].toUpperCase()] = { params: m[2], value: m[3] };
+    if (m) {
+      const name = m[1].toUpperCase();
+      (current[name] ??= []).push({ params: m[2], value: m[3] });
+    }
+  }
+  const one = (item: Record<string, Prop[]>, name: string) => item[name]?.[0];
+  const dayOf = (p: Prop | undefined) =>
+    p ? (parseIcsStart(p.params, p.value)?.date ?? null) : null;
+
+  // Dates of a repeating event that are moved or cancelled on their own.
+  const moved = new Map<string, string[]>();
+  for (const item of items) {
+    const uid = one(item, "UID")?.value;
+    const day = dayOf(one(item, "RECURRENCE-ID"));
+    if (uid && day) moved.set(uid, [...(moved.get(uid) ?? []), day]);
+  }
+
+  const found: FoundEvent[] = [];
+  for (const item of items) {
+    const summary = one(item, "SUMMARY")?.value;
+    const startProp = one(item, "DTSTART");
+    const start = startProp
+      ? parseIcsStart(startProp.params, startProp.value)
+      : null;
+    if (!summary || !start) continue;
+    if (/CANCELLED/i.test(one(item, "STATUS")?.value ?? "")) continue;
+    const uid = one(item, "UID")?.value ?? "";
+    const recurrenceDay = dayOf(one(item, "RECURRENCE-ID"));
+    const endProp = one(item, "DTEND");
+    const end = endProp ? parseIcsStart(endProp.params, endProp.value) : null;
+    let date = start.date;
+    let repeat: SourceRepeat | undefined;
+    const rule = one(item, "RRULE")?.value;
+    if (rule && !recurrenceDay) {
+      const skipped = new Set([
+        ...(item.EXDATE ?? []).flatMap((p) =>
+          p.value
+            .split(",")
+            .map((v) => parseIcsStart(p.params, v)?.date)
+            .filter((d): d is string => Boolean(d)),
+        ),
+        ...(moved.get(uid) ?? []),
+      ]);
+      const repeated = repeatFromIcs(rule, start.date, today, skipped);
+      if (!repeated) continue; // every date has passed
+      date = repeated.first;
+      if (repeated.choice !== "none") repeat = repeated;
+    }
+    const event = finish({
+      title: unescapeIcs(summary),
+      date,
+      time: start.time,
+      summary: unescapeIcs(one(item, "DESCRIPTION")?.value ?? ""),
+      link:
+        absolute(unescapeIcs(one(item, "URL")?.value ?? ""), feedUrl) ??
+        feedUrl,
+      key: uid
+        ? recurrenceDay
+          ? `ics:${uid}#${recurrenceDay}`
+          : `ics:${uid}`
+        : undefined,
+      endTime: endOn(start, end),
+      location: unescapeIcs(one(item, "LOCATION")?.value ?? ""),
+      repeat,
+    });
+    if (event) found.push(event);
   }
   return found;
 }
