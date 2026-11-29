@@ -113,14 +113,14 @@ isOneToOne: false
                   ]
                 },"event_claims": {
                   Row: {
-                    "confidence": number,"created_at": string,"event_id": string | null,"id": string,"mandir_id": string,"note": string | null,"proposed": NonNullable<Json>,"reviewed_at": string | null,"reviewed_by": string | null,"source_id": string | null,"status": string
+                    "confidence": number,"created_at": string,"event_id": string | null,"id": string,"mandir_id": string,"note": string | null,"proposed": NonNullable<Json>,"read": Json | null,"reviewed_at": string | null,"reviewed_by": string | null,"source_id": string | null,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "confidence"?: number,"created_at"?: string,"event_id"?: string | null,"id"?: string,"mandir_id": string,"note"?: string | null,"proposed": NonNullable<Json>,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"source_id"?: string | null,"status"?: string
+                    "confidence"?: number,"created_at"?: string,"event_id"?: string | null,"id"?: string,"mandir_id": string,"note"?: string | null,"proposed": NonNullable<Json>,"read"?: Json | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"source_id"?: string | null,"status"?: string
                   }
                   Update: {
-                    "confidence"?: number,"created_at"?: string,"event_id"?: string | null,"id"?: string,"mandir_id"?: string,"note"?: string | null,"proposed"?: NonNullable<Json>,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"source_id"?: string | null,"status"?: string
+                    "confidence"?: number,"created_at"?: string,"event_id"?: string | null,"id"?: string,"mandir_id"?: string,"note"?: string | null,"proposed"?: NonNullable<Json>,"read"?: Json | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"source_id"?: string | null,"status"?: string
                   }
                   Relationships: [
                     {
@@ -140,6 +140,32 @@ isOneToOne: false
       columns: ["source_id"]
 isOneToOne: false
       referencedRelation: "sources"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event_corrections": {
+                  Row: {
+                    "added": (string)[],"at": string,"changed": (string)[],"event_id": string,"id": number,"mandir_id": string,"origin": string,"outcome": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added"?: (string)[],"at"?: string,"changed"?: (string)[],"event_id": string,"id"?: never,"mandir_id": string,"origin": string,"outcome"?: string | null
+                  }
+                  Update: {
+                    "added"?: (string)[],"at"?: string,"changed"?: (string)[],"event_id"?: string,"id"?: never,"mandir_id"?: string,"origin"?: string,"outcome"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_corrections_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_corrections_mandir_id_fkey"
+      columns: ["mandir_id"]
+isOneToOne: false
+      referencedRelation: "mandirs"
       referencedColumns: ["id"]
     }
                   ]
@@ -586,6 +612,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"website_changes": {
+                  Row: {
+                    "changed_at": string | null,"id": number,"kind": string,"mandir_id": string,"seen_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "changed_at"?: string | null,"id"?: never,"kind": string,"mandir_id": string,"seen_at"?: string
+                  }
+                  Update: {
+                    "changed_at"?: string | null,"id"?: never,"kind"?: string,"mandir_id"?: string,"seen_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "website_changes_mandir_id_fkey"
+      columns: ["mandir_id"]
+isOneToOne: false
+      referencedRelation: "mandirs"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"website_connections": {
                   Row: {
