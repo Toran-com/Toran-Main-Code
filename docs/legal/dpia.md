@@ -59,6 +59,11 @@ This DPIA covers what is built now and what is planned. Sections marked
   connected it, and which of its events each website event became
   (decision 0033). A web developer's key instead sends only events; Toran
   keeps a hash of each key, its name and which committee member made it.
+- To measure how accurate its reading is (decision 0034), Toran keeps
+  what it read for each event waiting to be checked, which details a
+  person corrected on an event Toran made (and whether it was taken down),
+  and when a connected website said it changed an event. Not who checked
+  or corrected anything.
 - Mandir photos are uploaded by the mandir's committee (or Toran) to a
   public storage bucket only they can write to.
 - **When switched on:** weekly emails go out through Resend. Sign-ups are

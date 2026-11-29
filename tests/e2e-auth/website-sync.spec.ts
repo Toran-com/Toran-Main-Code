@@ -180,6 +180,7 @@ test("an event listed week by week becomes one repeating event", async () => {
   sql(`delete from public.events where title like 'E2E Sync%'`);
   const id = sql(`select id from public.mandirs where slug = '${SLUG}'`);
   sql(`delete from public.event_claims where mandir_id = '${id}'`);
+  sql(`delete from public.website_changes where mandir_id = '${id}'`);
   sql(`delete from public.website_connections where mandir_id = '${id}'`);
   sql(
     `insert into public.website_connections (mandir_id, website, auto_publish, auto_publish_chosen)
@@ -234,6 +235,15 @@ test("an event listed week by week becomes one repeating event", async () => {
     ),
   ).toBe("4");
 
+  // Each change Toran made to follow the website is noted, to tell how
+  // soon changes reach it (decision 0034).
+  expect(
+    sql(
+      `select string_agg(distinct kind, ',' order by kind) from public.website_changes
+         where mandir_id = '${id}'`,
+    ),
+  ).toBe("added,changed");
+
   // Checked first: it waits as one weekly event, with where it's held.
   sql(`delete from public.events where title like 'E2E Sync%'`);
   sql(`delete from public.website_events where mandir_id = '${id}'`);
@@ -247,5 +257,6 @@ test("an event listed week by week becomes one repeating event", async () => {
 
   sql(`delete from public.event_claims where mandir_id = '${id}'`);
   sql(`delete from public.events where title like 'E2E Sync%'`);
+  sql(`delete from public.website_changes where mandir_id = '${id}'`);
   sql(`delete from public.website_connections where mandir_id = '${id}'`);
 });

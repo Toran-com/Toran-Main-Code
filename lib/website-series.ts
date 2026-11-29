@@ -100,7 +100,14 @@ export function groupSeries(
       if (!byDate.has(f.date)) byDate.set(f.date, f);
     const dates = [...byDate.keys()];
     const members = listings.map((f) => f.key ?? "").filter(Boolean);
-    const first = byDate.get(dates[0])!;
+    const first: FoundEvent = { ...byDate.get(dates[0])! };
+    // Changed when any of its dates last changed.
+    const changed = listings
+      .map((f) => f.modifiedAt ?? "")
+      .sort()
+      .at(-1);
+    if (changed) first.modifiedAt = changed;
+    else delete first.modifiedAt;
     const isFollowed = followed.has(key);
     if (dates.length < SERIES_MIN && !isFollowed) {
       out.push(...listings);

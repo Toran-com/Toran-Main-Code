@@ -140,6 +140,7 @@ export async function syncWebsite(
     autoPublish: connection.auto_publish,
     suspicious,
     now,
+    lastRead: before?.last_checked_at ?? null,
   });
   // The rest waits to be checked, as from any website check.
   const saved = await recordWebsiteCheck(

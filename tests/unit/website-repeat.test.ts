@@ -93,6 +93,7 @@ describe("eventsFromIcs", () => {
     "RRULE:FREQ=WEEKLY;BYDAY=SA",
     "EXDATE;TZID=Europe/London:20261205T190000",
     "LOCATION:Main hall",
+    "LAST-MODIFIED:20261120T101500Z",
     "END:VEVENT",
     // One Saturday moved to the Sunday.
     "BEGIN:VEVENT",
@@ -119,6 +120,7 @@ describe("eventsFromIcs", () => {
       time: "19:00",
       endTime: "20:00",
       location: "Main hall",
+      modifiedAt: "2026-11-20T10:15:00.000Z",
       repeat: { choice: "weekly", skipped: ["2026-12-05", "2026-12-12"] },
     });
   });

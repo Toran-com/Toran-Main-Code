@@ -10,7 +10,8 @@ export function FigureTile({
   note,
 }: {
   label: string;
-  value: number;
+  // A count, or a figure already written out ("94%").
+  value: number | string;
   // A line under the number, such as yesterday's figure.
   note?: string;
 }) {
@@ -18,7 +19,7 @@ export function FigureTile({
     <div className={`${cardClass} flex flex-col gap-1 p-4`}>
       <dt className="text-muted text-base">{label}</dt>
       <dd className="font-display text-4xl tabular-nums">
-        {value.toLocaleString("en-GB")}
+        {typeof value === "number" ? value.toLocaleString("en-GB") : value}
       </dd>
       {note && <dd className="text-muted text-base">{note}</dd>}
     </div>
