@@ -9,6 +9,9 @@ import {
 import { compareEvents } from "@/lib/duplicates";
 import type { CheckResult } from "@/lib/website-check";
 import type { FoundEvent } from "@/lib/website-events";
+import { londonDate } from "@/lib/format";
+import { groupSeries } from "@/lib/website-series";
+import { inputFrom } from "@/lib/website-sync";
 
 // Puts what a website check found into the review queue, as posters "from
 // the mandir's website", so they reach the committee (or Toran) exactly
@@ -133,20 +136,23 @@ async function queueFound(
 ): Promise<number | null> {
   if (!events.length) return 0;
   const known = (await knownFor(db, [mandir.id])).get(mandir.id) ?? [];
-  const fresh = newEvents(events, known);
+  // An event listed date by date waits as one repeating event.
+  const fresh = newEvents(groupSeries(events, londonDate(new Date())), known);
   if (!fresh.length) return 0;
+  // Its own address isn't worth saying on every event.
+  const { data: place } = await db
+    .from("mandirs")
+    .select("name, postcode")
+    .eq("id", mandir.id)
+    .maybeSingle();
   const { error } = await db.from("event_claims").insert(
     fresh.map((e) => ({
       mandir_id: mandir.id,
       source_id: sourceId,
+      // Everything the website said, as the committee's form would have
+      // it: how it repeats, when it ends, where, the price.
       proposed: {
-        title: e.title,
-        date: e.date,
-        time: e.time,
-        summary: e.summary,
-        kind: e.kind,
-        repeat: "none",
-        until: "",
+        ...inputFrom(e, place ?? undefined),
         from: "website",
         link: e.link.length <= 300 ? e.link : mandir.website,
       },

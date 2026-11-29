@@ -34,6 +34,9 @@ export type FoundEvent = {
   // A repeating event (a weekly aarti in a calendar): how it repeats, from
   // its next date ("date" above), and the dates it skips.
   repeat?: SourceRepeat;
+  // One event a website lists date by date (every Sunday's love feast as
+  // its own listing): the ids of those listings (lib/website-series.ts).
+  members?: string[];
 };
 
 // ---- Cleaning text -----------------------------------------------------------

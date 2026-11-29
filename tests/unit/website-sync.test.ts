@@ -318,6 +318,118 @@ describe("planSync: copies and new ids", () => {
   });
 });
 
+describe("planSync: an event listed date by date", () => {
+  const weekly = (over: Partial<FoundEvent> = {}) =>
+    found({
+      key: "series:sunday love feast|11:30",
+      title: "Sunday Love Feast",
+      time: "11:30",
+      date: "2026-11-29",
+      repeat: {
+        choice: "weekly",
+        first: "2026-11-29",
+        until: "2026-12-20",
+        skipped: [],
+        source: "series|FREQ=WEEKLY;BYDAY=SU|2026-12-20",
+      },
+      members: ["tribe:1", "tribe:2", "tribe:3"],
+      ...over,
+    });
+
+  it("turns the dates it followed one by one into the one repeating event", () => {
+    const one = found({ key: "tribe:1", date: "2026-11-29" });
+    const two = found({ key: "tribe:2", date: "2026-12-06" });
+    const actions = planSync({
+      found: [weekly()],
+      mappings: [mapping(one), mapping(two, { eventId: "e2" })],
+      events: new Map([
+        ["e1", event({ firstDate: "2026-11-29", lastDate: "2026-11-29" })],
+        [
+          "e2",
+          event({ id: "e2", firstDate: "2026-12-06", lastDate: "2026-12-06" }),
+        ],
+      ]),
+      match: () => ({ id: "e1", kind: "event" }),
+      autoPublish: true,
+      suspicious: false,
+      today: TODAY,
+    });
+    expect(actions).toEqual([
+      expect.objectContaining({
+        type: "rekey",
+        from: "tribe:1",
+        eventId: "e1",
+        changed: true,
+      }),
+      { type: "absorb", key: "tribe:2", eventId: "e2", remove: true },
+    ]);
+  });
+
+  it("keeps a date the committee changed, but stops following it", () => {
+    const one = found({ key: "tribe:1" });
+    const two = found({ key: "tribe:2" });
+    const actions = planSync({
+      found: [weekly()],
+      mappings: [mapping(one), mapping(two, { eventId: "e2" })],
+      events: new Map([
+        ["e1", event()],
+        ["e2", event({ id: "e2", updatedAt: "2026-11-25T09:00:00Z" })],
+      ]),
+      match: () => null,
+      autoPublish: true,
+      suspicious: false,
+      today: TODAY,
+    });
+    expect(actions[1]).toEqual({
+      type: "absorb",
+      key: "tribe:2",
+      eventId: "e2",
+      remove: false,
+    });
+  });
+
+  it("doesn't count the dates as gone from the website", () => {
+    const f = weekly();
+    expect(
+      plan({
+        found: [f],
+        mappings: [
+          mapping(f),
+          mapping(found({ key: "tribe:9" }), { eventId: "e9" }),
+        ],
+        events: new Map([
+          ["e1", event()],
+          ["e9", event({ id: "e9" })],
+        ]),
+      }),
+    ).toEqual(["seen", "missing"]);
+    expect(
+      plan({
+        found: [weekly({ members: ["tribe:1", "tribe:2", "tribe:9"] })],
+        mappings: [
+          mapping(f),
+          mapping(found({ key: "tribe:9" }), { eventId: "e9" }),
+        ],
+        events: new Map([
+          ["e1", event()],
+          ["e9", event({ id: "e9" })],
+        ]),
+      }),
+    ).toEqual(["seen"]);
+  });
+
+  it("takes one repeating event in a calendar and listed date by date once", () => {
+    expect(
+      plan({
+        found: [
+          weekly(),
+          weekly({ key: "ics:lovefeast@site", members: undefined }),
+        ],
+      }),
+    ).toEqual(["create"]);
+  });
+});
+
 describe("isOwnPlace", () => {
   const own = { name: "Bhaktivedanta Manor (ISKCON)", postcode: "WD25 8EZ" };
   it("leaves out the mandir's own address, not somewhere else", () => {

@@ -40,6 +40,13 @@ page's address; failing those, its name and date). On every read
   the week), from their next date, with the dates they skip; patterns
   Toran can't show aren't guessed at. Ones without an end are renewed
   before their year runs out.
+- **Events listed date by date** (every Sunday's love feast as its own
+  listing, as many websites do) become one repeating event, when three or
+  more listings with the same name at the same time follow one of those
+  patterns (at most one in four of its dates missed out, and those dates
+  skipped), until the last date the website lists. Dates Toran followed
+  one by one before are folded into it. Dates that follow no pattern (an
+  ekadashi follows the moon) stay separate events. `lib/website-series.ts`.
 - **Details**: end times, places (not the mandir's own address) and prices
   and booking links, where the website gives them.
 - **Safety**: a read with far fewer events than last time, or a website
@@ -47,7 +54,8 @@ page's address; failing those, its name and date). On every read
   250 changes in one read.
 
 **Trust is earned.** A new connection checks first: the website's new
-events wait under "Posters waiting for you". Each one the committee
+events wait under "Posters waiting for you", with everything the website
+said (how they repeat, when they end, where, the price). Each one the committee
 publishes just as Toran read it counts; one they turn down or change
 starts the count again. After ten in a row, Toran publishes the website's
 new events straight away, and the card says so. A committee can choose
@@ -60,8 +68,11 @@ cancellations of events already published always follow the website.
   (ISKCON Birmingham's Google Calendar, ISKCON Leicester's, Bhaktivedanta
   Manor's events plugin and calendar, London Sree Ayyappan Temple's
   events feed): every event went on in one read, and reading again
-  changed nothing. Bhaktivedanta Manor lists every event twice, and each
-  went on once.
+  changed nothing. Bhaktivedanta Manor lists many events twice, and each
+  went on once. Its six Sunday Love Feasts became one weekly event, as
+  did ISKCON Birmingham's three Saturday Harinams and the Ayyappan
+  Temple's three nights of Saraswathi Pooja; its moon-dated fasts and
+  Bhaktivedanta Manor's on-and-off Thursday concerts stayed as dates.
 - A website the committee edits is the source of truth for what Toran took
   from it, except where the committee has since changed the event on
   Toran.

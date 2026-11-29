@@ -12,6 +12,7 @@ import { saveEvent, updateEvent } from "@/lib/event-store";
 import { londonDate, londonToUtc } from "@/lib/format";
 import { compareEvents } from "@/lib/duplicates";
 import type { FoundEvent } from "@/lib/website-events";
+import { groupSeries } from "@/lib/website-series";
 
 // Keeping a connected website and the mandir's page in step (decision
 // 0033). Every event Toran takes from the website is remembered by the
@@ -93,6 +94,10 @@ export type Action =
       eventId: string;
       changed: boolean;
     }
+  // A listing Toran followed on its own that's now part of one repeating
+  // event (lib/website-series.ts): its event goes, unless the committee
+  // has changed it, and Toran stops following it.
+  | { type: "absorb"; key: string; eventId: string; remove: boolean }
   | { type: "missing"; key: string }
   | { type: "cancel"; key: string; eventId: string }
   | { type: "committee"; key: string };
@@ -132,6 +137,22 @@ export function fingerprint(found: FoundEvent): string {
 }
 
 const tidy = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+
+// One repeating event listed twice (in a calendar, and date by date).
+function sameRepeat(a: FoundEvent, b: FoundEvent): boolean {
+  if (!a.repeat || !b.repeat) return false;
+  const name = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  return (
+    name(a.title) === name(b.title) &&
+    a.time === b.time &&
+    a.repeat.choice === b.repeat.choice &&
+    a.repeat.first === b.repeat.first
+  );
+}
 
 const addDays = (date: string, n: number) =>
   new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000)
@@ -175,14 +196,19 @@ export function planSync({
       g.some(
         (other) =>
           sourceKey(other) === sourceKey(f) ||
-          (!f.repeat && !other.repeat && compareEvents(other, f) === "same"),
+          (!f.repeat && !other.repeat && compareEvents(other, f) === "same") ||
+          sameRepeat(f, other),
       ),
     );
     if (group) group.push(f);
     else groups.push([f]);
   }
-  // Every id this read lists, copies included.
-  const listed = new Set(found.map(sourceKey));
+  // Every id this read lists, copies and the listings of a repeating
+  // event included.
+  const listed = new Set([
+    ...found.map(sourceKey),
+    ...found.flatMap((f) => f.members ?? []),
+  ]);
 
   for (const group of groups) {
     const f = group.find((g) => byKey.has(sourceKey(g))) ?? group[0];
@@ -217,6 +243,40 @@ export function planSync({
       continue;
     }
     // Not taken from the website before (or its event was removed).
+    // Listed date by date, and Toran followed some of those dates on their
+    // own: the first becomes the repeating event, the rest go.
+    const parts = (f.members ?? []).flatMap((k) => {
+      const pm = byKey.get(k);
+      const pe = pm ? events.get(pm.eventId) : undefined;
+      return pm && pe && pe.status !== "removed" ? [{ m: pm, event: pe }] : [];
+    });
+    if (parts.length) {
+      parts.sort((a, b) => a.event.firstDate.localeCompare(b.event.firstDate));
+      const keep = parts.find((p) => !committeeChanged(p.event, p.m));
+      if (!keep) {
+        actions.push({ type: "committee", key });
+        continue;
+      }
+      actions.push({
+        type: "rekey",
+        key,
+        from: keep.m.key,
+        found: f,
+        eventId: keep.m.eventId,
+        changed: true,
+      });
+      mappedEvents.add(keep.m.eventId);
+      for (const p of parts) {
+        if (p === keep) continue;
+        actions.push({
+          type: "absorb",
+          key: p.m.key,
+          eventId: p.m.eventId,
+          remove: !committeeChanged(p.event, p.m),
+        });
+      }
+      continue;
+    }
     const same = match(f);
     const followed = same?.kind === "event" ? byEvent.get(same.id) : undefined;
     if (followed && !listed.has(followed.key)) {
@@ -328,6 +388,8 @@ export type SyncResult = {
   adopted: number;
   clean: number;
   keptForCommittee: number;
+  // Listings followed on their own, now one repeating event.
+  merged: number;
 };
 
 // Carries out the plan for one mandir. What's to be queued is returned for
@@ -363,6 +425,8 @@ export async function applySync(
     missing: r.missing,
     cancelledBySync: r.cancelled_by_sync,
   }));
+  // Listings that are one repeating event, made one.
+  found = groupSeries(found, today, new Set(mappings.map((m) => m.key)));
   const known = (await knownFor(db, [mandirId])).get(mandirId) ?? [];
   const match = (f: FoundEvent) => {
     const same = matchesFor<Listed | Waiting>(
@@ -399,6 +463,7 @@ export async function applySync(
     adopted: 0,
     clean: 0,
     keptForCommittee: 0,
+    merged: 0,
   };
   const byKey = new Map(mappings.map((m) => [m.key, m]));
   for (const action of plan) {
@@ -454,6 +519,17 @@ export async function applySync(
         break;
       }
       case "adopt": {
+        // One the committee published from "Posters waiting for you" is
+        // Toran's read of the website: the dates the website skips are
+        // skipped on it too.
+        const { data: origin } = await db
+          .from("events")
+          .select("origin")
+          .eq("id", action.eventId)
+          .maybeSingle();
+        if (origin?.origin === "website") {
+          await skipDates(db, action.eventId, action.found);
+        }
         const { data: event } = await db
           .from("events")
           .select("updated_at")
@@ -483,12 +559,34 @@ export async function applySync(
           const checked = checkEvent(inputFrom(action.found, place), now);
           if (checked.ok) {
             const saved = await updateEvent(db, action.eventId, checked.event);
-            if (saved.ok) result.updated += 1;
+            if (saved.ok) {
+              await db
+                .from("events")
+                .update({ link: linkOf(action.found) })
+                .eq("id", action.eventId);
+              await skipDates(db, action.eventId, action.found);
+              result.updated += 1;
+            }
           }
         }
         await remember(db, mandirId, action.key, action.eventId, action.found);
         break;
       }
+      case "absorb":
+        if (action.remove) {
+          await db
+            .from("events")
+            .update({ status: "removed" })
+            .eq("id", action.eventId)
+            .in("status", ["published", "draft", "cancelled"]);
+        }
+        await db
+          .from("website_events")
+          .delete()
+          .eq("mandir_id", mandirId)
+          .eq("source_key", action.key);
+        result.merged += 1;
+        break;
       case "seen":
         if (byKey.get(action.key)?.missing) {
           await db

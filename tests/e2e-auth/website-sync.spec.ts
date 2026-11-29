@@ -155,3 +155,97 @@ test("a connected website and the mandir's page stay in step, night after night"
   sql(`delete from public.events where title like 'E2E Sync%'`);
   sql(`delete from public.website_connections where mandir_id = '${id}'`);
 });
+
+// A website listing a weekly event date by date, each its own listing.
+function datedListings(days: number[]): string {
+  return [
+    "BEGIN:VCALENDAR",
+    ...days.flatMap((d) => [
+      "BEGIN:VEVENT",
+      `UID:feast-${d}@e2e`,
+      "SUMMARY:E2E Sync Love Feast",
+      `DTSTART;TZID=Europe/London:${ymd(inDays(d))}T113000`,
+      "LOCATION:Main hall",
+      "END:VEVENT",
+    ]),
+    "END:VCALENDAR",
+  ].join("\r\n");
+}
+
+test("an event listed week by week becomes one repeating event", async () => {
+  test.setTimeout(60_000);
+  const db = createRobotClient();
+  expect(db, "needs SUPABASE_SECRET_KEY").not.toBeNull();
+  sql(`update public.mandirs set status = 'claimed' where slug = '${SLUG}'`);
+  sql(`delete from public.events where title like 'E2E Sync%'`);
+  const id = sql(`select id from public.mandirs where slug = '${SLUG}'`);
+  sql(`delete from public.event_claims where mandir_id = '${id}'`);
+  sql(`delete from public.website_connections where mandir_id = '${id}'`);
+  sql(
+    `insert into public.website_connections (mandir_id, website, auto_publish, auto_publish_chosen)
+       values ('${id}', '${WEBSITE}', true, true)`,
+  );
+  const mandir = {
+    id,
+    slug: SLUG,
+    name: "Gujarat Hindu Society",
+    town: "Preston",
+  };
+  const run = (ics: string, autoPublish = true) =>
+    syncWebsite(
+      db!,
+      mandir,
+      {
+        mandir_id: id,
+        website: WEBSITE,
+        auto_publish: autoPublish,
+        read_posters: false,
+      },
+      { check: async () => night(ics) },
+    );
+  const live = () =>
+    sql(
+      `select count(*) || '|' || coalesce(max(recurrence), '') from public.events
+         where title = 'E2E Sync Love Feast' and status = 'published'`,
+    );
+
+  // Two weeks listed: two events, as it might be a coincidence.
+  await run(datedListings([3, 10]));
+  expect(live()).toBe("2|");
+
+  // A third week: one weekly event, the two before folded into it.
+  await run(datedListings([3, 10, 17]));
+  expect(live()).toMatch(/^1\|RRULE:FREQ=WEEKLY/);
+  const feast = sql(
+    `select id from public.events where title = 'E2E Sync Love Feast' and status = 'published'`,
+  );
+  expect(
+    sql(
+      `select count(*) from public.event_occurrences where event_id = '${feast}' and not cancelled`,
+    ),
+  ).toBe("3");
+
+  // A fourth week on the website: the same event, a week longer.
+  await run(datedListings([3, 10, 17, 24]));
+  expect(live()).toMatch(/^1\|/);
+  expect(
+    sql(
+      `select count(*) from public.event_occurrences where event_id = '${feast}' and not cancelled`,
+    ),
+  ).toBe("4");
+
+  // Checked first: it waits as one weekly event, with where it's held.
+  sql(`delete from public.events where title like 'E2E Sync%'`);
+  sql(`delete from public.website_events where mandir_id = '${id}'`);
+  await run(datedListings([3, 10, 17]), false);
+  expect(
+    sql(
+      `select proposed->>'repeat' || '|' || (proposed->>'location_note') from public.event_claims
+         where mandir_id = '${id}' and proposed->>'title' = 'E2E Sync Love Feast' and status = 'pending'`,
+    ),
+  ).toBe("weekly|Main hall");
+
+  sql(`delete from public.event_claims where mandir_id = '${id}'`);
+  sql(`delete from public.events where title like 'E2E Sync%'`);
+  sql(`delete from public.website_connections where mandir_id = '${id}'`);
+});

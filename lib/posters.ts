@@ -38,8 +38,20 @@ export function posterFrom(proposed: unknown): Poster | null {
   const poster = Object.fromEntries(fields.map((f) => [f, p[f]])) as Poster;
   // The name and description in Gujarati, a guess at the kind of event
   // and when it ends, if the poster gave them.
-  for (const f of ["title_gu", "summary_gu", "kind", "end_time"] as const) {
+  // A website's event can also say where it's held and what it costs.
+  for (const f of [
+    "title_gu",
+    "summary_gu",
+    "kind",
+    "end_time",
+    "location_note",
+    "cost_note",
+    "tickets_url",
+  ] as const) {
     if (typeof p[f] === "string" && p[f]) poster[f] = p[f];
+  }
+  if (poster.tickets_url && !checkLink(poster.tickets_url)) {
+    delete poster.tickets_url;
   }
   if (p.read === "machine") poster.read = "machine";
   return poster;
