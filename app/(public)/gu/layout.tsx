@@ -18,8 +18,8 @@ export default function GujaratiLayout({ children }: LayoutProps<"/gu">) {
     <div lang="gu" className="contents">
       {!LOCALES.gu.ready && (
         <p className="bg-marigold/15 text-marigold-ink px-4 py-2 text-center text-base font-semibold">
-          ગુજરાતી અનુવાદ હજી તપાસાઈ રહ્યો છે. This Gujarati version is a draft
-          being checked.
+          ગુજરાતી અનુવાદ હજી તપાસાઈ રહ્યો છે. This Gujarati version is a draft being
+          checked.
         </p>
       )}
       <MessagesProvider messages={guClient}>{children}</MessagesProvider>

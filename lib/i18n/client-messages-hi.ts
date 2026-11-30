@@ -58,8 +58,7 @@ export const hiClient: Record<ClientKey, string> = {
   "map.cluster": "यहाँ पास {count} मंदिर",
   "map.clusterLabel": "{label}। ज़ूम करके उन्हें दिखाता है।",
   "map.youAreHere": "आप यहाँ हैं",
-  "map.denied":
-    "आपके ब्राउज़र ने आपकी जगह नहीं बताई। आप नक्शे पर ज़ूम कर सकते हैं।",
+  "map.denied": "आपके ब्राउज़र ने आपकी जगह नहीं बताई। आप नक्शे पर ज़ूम कर सकते हैं।",
   "map.failed": "अभी हम आपकी जगह नहीं ढूँढ पाए। आप नक्शे पर ज़ूम कर सकते हैं।",
   "map.label": "मंदिरों का नक्शा। सूची में भी हर मंदिर है।",
   "map.noneOnMap": "इनमें से कोई मंदिर अभी नक्शे पर नहीं है। सभी सूची में हैं।",
@@ -98,10 +97,8 @@ export const hiClient: Record<ClientKey, string> = {
   "slot.apple": "Apple या Outlook कैलेंडर",
   "sevaFind.nearMe": "मेरे पास सेवा खोजें",
   "sevaFind.finding": "आपको ढूँढ रहे हैं…",
-  "sevaFind.denied":
-    "आपके फ़ोन ने नहीं बताया कि आप कहाँ हैं। इसकी जगह पोस्टकोड लिखें।",
-  "sevaFind.failed":
-    "हम नहीं ढूँढ पाए कि आप कहाँ हैं। इसकी जगह पोस्टकोड लिखें।",
+  "sevaFind.denied": "आपके फ़ोन ने नहीं बताया कि आप कहाँ हैं। इसकी जगह पोस्टकोड लिखें।",
+  "sevaFind.failed": "हम नहीं ढूँढ पाए कि आप कहाँ हैं। इसकी जगह पोस्टकोड लिखें।",
   "sevaFind.private": "आप कहाँ हैं, यह आपके फ़ोन पर ही रहता है।",
   "sevaFind.nearYou": "आपके पास",
   "sevaFind.nearPlace": "{place} के पास",
@@ -121,8 +118,7 @@ export const hiClient: Record<ClientKey, string> = {
   "sevaFind.evening": "शाम",
   "sevaFind.found.one": "{count} कार्यक्रम को आपकी ज़रूरत है",
   "sevaFind.found.other": "{count} कार्यक्रमों को आपकी ज़रूरत है",
-  "sevaFind.none":
-    "अभी कुछ मेल नहीं खाता। कोई और दिन या सेवा का प्रकार आज़माएँ।",
+  "sevaFind.none": "अभी कुछ मेल नहीं खाता। कोई और दिन या सेवा का प्रकार आज़माएँ।",
   "sevaFind.showAll": "सारी सेवा दिखाएँ",
   "sevaFind.showAs": "ऐसे दिखाएँ",
   "sevaFind.list": "सूची",
@@ -166,25 +162,21 @@ export const hiClient: Record<ClientKey, string> = {
   "sevaKind.cleaning": "सफ़ाई",
   "sevaKind.welcome": "स्वागत",
   "sevaKind.other": "अन्य",
-  "report.thanks":
-    "धन्यवाद। पेज पर डालने से पहले हम मंदिर से इसकी पुष्टि करेंगे।",
+  "report.thanks": "धन्यवाद। पेज पर डालने से पहले हम मंदिर से इसकी पुष्टि करेंगे।",
   "report.another": "किसी और के बारे में बताएँ",
   "report.error.title": "कृपया कार्यक्रम को एक नाम दें (2 से 120 अक्षर)।",
   "report.error.summary": "कृपया विवरण 280 अक्षरों से कम रखें।",
   "report.error.titleGu": "कृपया गुजराती नाम 2 से 120 अक्षरों के बीच रखें।",
   "report.error.summaryGu": "कृपया गुजराती विवरण 280 अक्षरों से कम रखें।",
   "report.error.kind": "कृपया चुनें कि यह किस तरह का कार्यक्रम है।",
-  "report.error.date":
-    "कृपया आज से आगे, अगले दो साल के अंदर की कोई तारीख़ चुनें।",
-  "report.error.time":
-    "कृपया शुरू होने का सही समय चुनें, या पूरे दिन के लिए खाली छोड़ दें।",
+  "report.error.date": "कृपया आज से आगे, अगले दो साल के अंदर की कोई तारीख़ चुनें।",
+  "report.error.time": "कृपया शुरू होने का सही समय चुनें, या पूरे दिन के लिए खाली छोड़ दें।",
   "report.error.endTime":
     "कृपया शुरू होने के समय के बाद का ख़त्म होने का समय चुनें (शुरू होने के समय के साथ), या इसे ख़ाली छोड़ दें।",
   "report.error.cost": "कृपया शुल्क छोटा लिखें (ज़्यादा से ज़्यादा 80 अक्षर)।",
   "report.error.ticketsUrl":
     "यह बुकिंग का वेब पता नहीं लगता। अगर लोग फ़ोन से या मंदिर में बुक करते हैं तो इसे ख़ाली छोड़ें।",
-  "report.error.locationNote":
-    "कृपया कमरे या हॉल की जानकारी 160 अक्षरों से कम रखें।",
+  "report.error.locationNote": "कृपया कमरे या हॉल की जानकारी 160 अक्षरों से कम रखें।",
   "report.error.venue":
     "मंदिर के अलावा कहीं और होने वाले कार्यक्रम के लिए, कृपया जगह का नाम और पोस्टकोड दोनों दें।",
   "report.error.venuePostcode": "यह जगह का UK पोस्टकोड नहीं लगता।",
@@ -195,8 +187,7 @@ export const hiClient: Record<ClientKey, string> = {
   "report.error.link":
     "कृपया http:// या https:// से शुरू होने वाला वेब पता दें, या खाली छोड़ दें।",
   "report.error.links": "कृपया दो से ज़्यादा वेब पते न डालें।",
-  "report.error.slow":
-    "आप कुछ भेज चुके हैं। दूसरा भेजने से पहले कृपया कुछ मिनट रुकें।",
+  "report.error.slow": "आप कुछ भेज चुके हैं। दूसरा भेजने से पहले कृपया कुछ मिनट रुकें।",
   "report.error.busy":
     "धन्यवाद, लेकिन अभी जाँचने के लिए बहुत से कार्यक्रम बाकी हैं। कृपया कुछ दिनों में फिर कोशिश करें।",
   "report.error.failed": "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
@@ -216,10 +207,8 @@ export const hiClient: Record<ClientKey, string> = {
   "place.everything": "पूरा UK दिखाएँ",
   "place.saved": "सिर्फ़ इस फ़ोन पर सहेजा गया।",
   "place.close": "बंद करें",
-  "place.denied":
-    "आपके ब्राउज़र ने आपकी जगह नहीं बताई। इसकी जगह अपना पोस्टकोड लिखें।",
-  "place.failed":
-    "अभी हम आपका इलाका नहीं ढूँढ पाए। इसकी जगह अपना पोस्टकोड लिखें।",
+  "place.denied": "आपके ब्राउज़र ने आपकी जगह नहीं बताई। इसकी जगह अपना पोस्टकोड लिखें।",
+  "place.failed": "अभी हम आपका इलाका नहीं ढूँढ पाए। इसकी जगह अपना पोस्टकोड लिखें।",
   "eventsMap.label": "मंदिरों में कार्यक्रमों का नक्शा",
   "eventsMap.pin.one": "{name}, {town}: {count} कार्यक्रम",
   "eventsMap.pin.other": "{name}, {town}: {count} कार्यक्रम",
@@ -284,11 +273,9 @@ export const hiClient: Record<ClientKey, string> = {
   "hours.opensToday": "{time} बजे खुलेगा",
   "hours.opensTomorrow": "कल {time} बजे खुलेगा",
   "hours.opensOn": "{day} को {time} बजे खुलेगा",
-  "hub.onlyHere":
-    "यहाँ सब कुछ सिर्फ़ इसी फ़ोन पर रखा जाता है। न खाता, न पासवर्ड।",
+  "hub.onlyHere": "यहाँ सब कुछ सिर्फ़ इसी फ़ोन पर रखा जाता है। न खाता, न पासवर्ड।",
   "hub.loading": "जानकारी आ रही है…",
-  "hub.offline":
-    "अभी नाम नहीं आ पाए। इस फ़ोन पर जो सहेजा है, वह अब भी यहाँ है।",
+  "hub.offline": "अभी नाम नहीं आ पाए। इस फ़ोन पर जो सहेजा है, वह अब भी यहाँ है।",
   "hub.backToTop": "ऊपर वापस ↑",
   "hub.parts": "मेरा Toran के हिस्से",
   "hub.today": "आज",
@@ -400,12 +387,10 @@ export const hiClient: Record<ClientKey, string> = {
   "hub.iWentUndo": "वापस लें",
   "request.sent": "भेज दिया गया। समिति सीधे आपको जवाब देगी।",
   "request.error.what": "कृपया चुनें कि आप किस बारे में पूछना चाहते हैं।",
-  "request.error.date":
-    "कृपया आज या उसके बाद की तारीख़ चुनें, या ख़ाली छोड़ दें।",
+  "request.error.date": "कृपया आज या उसके बाद की तारीख़ चुनें, या ख़ाली छोड़ दें।",
   "request.error.name": "कृपया अपना नाम दें।",
   "request.error.email": "यह ईमेल पता सही नहीं लगता।",
-  "request.error.phone":
-    "फ़ोन नंबर में सिर्फ़ अंक, खाली जगह और + ( ) इस्तेमाल करें।",
+  "request.error.phone": "फ़ोन नंबर में सिर्फ़ अंक, खाली जगह और + ( ) इस्तेमाल करें।",
   "request.error.contact": "कृपया ईमेल या फ़ोन नंबर दें, ताकि वे जवाब दे सकें।",
   "request.error.message": "कृपया संदेश 600 अक्षरों से कम रखें।",
   "request.error.slow": "आपने अभी कुछ अनुरोध भेजे हैं। कृपया दस मिनट रुकें।",

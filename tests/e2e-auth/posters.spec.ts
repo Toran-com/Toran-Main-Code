@@ -50,9 +50,7 @@ test("Toran publishes a poster for a mandir with no committee", async ({
   await page.goto(`/mandirs/${SLUG}`);
   const event = page.getByRole("article").filter({ hasText: "Navratri garba" });
   await expect(event).toContainText("8pm");
-  await expect(event.locator('[lang="gu"]').first()).toHaveText(
-    "નવરાત્રી ગરબા",
-  );
+  await expect(event.locator('[lang="gu"]').first()).toHaveText("નવરાત્રી ગરબા");
   await expect(event).not.toContainText("Confirmed by the mandir");
   await expect(event).toContainText("From a poster or message");
 });

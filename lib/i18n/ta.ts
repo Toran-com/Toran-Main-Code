@@ -32,8 +32,7 @@ export const ta: Record<MessageKey, string> = {
   "shell.accessibility": "அணுகல்தன்மை",
   "page.somethingWrong": "இங்கே ஏதாவது தவறா? எங்களிடம் சொல்லுங்கள்",
   "page.privacyNotice": "தனியுரிமை அறிவிப்பு",
-  "shell.footer":
-    "Toran கோயில் குழுக்களுடன் சோதிக்கப்படுகிறது, 2027 இல் திறக்கப்படும்.",
+  "shell.footer": "Toran கோயில் குழுக்களுடன் சோதிக்கப்படுகிறது, 2027 இல் திறக்கப்படும்.",
   "home.tagline": "உங்களுக்கு அருகிலுள்ள கோயில்களில் என்ன நடக்கிறது",
   "home.findNear": "எனக்கு அருகிலுள்ள நிகழ்வுகளைக் கண்டறி",
   "home.intro": "UK கோயில்களின் நிகழ்வுகளும் சேவையும், அனைத்தும் ஒரே இடத்தில்.",
@@ -43,8 +42,7 @@ export const ta: Record<MessageKey, string> = {
   "home.seeAll": "நடக்கும் அனைத்தையும் பாருங்கள்",
   "home.festivalsSoon": "வரவிருக்கும் பண்டிகைகள்",
   "home.allFestivals": "எல்லாப் பண்டிகைத் தேதிகளும்",
-  "home.committeesCta":
-    "கோயிலை நடத்துகிறீர்களா? உங்கள் நிகழ்வுகளை Toran இல் சேருங்கள்",
+  "home.committeesCta": "கோயிலை நடத்துகிறீர்களா? உங்கள் நிகழ்வுகளை Toran இல் சேருங்கள்",
   "story.eyebrow": "ஆறு படிகளில்",
   "story.title": "Toran எப்படி வேலை செய்கிறது என்று பாருங்கள்",
   "story.intro":
@@ -89,11 +87,9 @@ export const ta: Record<MessageKey, string> = {
   "story.mockKitchen": "சமையலறைச் சேவை",
   "home.comingSoon": "விரைவில் வருகிறது",
   "home.committeesTitle": "குழுக்களுக்கு இது எப்படி வேலை செய்கிறது",
-  "home.committeesHeading":
-    "மக்கள் ஏற்கனவே பார்க்கும் இடத்தில், உங்கள் நிகழ்வுகள்.",
+  "home.committeesHeading": "மக்கள் ஏற்கனவே பார்க்கும் இடத்தில், உங்கள் நிகழ்வுகள்.",
   "home.mandirCount": "UK முழுவதும் {count} கோயில்கள்",
-  "home.mandirsIntro":
-    "என்ன நடக்கிறது என்று பார்க்க உங்கள் கோயிலைக் கண்டறியுங்கள்.",
+  "home.mandirsIntro": "என்ன நடக்கிறது என்று பார்க்க உங்கள் கோயிலைக் கண்டறியுங்கள்.",
   "home.regionCount.one": "{count} கோயில்",
   "home.regionCount.other": "{count} கோயில்கள்",
   "home.step1Title": "ஏற்கனவே உள்ளதை அனுப்புங்கள்",
@@ -128,8 +124,7 @@ export const ta: Record<MessageKey, string> = {
   "regular.what": "வகுப்புகளும் வழக்கமான குழுக்களும்",
   "regular.areas": "பகுதி",
   "regular.everywhere": "எல்லா இடங்களிலும்",
-  "regular.none":
-    "இங்கே இன்னும் வழக்கமான வகுப்புகளோ குழுக்களோ பட்டியலிடப்படவில்லை.",
+  "regular.none": "இங்கே இன்னும் வழக்கமான வகுப்புகளோ குழுக்களோ பட்டியலிடப்படவில்லை.",
   "regular.seeAll": "நடக்கும் அனைத்தையும் பாருங்கள்",
   "whatsOn.regular": "வகுப்புகளும் வழக்கமான குழுக்களும்",
   "whatsOn.filter": "வடிகட்டு",
@@ -176,10 +171,8 @@ export const ta: Record<MessageKey, string> = {
   "festival.dateNotChecked": "தேதி மாறலாம்: உங்கள் கோயிலிடம் சரிபாருங்கள்",
   "festival.noDate": "வரவிருக்கும் தேதி எதுவும் இன்னும் பட்டியலிடப்படவில்லை.",
   "festival.atMandirs": "கோயில்களில் {name}",
-  "festival.noEvents":
-    "எந்தக் கோயிலும் இன்னும் {name} நிகழ்வுகளைப் பட்டியலிடவில்லை.",
-  "load.notConnected":
-    "{what} இன்னும் இணைக்கப்படவில்லை. விரைவில் மீண்டும் பாருங்கள்.",
+  "festival.noEvents": "எந்தக் கோயிலும் இன்னும் {name} நிகழ்வுகளைப் பட்டியலிடவில்லை.",
+  "load.notConnected": "{what} இன்னும் இணைக்கப்படவில்லை. விரைவில் மீண்டும் பாருங்கள்.",
   "load.failed":
     "இப்போது {what} ஐ ஏற்ற முடியவில்லை. ஒரு நிமிடத்தில் மீண்டும் முயற்சிக்கவும்.",
   "calendar.add": "நாட்காட்டியில் சேர்",
@@ -189,8 +182,7 @@ export const ta: Record<MessageKey, string> = {
   "whatsOn.description":
     "அடுத்த எட்டு வாரங்களில் UK முழுவதும் இந்துக் கோயில்களில் நிகழ்வுகள்: பண்டிகைகள், ஆரத்தி, பஜனைகள், வகுப்புகள் மற்றும் பல.",
   "load.eventList": "நிகழ்வுப் பட்டியல்",
-  "mandirs.description":
-    "UK முழுவதும் இந்துக் கோயில்கள், பகுதி மற்றும் ஊர் வாரியாக.",
+  "mandirs.description": "UK முழுவதும் இந்துக் கோயில்கள், பகுதி மற்றும் ஊர் வாரியாக.",
   "mandirs.intro":
     "UK முழுவதும் இந்துக் கோயில்கள். என்ன நடக்கிறது என்று பார்க்க உங்கள் கோயிலைக் கண்டறியுங்கள்.",
   "mandirs.none": "இன்னும் கோயில்கள் எதுவும் பட்டியலிடப்படவில்லை.",
@@ -200,8 +192,7 @@ export const ta: Record<MessageKey, string> = {
   "load.mandirPage": "கோயிலின் பக்கம்",
   "mandir.all": "← எல்லாக் கோயில்களும்",
   "mandir.runByCommittee": "கோயிலின் குழுவால் நடத்தப்படுகிறது",
-  "mandir.tellUs":
-    "இங்கே ஒரு நிகழ்வைப் பற்றித் தெரியுமா? எங்களிடம் சொல்லுங்கள் →",
+  "mandir.tellUs": "இங்கே ஒரு நிகழ்வைப் பற்றித் தெரியுமா? எங்களிடம் சொல்லுங்கள் →",
   "mandir.festivalDates": "UK க்கான பண்டிகைத் தேதிகள் →",
   "mandir.print": "அறிவிப்புப் பலகைக்காக அச்சிடு →",
   "mandir.kit": "{period} பகிருங்கள்: ஒரு படமும் அறிவிப்புப் பலகைத் தாளும் →",
@@ -211,8 +202,7 @@ export const ta: Record<MessageKey, string> = {
   "mandir.committeeTitle": "நீங்கள் இந்தக் கோயிலின் குழுவில் இருக்கிறீர்களா?",
   "mandir.claimedBefore": "இந்தப் பக்கத்தைக் குழு பார்த்துக்கொள்கிறது.",
   "mandir.logIn": "உள்நுழைந்து",
-  "mandir.claimedAfter":
-    "அதைப் புதுப்பிக்கவும், அல்லது அவர்களுடன் சேரக் கேளுங்கள்.",
+  "mandir.claimedAfter": "அதைப் புதுப்பிக்கவும், அல்லது அவர்களுடன் சேரக் கேளுங்கள்.",
   "mandir.lookAfterBody":
     "இந்தப் பக்கத்தைப் பார்த்துக்கொள்ளுங்கள்: ஒரு நிமிடத்தில் நிகழ்வுகளைச் சேர்த்து, எந்த விவரத்தையும் திருத்துங்கள்.",
   "mandir.lookAfter": "இந்தப் பக்கத்தைப் பார்த்துக்கொள்ளுங்கள்",
@@ -235,12 +225,10 @@ export const ta: Record<MessageKey, string> = {
   "mandir.confirmedOn": "கோயில் உறுதிப்படுத்தியது, {date}",
   "event.repeatNext": "{rule} · அடுத்தது ",
   "event.moreDetails": "மேலும் விவரங்கள்",
-  "mandir.asking":
-    "தங்கள் நிகழ்வுகளைச் சேர்க்குமாறு கோயில்களைக் கேட்டுக்கொண்டிருக்கிறோம்.",
+  "mandir.asking": "தங்கள் நிகழ்வுகளைச் சேர்க்குமாறு கோயில்களைக் கேட்டுக்கொண்டிருக்கிறோம்.",
   "mandir.untilThenCheck": "அதுவரை, பாருங்கள்",
   "mandir.orNoticeboard": "அல்லது கோயிலின் அறிவிப்புப் பலகை.",
-  "mandir.untilThenNoticeboard":
-    "அதுவரை, கோயிலின் அறிவிப்புப் பலகையைப் பாருங்கள்.",
+  "mandir.untilThenNoticeboard": "அதுவரை, கோயிலின் அறிவிப்புப் பலகையைப் பாருங்கள்.",
   "plan.title": "எங்கள் திட்டம்",
   "plan.description":
     "நீங்கள் தேர்ந்தெடுத்த நிகழ்வுகள், ஒரே WhatsApp செய்தியில் குடும்பத்தினருக்கு அனுப்ப.",
@@ -308,8 +296,7 @@ export const ta: Record<MessageKey, string> = {
   "my.title": "என் Toran",
   "my.description":
     "நீங்கள் பின்தொடரும் கோயில்கள், உங்கள் திட்டம், சேவை மற்றும் கடந்த நிகழ்வுகள், உங்கள் ஃபோனில் ஒன்றாக.",
-  "my.intro":
-    "உங்கள் கோயில்கள், திட்டம், சேவை மற்றும் கடந்த நிகழ்வுகள், ஒரே இடத்தில்.",
+  "my.intro": "உங்கள் கோயில்கள், திட்டம், சேவை மற்றும் கடந்த நிகழ்வுகள், ஒரே இடத்தில்.",
   "shell.seva": "சேவை",
   "sevaList.title": "சேவை",
   "sevaList.intro":
@@ -321,8 +308,7 @@ export const ta: Record<MessageKey, string> = {
   "sevaList.free.one": "{count} இடம் காலியாக உள்ளது",
   "sevaList.free.other": "{count} இடங்கள் காலியாக உள்ளன",
   "sevaList.seeWhatsOn": "அதற்குப் பதிலாக என்ன நடக்கிறது என்று பாருங்கள்",
-  "sevaList.none":
-    "இப்போது எந்தக் கோயிலும் சேவை கேட்கவில்லை. விரைவில் மீண்டும் பாருங்கள்.",
+  "sevaList.none": "இப்போது எந்தக் கோயிலும் சேவை கேட்கவில்லை. விரைவில் மீண்டும் பாருங்கள்.",
   "sevaList.places.one": "இடம் இன்னும் தேவை",
   "sevaList.places.other": "இடங்கள் இன்னும் தேவை",
   "sevaList.atMandirs.one": "{count} கோயிலில்",
@@ -333,8 +319,7 @@ export const ta: Record<MessageKey, string> = {
   "sevaList.howTitle": "இது எப்படி வேலை செய்கிறது",
   "sevaList.how1":
     "உங்களுக்கு ஏற்ற நேரத்தைத் தேர்ந்தெடுத்து “இந்த இடத்தை எடு” என்பதை அழுத்துங்கள்.",
-  "sevaList.how2":
-    "பெயர் தேவையில்லை. உங்கள் இடங்களை உங்கள் ஃபோன் நினைவில் வைத்திருக்கும்.",
+  "sevaList.how2": "பெயர் தேவையில்லை. உங்கள் இடங்களை உங்கள் ஃபோன் நினைவில் வைத்திருக்கும்.",
   "sevaList.how3": "சில பணிகளுக்கு DBS சோதனை தேவை: கோயிலிடம் கேளுங்கள்.",
   "sevaList.committee": "கோயில் குழுவில் இருக்கிறீர்களா?",
   "sevaList.committeeLink": "குழுக்களுக்கு இது எப்படி வேலை செய்கிறது →",
@@ -347,14 +332,12 @@ export const ta: Record<MessageKey, string> = {
   "seva.seeRota": "சேவை அட்டவணையைப் பாருங்கள்",
   "festivals.description":
     "UK இல் நவராத்திரி, தீபாவளி, ஹோலி மற்றும் பிற இந்துப் பண்டிகைகளின் தேதிகள்.",
-  "festivals.intro":
-    "UK க்கான பண்டிகைத் தேதிகள். உங்கள் கோயிலிடமும் சரிபாருங்கள்.",
+  "festivals.intro": "UK க்கான பண்டிகைத் தேதிகள். உங்கள் கோயிலிடமும் சரிபாருங்கள்.",
   "festivals.seasons": "கோயில்களில் பண்டிகைக் காலங்கள்",
   "festivals.seasonsIntro":
     "பெரிய பண்டிகைகளுக்கான எல்லாக் கோயில்களின் நிகழ்வுகளும், ஒரே இடத்தில்.",
   "festivals.calendarTitle": "உங்கள் நாட்காட்டியில் பண்டிகைத் தேதிகள்",
-  "festivals.calendarBody":
-    "உங்கள் ஃபோனின் நாட்காட்டியில் புதுப்பித்த நிலையில்.",
+  "festivals.calendarBody": "உங்கள் ஃபோனின் நாட்காட்டியில் புதுப்பித்த நிலையில்.",
   "festivals.none": "இன்னும் பண்டிகைத் தேதிகள் எதுவும் பட்டியலிடப்படவில்லை.",
   "load.festivalDates": "பண்டிகைத் தேதிகள்",
   "load.festivalPage": "பண்டிகைப் பக்கம்",
@@ -364,8 +347,7 @@ export const ta: Record<MessageKey, string> = {
     "UK க்கான {name} தேதிகளும் உங்களுக்கு அருகிலுள்ள கோயில்களின் நிகழ்வுகளும்.",
   "festival.share": "இந்தப் பண்டிகையைப் பகிருங்கள்",
   "festival.shareText": "UK இல் {name}: தேதிகளும் கோயில்களின் நிகழ்வுகளும்",
-  "festival.appearBefore":
-    "கோயில்கள் அவற்றைச் சேர்க்கும்போது இங்கே தோன்றும். பாருங்கள்:",
+  "festival.appearBefore": "கோயில்கள் அவற்றைச் சேர்க்கும்போது இங்கே தோன்றும். பாருங்கள்:",
   "festival.whatsOnLink": "என்ன நடக்கிறது",
   "festival.orFind": "அல்லது கண்டறியுங்கள்:",
   "festival.nearestMandir": "அருகிலுள்ள கோயில்",
@@ -406,8 +388,7 @@ export const ta: Record<MessageKey, string> = {
   "festival.summary.uttarayan":
     "சூரியன் வடக்கு நோக்கித் திரும்புகிறது: பட்டங்கள், எள்ளும் வெல்லமும், கிச்சடி.",
   "festival.name.vasant-panchami": "வசந்த பஞ்சமி",
-  "festival.summary.vasant-panchami":
-    "வசந்தத்தின் முதல் நாள், சரஸ்வதி பூஜையுடன்.",
+  "festival.summary.vasant-panchami": "வசந்தத்தின் முதல் நாள், சரஸ்வதி பூஜையுடன்.",
   "festival.name.holika-dahan": "ஹோலிகா தகனம்",
   "festival.summary.holika-dahan": "ஹோலிக்கு முந்தைய இரவின் தீ.",
   "festival.name.ram-navami": "ராம நவமி",
@@ -481,8 +462,7 @@ export const ta: Record<MessageKey, string> = {
   "season.holi.title": "UK கோயில்களில் ஹோலி",
   "season.holi.description":
     "UK முழுவதும் இந்துக் கோயில்களில் ஹோலி: ஹோலிகா தகனத் தீயும் வண்ணங்களின் பண்டிகையும். உங்களுக்கு அருகில் என்ன நடக்கிறது என்று கண்டறியுங்கள்.",
-  "season.holi.intro":
-    "UK கோயில்களில் ஹோலிகா தகனத் தீ, பிறகு வண்ணங்களின் நாள்.",
+  "season.holi.intro": "UK கோயில்களில் ஹோலிகா தகனத் தீ, பிறகு வண்ணங்களின் நாள்.",
   "season.holi.shareText":
     "UK முழுவதும் கோயில்களில் ஹோலி: உங்களுக்கு அருகில் என்ன நடக்கிறது",
   "season.ram-navami.period": "ராம நவமி",
@@ -530,10 +510,8 @@ export const ta: Record<MessageKey, string> = {
   "report.whatExample": "எ.கா. தீபாவளிக் கொண்டாட்டம்",
   "report.date": "தேதி",
   "report.starts": "தொடங்கும் நேரம் (விருப்பத்திற்குரியது)",
-  "report.more":
-    "மக்கள் தெரிந்துகொள்ள வேண்டிய வேறு ஏதாவது? (விருப்பத்திற்குரியது)",
-  "report.moreExample":
-    "எ.கா. இரவு 8 மணி முதல் கர்பா, ஆரத்திக்குப் பிறகு பிரசாதம்.",
+  "report.more": "மக்கள் தெரிந்துகொள்ள வேண்டிய வேறு ஏதாவது? (விருப்பத்திற்குரியது)",
+  "report.moreExample": "எ.கா. இரவு 8 மணி முதல் கர்பா, ஆரத்திக்குப் பிறகு பிரசாதம்.",
   "report.where": "இதை எங்கே பார்த்தீர்கள்? (விருப்பத்திற்குரியது)",
   "report.whereHint": "சுவரொட்டி அல்லது பதிவுக்கான இணைப்பு, இருந்தால்.",
   "report.privacy":
@@ -567,8 +545,7 @@ export const ta: Record<MessageKey, string> = {
   "request.phone": "அல்லது உங்கள் தொலைபேசி எண்",
   "request.contactHint":
     "அவர்கள் பதில் அளிக்க, மின்னஞ்சல் அல்லது தொலைபேசி எண்ணைக் கொடுங்கள்.",
-  "request.message":
-    "அவர்கள் தெரிந்துகொள்ள வேண்டிய வேறு ஏதாவது (விருப்பத்தேர்வு)",
+  "request.message": "அவர்கள் தெரிந்துகொள்ள வேண்டிய வேறு ஏதாவது (விருப்பத்தேர்வு)",
   "request.privacy":
     "Toran இதை மின்னஞ்சல் மூலம் குழுவிடம் சேர்க்கிறது, அதன் நகலை வைத்திருப்பதில்லை.",
   "request.send": "குழுவுக்கு அனுப்பு",

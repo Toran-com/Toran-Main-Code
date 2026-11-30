@@ -35,10 +35,7 @@ describe("the review packs", () => {
       english,
       gujarati,
       new Map([
-        [
-          "shell.home",
-          { english: "Toran home", translation: "તોરણ મુખ્ય પાનું" },
-        ],
+        ["shell.home", { english: "Toran home", translation: "તોરણ મુખ્ય પાનું" }],
         ["shell.find", { english: "Search", translation: "શોધો" }],
       ]),
     );
@@ -55,9 +52,7 @@ describe("the review packs", () => {
       new Map([["shell.find", { english: "Search", translation: "શોધો" }]]),
     );
     const text = reviewerText(toReview(lines).slice(0, 2), "gu");
-    expect(text).toContain(
-      "1. English: Toran home\n    ગુજરાતી: તોરણ મુખ્ય પાનું",
-    );
+    expect(text).toContain("1. English: Toran home\n    ગુજરાતી: તોરણ મુખ્ય પાનું");
     expect(text).toContain("2. (changed) English: Find");
   });
 
@@ -69,9 +64,7 @@ describe("the review packs", () => {
     );
     const text = reviewerText(lines.slice(0, 1), "hi");
     expect(text).toContain("Hindi wording to check");
-    expect(text).toContain(
-      "1. English: Toran home\n    हिन्दी: Toran मुख्य पेज",
-    );
+    expect(text).toContain("1. English: Toran home\n    हिन्दी: Toran मुख्य पेज");
     // A line with no translation yet is still listed, to be written.
     expect(lines[1].translation).toBe("");
   });

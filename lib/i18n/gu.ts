@@ -32,8 +32,7 @@ export const gu: Record<MessageKey, string> = {
   "shell.accessibility": "સુલભતા",
   "page.somethingWrong": "અહીં કંઈ ખોટું છે? અમને જણાવો",
   "page.privacyNotice": "ગોપનીયતા નોંધ",
-  "shell.footer":
-    "Toranનું મંદિર સમિતિઓ સાથે પરીક્ષણ ચાલી રહ્યું છે અને તે 2027માં શરૂ થશે.",
+  "shell.footer": "Toranનું મંદિર સમિતિઓ સાથે પરીક્ષણ ચાલી રહ્યું છે અને તે 2027માં શરૂ થશે.",
 
   "home.tagline": "તમારી નજીકના મંદિરોમાં શું થઈ રહ્યું છે",
   "home.findNear": "મારી નજીકના કાર્યક્રમો શોધો",
@@ -97,8 +96,7 @@ export const gu: Record<MessageKey, string> = {
   "home.step1Title": "તમારી પાસે જે છે તે મોકલો",
   "home.step2Title": "એક મિનિટમાં તપાસો",
   "home.step3Title": "લોકો તેને શોધે છે",
-  "home.committeesBody":
-    "તમે પહેલેથી શેર કરો છો તે પોસ્ટર મોકલો. મંદિરો માટે મફત.",
+  "home.committeesBody": "તમે પહેલેથી શેર કરો છો તે પોસ્ટર મોકલો. મંદિરો માટે મફત.",
 
   "search.title": "શોધો",
   "search.description": "યુકેભરના કાર્યક્રમો, મંદિરો, શહેરો અને તહેવારો શોધો.",
@@ -107,10 +105,8 @@ export const gu: Record<MessageKey, string> = {
   "search.button": "શોધો",
   "search.count.one": "{count} પરિણામ",
   "search.count.other": "{count} પરિણામો",
-  "search.none":
-    "“{q}” માટે કંઈ મળ્યું નહીં. કોઈ શહેર, મંદિરનું નામ કે તહેવાર અજમાવો.",
-  "search.close":
-    "“{q}” જેમ લખ્યું તેમ કંઈ મળ્યું નથી, તેથી મળતા શબ્દો બતાવ્યા છે.",
+  "search.none": "“{q}” માટે કંઈ મળ્યું નહીં. કોઈ શહેર, મંદિરનું નામ કે તહેવાર અજમાવો.",
+  "search.close": "“{q}” જેમ લખ્યું તેમ કંઈ મળ્યું નથી, તેથી મળતા શબ્દો બતાવ્યા છે.",
   "search.keys": "પરિણામોમાં જવા ↓ દબાવો, પાછા આવવા Esc.",
   "search.searching": "શોધી રહ્યા છીએ…",
   "search.events": "કાર્યક્રમો",
@@ -130,20 +126,16 @@ export const gu: Record<MessageKey, string> = {
   "firstVisit.intro":
     "મંદિરમાં સૌનું સ્વાગત છે, તમે ગમે ત્યાંથી હો, અને કોઈ અપેક્ષા રાખતું નથી કે તમને બધું ખબર હોય. રીતરિવાજ મંદિરે મંદિરે જુદા હોય છે, તેથી ખાતરી ન હોય તો કોઈ સ્વયંસેવકને પૂછો: તેઓ રાજીખુશીથી મદદ કરશે.",
   "firstVisit.arriveTitle": "તમે પહોંચો ત્યારે",
-  "firstVisit.arrive1":
-    "અંદર જતાં પહેલાં પગરખાં કાઢો. દરવાજા પાસે ઘોડા હોય છે.",
-  "firstVisit.arrive2":
-    "કેટલાંક મંદિરો હાથ ધોવાનું કહે છે, અથવા તે માટે જગ્યા રાખે છે.",
+  "firstVisit.arrive1": "અંદર જતાં પહેલાં પગરખાં કાઢો. દરવાજા પાસે ઘોડા હોય છે.",
+  "firstVisit.arrive2": "કેટલાંક મંદિરો હાથ ધોવાનું કહે છે, અથવા તે માટે જગ્યા રાખે છે.",
   "firstVisit.arrive3": "તમારો ફોન સાયલન્ટ કરો.",
   "firstVisit.dressTitle": "શું પહેરવું",
   "firstVisit.dress1": "સાદાં, આરામદાયક કપડાં: ખભા અને ઘૂંટણ ઢંકાયેલા.",
-  "firstVisit.dress2":
-    "કેટલાંક મંદિરો અંદર ચામડું (પટ્ટા, થેલી) ન પહેરવાનું કહે છે.",
+  "firstVisit.dress2": "કેટલાંક મંદિરો અંદર ચામડું (પટ્ટા, થેલી) ન પહેરવાનું કહે છે.",
   "firstVisit.dress3":
     "થોડાં મંદિરો મહિલાઓને માથું ઢાંકવાનું કહે છે, અથવા પુરુષો અને મહિલાઓ માટે અલગ જગ્યા રાખે છે. બીજાને એમ કરતાં જોશો, અથવા બોર્ડ પર લખ્યું હશે.",
   "firstVisit.darshanTitle": "દર્શન",
-  "firstVisit.darshan1":
-    "મૂર્તિઓ મંદિરનું હૃદય છે. લોકો તેમનાં દર્શન કરવા આવે છે.",
+  "firstVisit.darshan1": "મૂર્તિઓ મંદિરનું હૃદય છે. લોકો તેમનાં દર્શન કરવા આવે છે.",
   "firstVisit.darshan2":
     "તમે શાંતિથી ઊભા રહી શકો કે બેસી શકો, હાથ જોડી શકો, કે ફક્ત જોઈ શકો. પ્રાર્થના કરવાની કોઈ એક સાચી રીત નથી.",
   "firstVisit.darshan3": "બેસો ત્યારે પગ મૂર્તિઓ તરફ ન રહે તેનું ધ્યાન રાખો.",
@@ -234,8 +226,7 @@ export const gu: Record<MessageKey, string> = {
   "festival.atMandirs": "મંદિરોમાં {name}",
   "festival.noEvents": "હજી સુધી કોઈ મંદિરે {name}ના કાર્યક્રમો નોંધાવ્યા નથી.",
 
-  "load.notConnected":
-    "{what} હજી જોડાયેલ નથી. કૃપા કરીને થોડા સમય પછી ફરી જુઓ.",
+  "load.notConnected": "{what} હજી જોડાયેલ નથી. કૃપા કરીને થોડા સમય પછી ફરી જુઓ.",
   "load.failed":
     "અત્યારે {what} લાવી શકાયું નહીં. કૃપા કરીને એક મિનિટ પછી ફરી પ્રયત્ન કરો.",
   "calendar.add": "કેલેન્ડરમાં ઉમેરો",
@@ -246,8 +237,7 @@ export const gu: Record<MessageKey, string> = {
     "યુકેભરના હિન્દુ મંદિરોમાં આવનારા આઠ અઠવાડિયાના કાર્યક્રમો: તહેવારો, આરતી, ભજન, વર્ગો અને વધુ.",
   "load.eventList": "કાર્યક્રમોની યાદી",
   "mandirs.description": "યુકેભરના હિન્દુ મંદિરો, પ્રદેશ અને શહેર પ્રમાણે.",
-  "mandirs.intro":
-    "યુકેભરના હિન્દુ મંદિરો. તમારું મંદિર શોધો અને જુઓ કે ત્યાં શું થઈ રહ્યું છે.",
+  "mandirs.intro": "યુકેભરના હિન્દુ મંદિરો. તમારું મંદિર શોધો અને જુઓ કે ત્યાં શું થઈ રહ્યું છે.",
   "mandirs.none": "હજી કોઈ મંદિર નોંધાયેલું નથી.",
   "load.mandirList": "મંદિરોની યાદી",
 
@@ -261,16 +251,14 @@ export const gu: Record<MessageKey, string> = {
   "mandir.print": "નોટિસ બોર્ડ માટે છાપો →",
   "mandir.kit": "{period} શેર કરો: ચિત્ર અને નોટિસ બોર્ડ માટે શીટ →",
   "mandir.calendarTitle": "આ કાર્યક્રમો તમારા કેલેન્ડરમાં મેળવો",
-  "mandir.calendarBody":
-    "{name}ના કાર્યક્રમો, તમારા ફોનના કેલેન્ડરમાં હંમેશાં અદ્યતન.",
+  "mandir.calendarBody": "{name}ના કાર્યક્રમો, તમારા ફોનના કેલેન્ડરમાં હંમેશાં અદ્યતન.",
   "mandir.committeeTitle": "શું તમે આ મંદિરની સમિતિમાં છો?",
   "notice.label": "મંદિર તરફથી સૂચના",
   "notice.until": "{day} સુધી",
   "notice.today": "આજે",
   "mandir.claimedBefore": "આ પાનું સમિતિ સંભાળે છે.",
   "mandir.logIn": "લૉગ ઇન કરો",
-  "mandir.claimedAfter":
-    "અને તેમાં ફેરફાર કરો, અથવા તેમની સાથે જોડાવા માટે કહો.",
+  "mandir.claimedAfter": "અને તેમાં ફેરફાર કરો, અથવા તેમની સાથે જોડાવા માટે કહો.",
   "mandir.lookAfterBody":
     "આ પાનું સંભાળો: એક મિનિટમાં કાર્યક્રમો ઉમેરો અને કોઈપણ વિગત સુધારો.",
   "mandir.lookAfter": "આ પાનું સંભાળો",
@@ -294,8 +282,7 @@ export const gu: Record<MessageKey, string> = {
   "request.phone": "અથવા તમારો ફોન નંબર",
   "request.contactHint": "ઇમેઇલ કે ફોન નંબર આપો, જેથી તેઓ જવાબ આપી શકે.",
   "request.message": "તેમને બીજું કંઈ જાણવું જોઈએ? (વૈકલ્પિક)",
-  "request.privacy":
-    "Toran આ ઇમેઇલથી સમિતિને પહોંચાડે છે અને તેની નકલ રાખતું નથી.",
+  "request.privacy": "Toran આ ઇમેઇલથી સમિતિને પહોંચાડે છે અને તેની નકલ રાખતું નથી.",
   "request.send": "સમિતિને મોકલો",
   "mandir.give": "મંદિરને દાન આપો",
   "mandir.watchYouTube": "YouTube પર જુઓ",
@@ -322,8 +309,7 @@ export const gu: Record<MessageKey, string> = {
   "plan.send": "પરિવારને WhatsApp પર મોકલો",
   "plan.messageTitle": "અમારો પ્લાન:",
   "plan.messageLink": "Toran પર બધું:",
-  "plan.notShown":
-    "દેખાતા નથી: {count} વધુ, જે પૂરા થઈ ગયા છે કે હવે Toran પર નથી.",
+  "plan.notShown": "દેખાતા નથી: {count} વધુ, જે પૂરા થઈ ગયા છે કે હવે Toran પર નથી.",
   "visit.title": "મુલાકાત",
   "visit.more": "મુલાકાત વિશે વધુ →",
   "visit.access": "પ્રવેશ અને અંદર ફરવું",
@@ -394,8 +380,7 @@ export const gu: Record<MessageKey, string> = {
   "sevaList.free.one": "{count} જગ્યા ખાલી",
   "sevaList.free.other": "{count} જગ્યા ખાલી",
   "sevaList.seeWhatsOn": "તેના બદલે કાર્યક્રમો જુઓ",
-  "sevaList.none":
-    "અત્યારે કોઈ મંદિર સેવા માટે પૂછી રહ્યું નથી. થોડા સમયમાં ફરી જુઓ.",
+  "sevaList.none": "અત્યારે કોઈ મંદિર સેવા માટે પૂછી રહ્યું નથી. થોડા સમયમાં ફરી જુઓ.",
   "sevaList.places.one": "જગ્યા માટે હજી સ્વયંસેવક જોઈએ છે",
   "sevaList.places.other": "જગ્યાઓ માટે હજી સ્વયંસેવકો જોઈએ છે",
   "sevaList.atMandirs.one": "{count} મંદિરમાં",
@@ -421,8 +406,7 @@ export const gu: Record<MessageKey, string> = {
     "યુકેમાં નવરાત્રિ, દિવાળી, હોળી અને બીજા હિન્દુ તહેવારોની તારીખો.",
   "festivals.intro": "યુકે માટે તહેવારોની તારીખો. તમારા મંદિરમાં પણ પૂછી લો.",
   "festivals.seasons": "મંદિરોમાં તહેવારોની મોસમ",
-  "festivals.seasonsIntro":
-    "મોટા તહેવારો માટે દરેક મંદિરના કાર્યક્રમો, એક જ જગ્યાએ.",
+  "festivals.seasonsIntro": "મોટા તહેવારો માટે દરેક મંદિરના કાર્યક્રમો, એક જ જગ્યાએ.",
   "festivals.calendarTitle": "તહેવારોની તારીખો તમારા કેલેન્ડરમાં",
   "festivals.calendarBody": "તમારા ફોનના કેલેન્ડરમાં હંમેશાં અદ્યતન.",
   "festivals.none": "હજી તહેવારોની કોઈ તારીખ નોંધાયેલી નથી.",
@@ -446,8 +430,7 @@ export const gu: Record<MessageKey, string> = {
   "festival.summary.dussehra":
     "વિજયાદશમી: અસત્ય પર સત્યનો વિજય, નવરાત્રિ પૂરી થયા પછીનો દિવસ.",
   "festival.name.dhanteras": "ધનતેરસ",
-  "festival.summary.dhanteras":
-    "દિવાળીનો પહેલો દિવસ, લક્ષ્મી પૂજન અને શુભ શરૂઆત માટે.",
+  "festival.summary.dhanteras": "દિવાળીનો પહેલો દિવસ, લક્ષ્મી પૂજન અને શુભ શરૂઆત માટે.",
   "festival.name.diwali": "દિવાળી",
   "festival.summary.diwali": "દીવાઓનો તહેવાર.",
   "festival.name.annakut": "અન્નકૂટ અને નૂતન વર્ષ",
@@ -456,8 +439,7 @@ export const gu: Record<MessageKey, string> = {
   "festival.name.bhai-dooj": "ભાઈબીજ",
   "festival.summary.bhai-dooj": "ભાઈ-બહેનનો તહેવાર, દિવાળી પછી બે દિવસે.",
   "festival.name.maha-shivaratri": "મહાશિવરાત્રિ",
-  "festival.summary.maha-shivaratri":
-    "શિવજીની મહાન રાત્રિ, આખી રાતની પૂજા સાથે.",
+  "festival.summary.maha-shivaratri": "શિવજીની મહાન રાત્રિ, આખી રાતની પૂજા સાથે.",
   "festival.name.holi": "હોળી",
   "festival.summary.holi": "રંગોનો તહેવાર, આગલી રાતના હોલિકા દહન પછી.",
   "festival.name.sharad-purnima": "શરદ પૂર્ણિમા",
@@ -470,8 +452,7 @@ export const gu: Record<MessageKey, string> = {
   "festival.summary.dev-diwali":
     "કારતકી પૂનમ, દિવાળી પછીની પૂનમ, જ્યારે દેવો માટે દીવા પ્રગટાવાય છે.",
   "festival.name.uttarayan": "ઉત્તરાયણ (મકરસંક્રાંતિ)",
-  "festival.summary.uttarayan":
-    "સૂર્ય ઉત્તર તરફ વળે છે: પતંગ, તલ-ગોળ અને ખીચડો.",
+  "festival.summary.uttarayan": "સૂર્ય ઉત્તર તરફ વળે છે: પતંગ, તલ-ગોળ અને ખીચડો.",
   "festival.name.vasant-panchami": "વસંત પંચમી",
   "festival.summary.vasant-panchami": "વસંતનો પહેલો દિવસ, સરસ્વતી પૂજન સાથે.",
   "festival.name.holika-dahan": "હોલિકા દહન",
@@ -487,8 +468,7 @@ export const gu: Record<MessageKey, string> = {
   "festival.name.janmashtami": "જન્માષ્ટમી",
   "festival.summary.janmashtami": "શ્રી કૃષ્ણનો જન્મોત્સવ, મધરાતે ઉજવાય છે.",
   "festival.name.ganesh-chaturthi": "ગણેશ ચતુર્થી",
-  "festival.summary.ganesh-chaturthi":
-    "ગણેશજીનો જન્મોત્સવ, પૂજા અને વિસર્જન સાથે.",
+  "festival.summary.ganesh-chaturthi": "ગણેશજીનો જન્મોત્સવ, પૂજા અને વિસર્જન સાથે.",
   "season.isOn": "{name}ની તારીખ: {dates}",
   "season.notListed": "આવતા વર્ષની {name}ની તારીખો હજી મુકાઈ નથી. બધા",
   "season.festivalDates": "તહેવારોની તારીખો જુઓ",
@@ -518,8 +498,7 @@ export const gu: Record<MessageKey, string> = {
   "season.diwali.title": "યુકેનાં મંદિરોમાં દિવાળી",
   "season.diwali.description":
     "યુકેભરનાં હિંદુ મંદિરોમાં દિવાળી સપ્તાહ: ધનતેરસ, લક્ષ્મી પૂજન, અન્નકૂટ અને નૂતન વર્ષ, અને ભાઈબીજ. તમારી નજીક શું છે તે શોધો.",
-  "season.diwali.intro":
-    "યુકેનાં મંદિરોમાં લક્ષ્મી પૂજન, ફટાકડા, અન્નકૂટ અને નૂતન વર્ષ.",
+  "season.diwali.intro": "યુકેનાં મંદિરોમાં લક્ષ્મી પૂજન, ફટાકડા, અન્નકૂટ અને નૂતન વર્ષ.",
   "season.diwali.shareText": "યુકેભરનાં મંદિરોમાં દિવાળી: તમારી નજીક શું છે",
   "season.navratri.period": "નવરાત્રિ",
   "season.navratri.title": "યુકેનાં મંદિરોમાં નવરાત્રિ",
@@ -527,14 +506,12 @@ export const gu: Record<MessageKey, string> = {
     "યુકેભરનાં હિંદુ મંદિરોમાં નવરાત્રિ: ગરબા અને રાસની નવ રાત, દશેરા અને શરદ પૂર્ણિમા. તમારી નજીક શું છે તે શોધો.",
   "season.navratri.intro":
     "યુકેનાં મંદિરોમાં ગરબા અને રાસની નવ રાત, પછી દશેરા અને શરદ પૂર્ણિમા.",
-  "season.navratri.shareText":
-    "યુકેભરનાં મંદિરોમાં નવરાત્રિના ગરબા: તમારી નજીક શું છે",
+  "season.navratri.shareText": "યુકેભરનાં મંદિરોમાં નવરાત્રિના ગરબા: તમારી નજીક શું છે",
   "season.maha-shivaratri.period": "મહાશિવરાત્રિ",
   "season.maha-shivaratri.title": "યુકેનાં મંદિરોમાં મહાશિવરાત્રિ",
   "season.maha-shivaratri.description":
     "યુકેભરનાં હિંદુ મંદિરોમાં મહાશિવરાત્રિ: અભિષેક, ભજન અને શિવજીની આખી રાતની ઉપાસના. તમારી નજીક શું છે તે શોધો.",
-  "season.maha-shivaratri.intro":
-    "યુકેનાં મંદિરોમાં અભિષેક, ભજન અને આખી રાતનું જાગરણ.",
+  "season.maha-shivaratri.intro": "યુકેનાં મંદિરોમાં અભિષેક, ભજન અને આખી રાતનું જાગરણ.",
   "season.maha-shivaratri.shareText":
     "યુકેભરનાં મંદિરોમાં મહાશિવરાત્રિ: તમારી નજીક શું છે",
   "season.holi.period": "હોળી",
@@ -547,23 +524,19 @@ export const gu: Record<MessageKey, string> = {
   "season.ram-navami.title": "યુકેનાં મંદિરોમાં રામ નવમી",
   "season.ram-navami.description":
     "યુકેભરનાં હિંદુ મંદિરોમાં રામ નવમી અને હનુમાન જયંતી: શ્રી રામનો જન્મોત્સવ, પૂજા, કથા અને ભજન સાથે. તમારી નજીક શું છે તે શોધો.",
-  "season.ram-navami.intro":
-    "યુકેનાં મંદિરોમાં શ્રી રામનો જન્મોત્સવ અને હનુમાન જયંતી.",
-  "season.ram-navami.shareText":
-    "યુકેભરનાં મંદિરોમાં રામ નવમી: તમારી નજીક શું છે",
+  "season.ram-navami.intro": "યુકેનાં મંદિરોમાં શ્રી રામનો જન્મોત્સવ અને હનુમાન જયંતી.",
+  "season.ram-navami.shareText": "યુકેભરનાં મંદિરોમાં રામ નવમી: તમારી નજીક શું છે",
   "season.janmashtami.period": "જન્માષ્ટમી",
   "season.janmashtami.title": "યુકેનાં મંદિરોમાં જન્માષ્ટમી",
   "season.janmashtami.description":
     "યુકેભરનાં હિંદુ મંદિરોમાં જન્માષ્ટમી: શ્રી કૃષ્ણનો જન્મોત્સવ, ભજન, મધરાતની આરતી અને પારણું. તમારી નજીક શું છે તે શોધો.",
   "season.janmashtami.intro": "યુકેનાં મંદિરોમાં ભજન, પારણું અને મધરાતની આરતી.",
-  "season.janmashtami.shareText":
-    "યુકેભરનાં મંદિરોમાં જન્માષ્ટમી: તમારી નજીક શું છે",
+  "season.janmashtami.shareText": "યુકેભરનાં મંદિરોમાં જન્માષ્ટમી: તમારી નજીક શું છે",
   "season.ganesh-chaturthi.period": "ગણેશ ચતુર્થી",
   "season.ganesh-chaturthi.title": "યુકેનાં મંદિરોમાં ગણેશ ચતુર્થી",
   "season.ganesh-chaturthi.description":
     "યુકેભરનાં હિંદુ મંદિરોમાં ગણેશ ચતુર્થી: ગણેશ પૂજા, આરતી અને વિસર્જન. તમારી નજીક શું છે તે શોધો.",
-  "season.ganesh-chaturthi.intro":
-    "યુકેનાં મંદિરોમાં ગણેશ પૂજા, મોદક અને વિસર્જન.",
+  "season.ganesh-chaturthi.intro": "યુકેનાં મંદિરોમાં ગણેશ પૂજા, મોદક અને વિસર્જન.",
   "season.ganesh-chaturthi.shareText":
     "યુકેભરનાં મંદિરોમાં ગણેશ ચતુર્થી: તમારી નજીક શું છે",
 

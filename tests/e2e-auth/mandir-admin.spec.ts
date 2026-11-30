@@ -96,9 +96,7 @@ test("claim, approve, add an event, cancel it", async ({ browser }) => {
   await member.goto(`/mandirs/${SLUG}`);
   const event = member.getByRole("article").filter({ hasText: "Annakut" });
   await expect(event).toContainText("6:30pm");
-  await expect(event.locator('[lang="gu"]').first()).toHaveText(
-    "અન્નકૂટ દર્શન",
-  );
+  await expect(event.locator('[lang="gu"]').first()).toHaveText("અન્નકૂટ દર્શન");
   await expect(event).toContainText("Festival");
   await expect(event).toContainText("Confirmed by the mandir");
   await expect(event).toContainText("Book first");

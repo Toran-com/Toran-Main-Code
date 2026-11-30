@@ -6,9 +6,7 @@ import { expect, test } from "@playwright/test";
 
 test("the Gujarati pages are there, marked as a draft", async ({ page }) => {
   await page.goto("/gu");
-  await expect(
-    page.getByText("ગુજરાતી અનુવાદ હજી તપાસાઈ રહ્યો છે"),
-  ).toBeVisible();
+  await expect(page.getByText("ગુજરાતી અનુવાદ હજી તપાસાઈ રહ્યો છે")).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     /noindex/,
@@ -17,9 +15,7 @@ test("the Gujarati pages are there, marked as a draft", async ({ page }) => {
   const nav = page.getByRole("navigation", { name: "Main" });
   await nav.getByRole("link", { name: "કાર્યક્રમો" }).click();
   await expect(page).toHaveURL(/\/gu\/whats-on$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "કાર્યક્રમો",
-  );
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("કાર્યક્રમો");
   await expect(page.locator("[lang=gu]").first()).toBeVisible();
   await expect(page.getByText("હજી જોડાયેલ નથી")).toBeVisible();
 

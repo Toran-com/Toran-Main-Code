@@ -68,8 +68,6 @@ test("My Toran brings together what this phone keeps", async ({ page }) => {
 
   // The same in Gujarati.
   await page.goto("/gu/my");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "મારું Toran",
-  );
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("મારું Toran");
   await expect(page.getByRole("link", { name: aarti })).toBeVisible();
 });
