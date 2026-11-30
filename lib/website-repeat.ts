@@ -146,3 +146,65 @@ export function repeatFromIcs(
     source,
   };
 }
+
+// A repeat Toran can't show as one event (once a year, the 15th of each
+// month, every third week): its next date, as a one-off, which moves on
+// to the following one after it. Null when none is left, or the rule
+// needs more than stepping on from the first date (BYDAY, BYSETPOS…).
+export function nextDateOf(
+  rrule: string,
+  start: string,
+  today: string,
+  skipped: ReadonlySet<string> = new Set(),
+): string | null {
+  const parts = Object.fromEntries(
+    rrule
+      .replace(/^RRULE:/i, "")
+      .split(";")
+      .map((p) => p.split("=") as [string, string])
+      .map(([k, v]) => [k.toUpperCase(), (v ?? "").toUpperCase()]),
+  );
+  const simple = new Set([
+    "FREQ",
+    "INTERVAL",
+    "UNTIL",
+    "COUNT",
+    "WKST",
+    "BYMONTHDAY",
+    "BYMONTH",
+  ]);
+  if (Object.keys(parts).some((k) => !simple.has(k))) return null;
+  const every = Number(parts.INTERVAL ?? 1);
+  const count = parts.COUNT ? Number(parts.COUNT) : Infinity;
+  const until = parts.UNTIL ? untilDate(parts.UNTIL) : null;
+  if (!Number.isInteger(every) || every < 1 || (parts.UNTIL && !until)) {
+    return null;
+  }
+  const [y, m, d] = start.split("-").map(Number);
+  const day = parts.BYMONTHDAY ? Number(parts.BYMONTHDAY) : d;
+  const month = parts.BYMONTH ? Number(parts.BYMONTH) : m;
+  if (!(day >= 1 && day <= 31) || !(month >= 1 && month <= 12)) return null;
+  const horizon = addDays(today, YEAR_DAYS * 2);
+  let seen = 0;
+  for (let n = 0; n < 2000; n++) {
+    let date: string;
+    if (parts.FREQ === "DAILY") date = addDays(start, n * every);
+    else if (parts.FREQ === "WEEKLY") date = addDays(start, n * 7 * every);
+    else if (parts.FREQ === "MONTHLY" || parts.FREQ === "YEARLY") {
+      const months =
+        parts.FREQ === "MONTHLY"
+          ? m - 1 + n * every
+          : month - 1 + 12 * n * every;
+      const at = new Date(Date.UTC(y, months, day));
+      // The 31st in a short month, the 29th of February: not that time.
+      if (at.getUTCDate() !== day) continue;
+      date = at.toISOString().slice(0, 10);
+    } else return null;
+    if (date < start) continue;
+    if (date > horizon || (until && date > until)) return null;
+    seen += 1;
+    if (seen > count) return null;
+    if (date >= today && !skipped.has(date)) return date;
+  }
+  return null;
+}

@@ -1,0 +1,20 @@
+{
+ "slug": "shree-prajapati-association-bradford",
+ "website": "https://spabradford.org.uk/",
+ "savedAt": "2026-11-29T10:55:45.880Z",
+ "responses": {
+  "https://spabradford.org.uk/robots.txt": {
+   "status": 404,
+   "type": "text/html"
+  },
+  "https://spabradford.org.uk/": {
+   "status": 200,
+   "type": "text/html",
+   "body": "<!doctype html>\n<link rel=\"profile\" href=\"https://gmpg.org/xfn/11\">\n<link rel=\"canonical\" href=\"https://spabradford.org.uk/\">\n<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://spabradford.org.uk/\",\"url\":\"https://spabradford.org.uk/\",\"name\":\"Shree Prajapati Association Bradford - spabradford.org.uk\",\"dateModified\":\"2025-08-25T16:04:24+00:00\"},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://spabradford.org.uk/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"name\":\"Shree Prajapati Association Bradford\"}]},{\"@type\":\"WebSite\",\"@id\":\"https://spabradford.org.uk/#website\",\"url\":\"https://spabradford.org.uk/\",\"name\":\"spabradford.org.uk\"}]}</script>\n<link rel='preconnect' href='//i0.wp.com'>\n<link rel=\"alternate\" type=\"application/rss+xml\" href=\"https://spabradford.org.uk/?feed=rss2\">\n<link rel=\"alternate\" type=\"application/rss+xml\" href=\"https://spabradford.org.uk/?feed=comments-rss2\">\n<link rel=\"alternate\" type=\"application/json+oembed\" href=\"https://spabradford.org.uk/index.php?rest_route=%2Foembed%2F1.0%2Fembed&#038;url=https%3A%2F%2Fspabradford.org.uk%2F\">\n<link rel=\"alternate\" type=\"text/xml+oembed\" href=\"https://spabradford.org.uk/index.php?rest_route=%2Foembed%2F1.0%2Fembed&#038;url=https%3A%2F%2Fspabradford.org.uk%2F&#038;format=xml\">\n<link rel='stylesheet' href='https://spabradford.org.uk/wp-content/themes/twentytwenty/style.css?ver=3.3'>\n<link rel='stylesheet' href='https://spabradford.org.uk/wp-content/themes/twentytwenty/assets/css/font-inter.css?ver=3.3'>\n<link rel='stylesheet' href='https://spabradford.org.uk/wp-content/themes/twentytwenty/print.css?ver=3.3'>\n<link rel='stylesheet' href='https://spabradford.org.uk/wp-content/plugins/jetpack/modules/theme-tools/compat/twentytwenty.css?ver=16.4'>\n<script src=\"https://spabradford.org.uk/wp-includes/js/jquery/jquery.min.js?ver=3.7.1\">\n<script src=\"https://spabradford.org.uk/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1\">\n<link rel=\"https://api.w.org/\" href=\"https://spabradford.org.uk/index.php?rest_route=/\">\n<link rel=\"alternate\" type=\"application/json\" href=\"https://spabradford.org.uk/index.php?rest_route=/wp/v2/pages/35\">\n<link rel=\"EditURI\" type=\"application/rsd+xml\" href=\"https://spabradford.org.uk/xmlrpc.php?rsd\">\n<meta name=\"generator\" content=\"WordPress 7.1.5\">\n<link rel='shortlink' href='https://spabradford.org.uk/'>\n<a href=\"#site-content\"></a>\n<a href=\"https://spabradford.org.uk/\"></a>\n<a href=\"#\"></a>\n<a href=\"https://www.facebook.com/SPABradford/\"></a>\n<a href=\"https://twitter.com/SpaBradford\"></a>\n<a href=\"https://wordpress.org/\"></a>\n<a href=\"#site-header\"></a>\n<script src=\"https://spabradford.org.uk/wp-content/plugins/creative-mail-by-constant-contact/assets/js/block/submit.js?ver=1756141050\">\n<script src=\"https://spabradford.org.uk/wp-content/plugins/bluehost-wordpress-plugin/vendor/newfold-labs/wp-module-performance/build/assets/image-lazy-loader.min.js?ver=1795236466\">\n<script src=\"https://spabradford.org.uk/wp-content/themes/twentytwenty/assets/js/index.js?ver=3.3\">\n<script src=\"https://stats.wp.com/e-202648.js\">\n"
+  },
+  "https://spabradford.org.uk/wp-json/tribe/events/v1/events?per_page=50&start_date=2026-11-29": {
+   "status": 404,
+   "type": "text/html"
+  }
+ }
+}

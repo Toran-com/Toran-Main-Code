@@ -260,6 +260,7 @@ describe("upcoming", () => {
           e("Breakfast 7.05 - 10.20", "2026-10-15"),
           e("Fasting till noon", "2026-10-15"),
           e("Parana", "2026-10-15"),
+          e("(Fast till noon) for Sri Advaita Acarya Appearance", "2026-10-15"),
           e("Charity breakfast", "2026-10-15"),
           e("Ekadashi", "2026-10-15"),
         ],

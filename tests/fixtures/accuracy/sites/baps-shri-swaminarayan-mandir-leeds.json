@@ -1,0 +1,16 @@
+{
+ "slug": "baps-shri-swaminarayan-mandir-leeds",
+ "website": "https://www.baps.org/Global-Network/UK-and-Europe/Leeds.aspx",
+ "savedAt": "2026-11-29T10:53:07.325Z",
+ "responses": {
+  "https://www.baps.org/robots.txt": {
+   "status": 200,
+   "type": "text/plain",
+   "body": "# robots.txt\r\nUser-agent: *\r\nDisallow: /*.axd\r\nDisallow: /*.axd$\r\nDisallow: /*.csshandler.ashx\r\nDisallow: /*.csshandler.ashx$\r\nDisallow: /Admin/\r\nDisallow: /App_Browsers/\r\nDisallow: /App_Code/\r\nDisallow: /App_Data/\r\nDisallow: /App_Themes/\r\nDisallow: /aspnet_client/\r\nDisallow: /bin/\r\nDisallow: /Blog/ViewCategory.aspx$\r\nDisallow: /Blog/ViewArchive.aspx$\r\nDisallow: /ClientScript/\r\nDisallow: /DynamicCMS/\r\nDisallow: /GetData/\r\nDisallow: /MyPage.aspx$\r\nDisallow: /NeatHtml/\r\nDisallow: /NeatUpload/\r\nDisallow: /Secure/\r\nDisallow: /SiteMap.aspx\r\nDisallow: /Sitemap.xml\r\nDisallow: /SearchResults.aspx\r\nDisallow: /ListContents.aspx\r\nDisallow: /Publications/Category-Wise-Publication-List.aspx\r\nDisallow: /CreateDownloads/\r\nDisallow: /Global-Network/India/Prasangs-of-HH-Mahant-Swami-Maharaj.aspx\r\n\r\nsitemap: https://www.baps.org/sitemap.ashx\r\n\r\n"
+  },
+  "https://www.baps.org/Global-Network/UK-and-Europe/Leeds.aspx": {
+   "status": 403,
+   "type": "text/html"
+  }
+ }
+}

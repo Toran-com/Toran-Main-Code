@@ -1,0 +1,27 @@
+{
+ "slug": "gita-bhavan-hindu-temple-manchester",
+ "website": "https://www.gitabhavan.co.uk/",
+ "savedAt": "2026-11-29T10:53:34.245Z",
+ "responses": {
+  "https://www.gitabhavan.co.uk/robots.txt": {
+   "status": 200,
+   "type": "text/plain",
+   "body": "User-agent: *\nDisallow:\n\nSitemap: https://www.gitabhavan.co.uk/sitemap.xml"
+  },
+  "https://www.gitabhavan.co.uk/": {
+   "status": 200,
+   "type": "text/html",
+   "body": "<!doctype html>\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com/\">\n<link rel=\"preconnect\" href=\"https://components.mywebsitebuilder.com/\">\n<link rel=\"preconnect\" href=\"https://in-app.mywebsitebuilder.com/\">\n<link href=\"https://components.mywebsitebuilder.com/fonts/font-awesome.css\" rel=\"stylesheet\">\n<link>\n<link href=\"https://fonts.googleapis.com/css?display=swap&family=PT+Sans%20Caption:700%7CSource+Sans%20Pro:400\" rel=\"stylesheet\">\n<script type=\"application/javascript\" src=\"/home.65b62f13.js\">\n<a href=\"/\"></a>\n<a href=\"/about\"></a>\n<a href=\"/contact\"></a>\n<a href=\"/events\"></a>\n<a href=\"/calendar\"></a>\n<a href=\"https://www.facebook.com/groups/200469279978907\"></a>\n<a href=\"#\"></a>\n<a href=\"/cdn-cgi/l/email-protection#f99e908d989b91988f98979190979d8c8d9c9489959c949897b99e94989095d79a9694\"></a>\n<script src=\"/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js\">\n<script type=\"module\" src=\"https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092\">\n"
+  },
+  "https://www.gitabhavan.co.uk/events": {
+   "status": 200,
+   "type": "text/html",
+   "body": "<!doctype html>\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com/\">\n<link rel=\"preconnect\" href=\"https://components.mywebsitebuilder.com/\">\n<link rel=\"preconnect\" href=\"https://in-app.mywebsitebuilder.com/\">\n<link href=\"https://components.mywebsitebuilder.com/fonts/font-awesome.css\" rel=\"stylesheet\">\n<link>\n<link href=\"https://fonts.googleapis.com/css?display=swap&family=PT+Sans%20Caption:700%7CSource+Sans%20Pro:400\" rel=\"stylesheet\">\n<script type=\"application/javascript\" src=\"/events.b3a076c8.js\">\n<a href=\"#ada-tab-anchor\"></a>\n<a href=\"/\"></a>\n<a href=\"/about\"></a>\n<a href=\"/contact\"></a>\n<a href=\"/events\"></a>\n<a href=\"/calendar\"></a>\n<a href=\"https://www.facebook.com/groups/200469279978907\"></a>\n<a href=\"#\"></a>\n<a href=\"/cdn-cgi/l/email-protection#98fff1ecf9faf0f9eef9f6f0f1f6fcedecfdf5e8f4fdf5f9f6d8fff5f9f1f4b6fbf7f5\"></a>\n<script src=\"/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js\">\n<script src=\"https://runtime.builderservices.io/runtime-endurance-18325/bundle.js\">\n<script type=\"module\" src=\"https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092\">\n"
+  },
+  "https://www.gitabhavan.co.uk/calendar": {
+   "status": 200,
+   "type": "text/html",
+   "body": "<!doctype html>\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com/\">\n<link rel=\"preconnect\" href=\"https://components.mywebsitebuilder.com/\">\n<link rel=\"preconnect\" href=\"https://in-app.mywebsitebuilder.com/\">\n<link href=\"https://components.mywebsitebuilder.com/fonts/font-awesome.css\" rel=\"stylesheet\">\n<link>\n<link href=\"https://fonts.googleapis.com/css?display=swap&family=PT+Sans%20Caption:700%7CSource+Sans%20Pro:400\" rel=\"stylesheet\">\n<script type=\"application/javascript\" src=\"/calendar.35d8026a.js\">\n<a href=\"#ada-tab-anchor\"></a>\n<a href=\"/\"></a>\n<a href=\"/about\"></a>\n<a href=\"/contact\"></a>\n<a href=\"/events\"></a>\n<a href=\"/calendar\"></a>\n<a href=\"https://www.facebook.com/groups/200469279978907\"></a>\n<a href=\"#\"></a>\n<a href=\"/cdn-cgi/l/email-protection#f89f918c999a90998e99969091969c8d8c9d9588949d959996b89f95999194d69b9795\"></a>\n<script src=\"/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js\">\n<script src=\"https://runtime.builderservices.io/runtime-endurance-18325/bundle.js\">\n<script type=\"module\" src=\"https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092\">\n"
+  }
+ }
+}

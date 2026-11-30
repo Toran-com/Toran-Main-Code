@@ -1,0 +1,15 @@
+{
+ "slug": "shri-kanaga-thurkkai-amman-temple-ealing",
+ "website": "https://www.ammanealing.org/",
+ "savedAt": "2026-11-29T10:56:38.588Z",
+ "responses": {
+  "https://www.ammanealing.org/robots.txt": {
+   "status": 503,
+   "type": "text/plain"
+  },
+  "https://www.ammanealing.org/": {
+   "status": 503,
+   "type": "text/plain"
+  }
+ }
+}

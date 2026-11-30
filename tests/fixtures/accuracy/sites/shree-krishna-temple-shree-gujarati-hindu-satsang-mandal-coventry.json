@@ -1,0 +1,16 @@
+{
+ "slug": "shree-krishna-temple-shree-gujarati-hindu-satsang-mandal-coventry",
+ "website": "https://www.sktcoventry.org.uk/",
+ "savedAt": "2026-11-29T10:55:24.598Z",
+ "responses": {
+  "https://www.sktcoventry.org.uk/robots.txt": {
+   "status": 404,
+   "type": "text/html"
+  },
+  "https://www.sktcoventry.org.uk/": {
+   "status": 200,
+   "type": "text/html",
+   "body": "<!doctype html>\n\n"
+  }
+ }
+}
