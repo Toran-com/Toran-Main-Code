@@ -147,7 +147,13 @@ test("a family's mandirs and plan follow them to another device", async ({
     phone.getByRole("heading", { name: "Saved to your account" }),
   ).toBeVisible();
   await expect(phone.getByText(/You agreed to this on/)).toBeVisible();
-  await phone.getByLabel(/I'm sure: close my account/).check();
+  // The page can still shift as it finishes loading (slower in CI), so a
+  // first tap may miss: tick until it's ticked.
+  const sure = phone.getByLabel(/I'm sure: close my account/);
+  await expect(async () => {
+    await sure.check();
+    await expect(sure).toBeChecked({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await phone.getByRole("button", { name: "Close my account" }).click();
   await expect(phone).toHaveURL(/\/login\?closed=1$/);
   await expect(phone.getByText("Your account is closed")).toBeVisible();
