@@ -38,7 +38,10 @@ describe("matches", () => {
   });
   it("finds Gujarati in Gujarati text", () => {
     expect(matches(q("દિવાળી"), "Diwali", "દિવાળી લક્ષ્મી પૂજન")).toBe(true);
-    expect(matches(q("દિવાળી"), "Diwali")).toBe(false);
+    // And in English: it's read in English letters too.
+    expect(matches(q("દિવાળી"), "Diwali")).toBe(true);
+    expect(matches(q("नवरात्रि"), "Navratri Garba Night")).toBe(true);
+    expect(matches(q("દિવાળી"), "Holi")).toBe(false);
   });
 });
 

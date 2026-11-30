@@ -7,8 +7,9 @@ import { titleWords } from "@/lib/duplicates";
 // and filler like "mandir" or "the" is ignored. A word matches the start
 // of a word, so "leic" finds Leicester as it's typed. When nothing matches,
 // close spellings do ("Leicster", "Navrati"): one letter wrong, missing,
-// extra or swapped, or two in a long word. Gujarati is matched as
-// written. Pure, so it's tested on its own.
+// extra or swapped, or two in a long word. Names in Gujarati, Hindi or
+// Tamil are matched in English letters too ("દિવાળી" finds Diwali), and
+// Gujarati as written. Pure, so it's tested on its own.
 
 export type Query = { words: string[]; gujarati: string };
 
@@ -83,9 +84,10 @@ function matchesWith(
   texts: (string | null)[],
 ): boolean {
   const present = texts.filter((t): t is string => Boolean(t));
-  if (query.gujarati) {
-    return present.some((t) => t.includes(query.gujarati));
+  if (query.gujarati && present.some((t) => t.includes(query.gujarati))) {
+    return true;
   }
+  if (!query.words.length) return false;
   const words = present.flatMap((t) => [...titleWords(t)]);
   return query.words.every((q) =>
     words.some((w) => w.startsWith(q) || (close && closeTo(q, w))),
