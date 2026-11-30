@@ -2,8 +2,9 @@
 // forms: schema.org event data in the page (JSON-LD or microdata), the
 // older hCalendar and h-event microformats, iCalendar (.ics) feeds, Google
 // Calendars embedded in the page, the event list of WordPress's The
-// Events Calendar plugin, and the events feed some sites built as web
-// apps load their events from (/api/events). Patrikas and posters (PDFs and pictures) are
+// Events Calendar plugin, the events feed some sites built as web
+// apps load their events from (/api/events), and the events Wix sites
+// send inside their pages. Patrikas and posters (PDFs and pictures) are
 // found but not read: they're listed for a person to type up. No guessing
 // events from page text; that would need AI. Whatever it reads is
 // cleaned into plain text a family can read, then checked by a person in
@@ -751,6 +752,181 @@ export function eventsFromFeed(json: string, origin: string): FoundEvent[] {
     });
     return event ? [event] : [];
   });
+}
+
+// ---- Wix Events --------------------------------------------------------------
+
+// Wix sites draw their event lists in the browser, but the page Wix sends
+// already carries the events, as data for the list to start from (in a
+// "wix-warmup-data" script): an events list's first page of events, or
+// one event on its own page. Each has Wix's own id, a start and end (in
+// UTC), a place, and how to book. Cancelled ones are left out, and ones
+// with no date yet ("to be decided").
+const WIX_DATA =
+  /<script\b[^>]*\bid\s*=\s*["']wix-warmup-data["'][^>]*>([\s\S]*?)<\/script>/i;
+
+// Wix's numbers for an event's state, its kind of booking and its place.
+const WIX_CANCELLED = 3;
+const WIX_TICKETS = 2;
+const WIX_RSVP = 1;
+const WIX_ONLINE = 1;
+
+function wixCost(registration: Record<string, unknown>): string | undefined {
+  if (registration.type !== WIX_TICKETS) return undefined;
+  const ticketing = registration.ticketing as
+    Record<string, unknown> | undefined;
+  const lowest = ticketing?.lowestTicketPrice as
+    Record<string, unknown> | undefined;
+  const highest = ticketing?.highestTicketPrice as
+    Record<string, unknown> | undefined;
+  const amount = Number(text(lowest?.amount));
+  if (!lowest || Number.isNaN(amount)) return undefined;
+  const top = Number(text(highest?.amount));
+  if (amount === 0 && !(top > 0)) return "Free";
+  const shown = text(ticketing?.lowestTicketPriceFormatted);
+  if (!shown) return undefined;
+  return top > amount ? `From ${shown}` : shown;
+}
+
+function wixData(html: string): unknown {
+  const block = WIX_DATA.exec(html)?.[1];
+  if (!block) return null;
+  try {
+    return JSON.parse(block);
+  } catch {
+    return null;
+  }
+}
+
+// Whether the page has a Wix events list that sent all its events (Wix
+// says when there are more to load), so there's no need to look further.
+export function wixListComplete(html: string): boolean {
+  let complete = false;
+  const visit = (node: unknown, depth: number) => {
+    if (complete || depth > 14 || !node || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      for (const item of node) visit(item, depth + 1);
+      return;
+    }
+    const obj = node as Record<string, unknown>;
+    if (Array.isArray(obj.events) && obj.hasMore === false) {
+      complete = true;
+      return;
+    }
+    for (const value of Object.values(obj)) visit(value, depth + 1);
+  };
+  visit(wixData(html), 0);
+  return complete;
+}
+
+export function eventsFromWix(html: string, pageUrl: string): FoundEvent[] {
+  const data = wixData(html);
+  if (!data) return [];
+  const found: FoundEvent[] = [];
+  const seen = new Set<string>();
+  // The address of an event's own page, from the links on this page
+  // (each site names that page itself: "event-details", "event-info").
+  const pageOf = (slug: string) => {
+    if (!slug) return pageUrl;
+    const tail = `/${slug}`;
+    for (const [, href] of html.matchAll(
+      /<a\b[^>]*\bhref\s*=\s*["']([^"']+)["']/gi,
+    )) {
+      const url = absolute(href.replace(/&amp;/g, "&"), pageUrl);
+      if (url && new URL(url).pathname.replace(/\/$/, "").endsWith(tail)) {
+        return url.split("#")[0];
+      }
+    }
+    return pageUrl;
+  };
+  const visit = (node: unknown, depth: number) => {
+    if (depth > 14 || !node || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      for (const item of node) visit(item, depth + 1);
+      return;
+    }
+    const obj = node as Record<string, unknown>;
+    const scheduling = obj.scheduling as Record<string, unknown> | undefined;
+    const config = scheduling?.config as Record<string, unknown> | undefined;
+    if (typeof obj.title === "string" && config) {
+      const id = typeof obj.id === "string" ? obj.id : "";
+      if (id && seen.has(id)) return;
+      if (id) seen.add(id);
+      const start =
+        config.scheduleTbd !== true && typeof config.startDate === "string"
+          ? parseStart(config.startDate)
+          : null;
+      const end =
+        config.endDateHidden !== true && typeof config.endDate === "string"
+          ? parseStart(config.endDate)
+          : null;
+      if (!start || obj.status === WIX_CANCELLED) return;
+      const place = (obj.location ?? {}) as Record<string, unknown>;
+      const registration = (obj.registration ?? {}) as Record<string, unknown>;
+      const link = pageOf(typeof obj.slug === "string" ? obj.slug : "");
+      const event = finish({
+        title: obj.title,
+        ...start,
+        summary: text(obj.description) || text(obj.about),
+        link,
+        key: id ? `wix:${id}` : undefined,
+        endTime: endOn(start, end),
+        location:
+          place.type === WIX_ONLINE
+            ? "Online"
+            : [text(place.name), text(place.address)]
+                .filter(Boolean)
+                .join(", "),
+        cost: wixCost(registration),
+        ticketsUrl:
+          (registration.type === WIX_TICKETS ||
+            registration.type === WIX_RSVP) &&
+          link !== pageUrl
+            ? link
+            : undefined,
+        modifiedAt: changedTime(obj.modified),
+        lastDate: lastWholeDay(start, end),
+      });
+      if (event) found.push(event);
+      return;
+    }
+    for (const value of Object.values(obj)) visit(value, depth + 1);
+  };
+  visit(data, 0);
+  return found;
+}
+
+// A Wix site lists every event's own page in one sitemap. The pages most
+// likely to be coming up, at most "limit" of them, and none already
+// read: those whose address ends with a date from today on (Wix names
+// each date of a repeating event that way: "…-2026-12-07-19-30"), then
+// the most recently changed.
+export function wixEventPages(
+  sitemap: string,
+  today: string,
+  skip: Set<string>,
+  limit: number,
+): string[] {
+  const pages: { url: string; dated: string; changed: string }[] = [];
+  for (const [, entry] of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/gi)) {
+    const url = /<loc>\s*([^<\s]+)\s*<\/loc>/i.exec(entry)?.[1];
+    if (!url || skip.has(url.replace(/&amp;/g, "&"))) continue;
+    const changed = /<lastmod>\s*([^<\s]+)/i.exec(entry)?.[1] ?? "";
+    const d = /-(\d{4})-(\d{2})-(\d{2})(?:-\d{2}-\d{2})?\/?$/.exec(url);
+    const dated = d ? `${d[1]}-${d[2]}-${d[3]}` : "";
+    if (dated && dated < today) continue;
+    pages.push({ url: url.replace(/&amp;/g, "&"), dated, changed });
+  }
+  pages.sort((a, b) =>
+    Boolean(a.dated) !== Boolean(b.dated)
+      ? a.dated
+        ? -1
+        : 1
+      : a.dated !== b.dated
+        ? a.dated.localeCompare(b.dated)
+        : b.changed.localeCompare(a.changed),
+  );
+  return pages.slice(0, limit).map((p) => p.url);
 }
 
 // ---- iCalendar feeds ---------------------------------------------------------

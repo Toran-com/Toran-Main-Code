@@ -58,8 +58,8 @@ for the developer are at `/for-mandirs/events-api`.
   go live unchecked; what AI reads never is (decision 0018).
 - Only 4 websites can go fully automatic today. For most, the button means
   Toran reading their posters each night, which saves typing but still
-  needs a check. Wix events and dates written in page text aren't read
-  yet; reading page text with AI could come next.
+  needs a check. Wix events are read since decision 0036; dates written
+  in page text aren't yet, and reading page text with AI could come next.
 - Toran keeps which posters it has read (their addresses, a year) and how
   each website's last read went. No personal data beyond who connected it.
 - A leaked developer key can put events on that mandir's page until a
