@@ -6,9 +6,7 @@ import { expect, test } from "@playwright/test";
 
 test("the Hindi pages are there, marked as a draft", async ({ page }) => {
   await page.goto("/hi");
-  await expect(
-    page.getByText("हिन्दी अनुवाद अभी जाँचा जा रहा है"),
-  ).toBeVisible();
+  await expect(page.getByText("हिन्दी अनुवाद अभी जाँचा जा रहा है")).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     /noindex/,

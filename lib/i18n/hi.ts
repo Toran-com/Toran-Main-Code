@@ -130,10 +130,8 @@ export const hi: Record<MessageKey, string> = {
   "firstVisit.intro":
     "मंदिर में सबका स्वागत है, आप कहीं से भी हों, और कोई उम्मीद नहीं करता कि आपको सब कुछ पता हो। रीति-रिवाज़ हर मंदिर में अलग होते हैं, इसलिए पक्का न हो तो किसी स्वयंसेवक से पूछें: वे ख़ुशी से मदद करेंगे।",
   "firstVisit.arriveTitle": "जब आप पहुँचें",
-  "firstVisit.arrive1":
-    "अंदर जाने से पहले जूते उतारें। दरवाज़े के पास रैक होते हैं।",
-  "firstVisit.arrive2":
-    "कुछ मंदिर हाथ धोने को कहते हैं, या इसके लिए जगह रखते हैं।",
+  "firstVisit.arrive1": "अंदर जाने से पहले जूते उतारें। दरवाज़े के पास रैक होते हैं।",
+  "firstVisit.arrive2": "कुछ मंदिर हाथ धोने को कहते हैं, या इसके लिए जगह रखते हैं।",
   "firstVisit.arrive3": "अपना फ़ोन साइलेंट करें।",
   "firstVisit.dressTitle": "क्या पहनें",
   "firstVisit.dress1": "शालीन, आरामदायक कपड़े: कंधे और घुटने ढके हुए।",
@@ -141,8 +139,7 @@ export const hi: Record<MessageKey, string> = {
   "firstVisit.dress3":
     "कुछ मंदिर महिलाओं से सिर ढकने को कहते हैं, या पुरुषों और महिलाओं के लिए अलग जगह रखते हैं। आप दूसरों को ऐसा करते देखेंगे, या बोर्ड पर लिखा होगा।",
   "firstVisit.darshanTitle": "दर्शन",
-  "firstVisit.darshan1":
-    "मूर्तियाँ मंदिर का हृदय हैं। लोग उनके दर्शन करने आते हैं।",
+  "firstVisit.darshan1": "मूर्तियाँ मंदिर का हृदय हैं। लोग उनके दर्शन करने आते हैं।",
   "firstVisit.darshan2":
     "आप चुपचाप खड़े हो सकते हैं या बैठ सकते हैं, हाथ जोड़ सकते हैं, या बस देख सकते हैं। प्रार्थना का कोई एक सही तरीका नहीं है।",
   "firstVisit.darshan3": "बैठते समय ध्यान रखें कि पैर मूर्तियों की ओर न हों।",
@@ -234,8 +231,7 @@ export const hi: Record<MessageKey, string> = {
   "festival.noEvents": "अभी किसी मंदिर ने {name} के कार्यक्रम नहीं डाले हैं।",
 
   "load.notConnected": "{what} अभी जुड़ा नहीं है। कृपया जल्द फिर देखें।",
-  "load.failed":
-    "अभी हम {what} नहीं खोल पाए। कृपया एक मिनट में फिर कोशिश करें।",
+  "load.failed": "अभी हम {what} नहीं खोल पाए। कृपया एक मिनट में फिर कोशिश करें।",
   "calendar.add": "कैलेंडर में जोड़ें",
   "calendar.addLabel": "कैलेंडर में जोड़ें: {title}",
   "calendar.file": "Apple, Outlook या कोई और कैलेंडर",
@@ -244,8 +240,7 @@ export const hi: Record<MessageKey, string> = {
     "अगले आठ हफ़्तों में पूरे UK के हिंदू मंदिरों में कार्यक्रम: त्योहार, आरती, भजन, कक्षाएँ और बहुत कुछ।",
   "load.eventList": "कार्यक्रमों की सूची",
   "mandirs.description": "पूरे UK के हिंदू मंदिर, क्षेत्र और शहर के अनुसार।",
-  "mandirs.intro":
-    "पूरे UK के हिंदू मंदिर। कार्यक्रम देखने के लिए अपना मंदिर खोजें।",
+  "mandirs.intro": "पूरे UK के हिंदू मंदिर। कार्यक्रम देखने के लिए अपना मंदिर खोजें।",
   "mandirs.none": "अभी कोई मंदिर नहीं है।",
   "load.mandirList": "मंदिरों की सूची",
 
@@ -259,8 +254,7 @@ export const hi: Record<MessageKey, string> = {
   "mandir.print": "नोटिसबोर्ड के लिए प्रिंट करें →",
   "mandir.kit": "{period} शेयर करें: एक तस्वीर और नोटिसबोर्ड के लिए पन्ना →",
   "mandir.calendarTitle": "ये कार्यक्रम अपने कैलेंडर में पाएँ",
-  "mandir.calendarBody":
-    "{name} के कार्यक्रम, आपके फ़ोन के कैलेंडर में हमेशा ताज़ा।",
+  "mandir.calendarBody": "{name} के कार्यक्रम, आपके फ़ोन के कैलेंडर में हमेशा ताज़ा।",
   "mandir.committeeTitle": "क्या आप इस मंदिर की समिति में हैं?",
   "notice.label": "मंदिर की ओर से सूचना",
   "notice.until": "{day} तक",
@@ -291,8 +285,7 @@ export const hi: Record<MessageKey, string> = {
   "request.phone": "या आपका फ़ोन नंबर",
   "request.contactHint": "ईमेल या फ़ोन नंबर दें, ताकि वे जवाब दे सकें।",
   "request.message": "उन्हें और कुछ जानना चाहिए? (वैकल्पिक)",
-  "request.privacy":
-    "Toran इसे ईमेल से समिति तक पहुँचाता है और इसकी कॉपी नहीं रखता।",
+  "request.privacy": "Toran इसे ईमेल से समिति तक पहुँचाता है और इसकी कॉपी नहीं रखता।",
   "request.send": "समिति को भेजें",
   "mandir.give": "मंदिर को दान दें",
   "mandir.watchYouTube": "YouTube पर देखें",
@@ -337,8 +330,7 @@ export const hi: Record<MessageKey, string> = {
   "visit.food_served": "आने वालों को भोजन परोसा जाता है",
   "visit.jain_food": "जैन भोजन",
   "visit.no_onion_garlic": "बिना प्याज़-लहसुन का भोजन",
-  "visit.askFirst":
-    "किसी बात को लेकर पक्का नहीं? जाने से पहले मंदिर को फ़ोन करें।",
+  "visit.askFirst": "किसी बात को लेकर पक्का नहीं? जाने से पहले मंदिर को फ़ोन करें।",
   "hours.title": "खुलने का समय",
   "hours.closed": "बंद",
   "hours.aartis": "आरती का समय",
@@ -371,8 +363,7 @@ export const hi: Record<MessageKey, string> = {
   "event.fromMandir": "मंदिर की ओर से",
   "shell.seva": "सेवा",
   "sevaList.title": "सेवा",
-  "sevaList.intro":
-    "अपने पास के मंदिर में मदद करें। न साइन-अप, न नाम की ज़रूरत।",
+  "sevaList.intro": "अपने पास के मंदिर में मदद करें। न साइन-अप, न नाम की ज़रूरत।",
   "sevaList.description":
     "पूरे UK के वे मंदिर जिन्हें स्वयंसेवकों की ज़रूरत है। एक टैप में सेवा की जगह लें, साइन-अप की ज़रूरत नहीं।",
   "sevaList.count.one": "{count} कार्यक्रम को मदद चाहिए",
@@ -404,11 +395,9 @@ export const hi: Record<MessageKey, string> = {
 
   "festivals.description":
     "UK में नवरात्रि, दिवाली, होली और दूसरे हिंदू त्योहारों की तारीख़ें।",
-  "festivals.intro":
-    "UK के लिए त्योहारों की तारीख़ें। अपने मंदिर से भी पूछ लें।",
+  "festivals.intro": "UK के लिए त्योहारों की तारीख़ें। अपने मंदिर से भी पूछ लें।",
   "festivals.seasons": "मंदिरों में त्योहारों का मौसम",
-  "festivals.seasonsIntro":
-    "बड़े त्योहारों के लिए हर मंदिर के कार्यक्रम, एक जगह।",
+  "festivals.seasonsIntro": "बड़े त्योहारों के लिए हर मंदिर के कार्यक्रम, एक जगह।",
   "festivals.calendarTitle": "त्योहारों की तारीख़ें आपके कैलेंडर में",
   "festivals.calendarBody": "आपके फ़ोन के कैलेंडर में हमेशा ताज़ा।",
   "festivals.none": "अभी त्योहारों की कोई तारीख़ नहीं दी गई है।",
@@ -420,15 +409,13 @@ export const hi: Record<MessageKey, string> = {
     "UK के लिए {name} की तारीख़ें और आपके पास के मंदिरों में कार्यक्रम।",
   "festival.share": "यह त्योहार शेयर करें",
   "festival.shareText": "UK में {name}: तारीख़ें और मंदिरों में कार्यक्रम",
-  "festival.appearBefore":
-    "जैसे-जैसे मंदिर इन्हें डालेंगे, ये यहाँ दिखेंगे। देखें",
+  "festival.appearBefore": "जैसे-जैसे मंदिर इन्हें डालेंगे, ये यहाँ दिखेंगे। देखें",
   "festival.whatsOnLink": "कार्यक्रम",
   "festival.orFind": "या खोजें अपना",
   "festival.nearestMandir": "सबसे पास का मंदिर",
   "festival.appearAfter": "।",
   "festival.name.navratri": "नवरात्रि",
-  "festival.summary.navratri":
-    "गरबा और रास की नौ रातें, देवी के नौ रूपों की पूजा।",
+  "festival.summary.navratri": "गरबा और रास की नौ रातें, देवी के नौ रूपों की पूजा।",
   "festival.name.dussehra": "दशहरा",
   "festival.summary.dussehra":
     "विजयादशमी: बुराई पर अच्छाई की जीत, नवरात्रि ख़त्म होने के अगले दिन।",
@@ -456,8 +443,7 @@ export const hi: Record<MessageKey, string> = {
   "festival.summary.dev-diwali":
     "कार्तिक पूर्णिमा, दिवाली के बाद की पूर्णिमा, जब देवताओं के लिए दीप जलाए जाते हैं।",
   "festival.name.uttarayan": "उत्तरायण (मकर संक्रांति)",
-  "festival.summary.uttarayan":
-    "सूर्य उत्तर की ओर मुड़ता है: पतंग, तिल-गुड़ और खिचड़ी।",
+  "festival.summary.uttarayan": "सूर्य उत्तर की ओर मुड़ता है: पतंग, तिल-गुड़ और खिचड़ी।",
   "festival.name.vasant-panchami": "वसंत पंचमी",
   "festival.summary.vasant-panchami": "वसंत का पहला दिन, सरस्वती पूजा के साथ।",
   "festival.name.holika-dahan": "होलिका दहन",
@@ -471,14 +457,11 @@ export const hi: Record<MessageKey, string> = {
   "festival.name.raksha-bandhan": "रक्षा बंधन",
   "festival.summary.raksha-bandhan": "बहनें भाइयों की कलाई पर राखी बाँधती हैं।",
   "festival.name.janmashtami": "जन्माष्टमी",
-  "festival.summary.janmashtami":
-    "श्री कृष्ण का जन्म, आधी रात को मनाया जाता है।",
+  "festival.summary.janmashtami": "श्री कृष्ण का जन्म, आधी रात को मनाया जाता है।",
   "festival.name.ganesh-chaturthi": "गणेश चतुर्थी",
-  "festival.summary.ganesh-chaturthi":
-    "गणेशजी का जन्म, पूजा और विसर्जन के साथ।",
+  "festival.summary.ganesh-chaturthi": "गणेशजी का जन्म, पूजा और विसर्जन के साथ।",
   "season.isOn": "{name} {dates} को है",
-  "season.notListed":
-    "अगले साल के {name} की तारीख़ें अभी नहीं दी गई हैं। देखें सभी",
+  "season.notListed": "अगले साल के {name} की तारीख़ें अभी नहीं दी गई हैं। देखें सभी",
   "season.festivalDates": "त्योहारों की तारीख़ें",
   "season.loadDates": "{name} की तारीख़ें",
   "season.none": "अभी {name} का कोई कार्यक्रम नहीं है।",
@@ -506,10 +489,8 @@ export const hi: Record<MessageKey, string> = {
   "season.diwali.title": "UK के मंदिरों में दिवाली",
   "season.diwali.description":
     "पूरे UK के हिंदू मंदिरों में दिवाली का हफ़्ता: धनतेरस, लक्ष्मी पूजा, अन्नकूट और नया साल, और भाई दूज। अपने पास के कार्यक्रम खोजें।",
-  "season.diwali.intro":
-    "UK के मंदिरों में लक्ष्मी पूजा, आतिशबाज़ी, अन्नकूट और नया साल।",
-  "season.diwali.shareText":
-    "पूरे UK के मंदिरों में दिवाली: आपके पास क्या हो रहा है",
+  "season.diwali.intro": "UK के मंदिरों में लक्ष्मी पूजा, आतिशबाज़ी, अन्नकूट और नया साल।",
+  "season.diwali.shareText": "पूरे UK के मंदिरों में दिवाली: आपके पास क्या हो रहा है",
   "season.navratri.period": "नवरात्रि",
   "season.navratri.title": "UK के मंदिरों में नवरात्रि",
   "season.navratri.description":
@@ -522,40 +503,34 @@ export const hi: Record<MessageKey, string> = {
   "season.maha-shivaratri.title": "UK के मंदिरों में महाशिवरात्रि",
   "season.maha-shivaratri.description":
     "पूरे UK के हिंदू मंदिरों में महाशिवरात्रि: अभिषेक, भजन और शिव की रात भर की पूजा। अपने पास के कार्यक्रम खोजें।",
-  "season.maha-shivaratri.intro":
-    "UK के मंदिरों में अभिषेक, भजन और रात भर का जागरण।",
+  "season.maha-shivaratri.intro": "UK के मंदिरों में अभिषेक, भजन और रात भर का जागरण।",
   "season.maha-shivaratri.shareText":
     "पूरे UK के मंदिरों में महाशिवरात्रि: आपके पास क्या हो रहा है",
   "season.holi.period": "होली",
   "season.holi.title": "UK के मंदिरों में होली",
   "season.holi.description":
     "पूरे UK के हिंदू मंदिरों में होली: होलिका दहन का अलाव और रंगों का त्योहार। अपने पास के कार्यक्रम खोजें।",
-  "season.holi.intro":
-    "UK के मंदिरों में होलिका दहन का अलाव, फिर रंगों का दिन।",
-  "season.holi.shareText":
-    "पूरे UK के मंदिरों में होली: आपके पास क्या हो रहा है",
+  "season.holi.intro": "UK के मंदिरों में होलिका दहन का अलाव, फिर रंगों का दिन।",
+  "season.holi.shareText": "पूरे UK के मंदिरों में होली: आपके पास क्या हो रहा है",
   "season.ram-navami.period": "राम नवमी",
   "season.ram-navami.title": "UK के मंदिरों में राम नवमी",
   "season.ram-navami.description":
     "पूरे UK के हिंदू मंदिरों में राम नवमी और हनुमान जयंती: श्री राम का जन्म, पूजा, कथा और भजनों के साथ। अपने पास के कार्यक्रम खोजें।",
-  "season.ram-navami.intro":
-    "UK के मंदिरों में श्री राम का जन्म, और हनुमान जयंती।",
+  "season.ram-navami.intro": "UK के मंदिरों में श्री राम का जन्म, और हनुमान जयंती।",
   "season.ram-navami.shareText":
     "पूरे UK के मंदिरों में राम नवमी: आपके पास क्या हो रहा है",
   "season.janmashtami.period": "जन्माष्टमी",
   "season.janmashtami.title": "UK के मंदिरों में जन्माष्टमी",
   "season.janmashtami.description":
     "पूरे UK के हिंदू मंदिरों में जन्माष्टमी: श्री कृष्ण का जन्म, भजन, आधी रात की आरती और पालना। अपने पास के कार्यक्रम खोजें।",
-  "season.janmashtami.intro":
-    "UK के मंदिरों में भजन, पालना और आधी रात की आरती।",
+  "season.janmashtami.intro": "UK के मंदिरों में भजन, पालना और आधी रात की आरती।",
   "season.janmashtami.shareText":
     "पूरे UK के मंदिरों में जन्माष्टमी: आपके पास क्या हो रहा है",
   "season.ganesh-chaturthi.period": "गणेश चतुर्थी",
   "season.ganesh-chaturthi.title": "UK के मंदिरों में गणेश चतुर्थी",
   "season.ganesh-chaturthi.description":
     "पूरे UK के हिंदू मंदिरों में गणेश चतुर्थी: गणेश पूजा, आरती और विसर्जन। अपने पास के कार्यक्रम खोजें।",
-  "season.ganesh-chaturthi.intro":
-    "UK के मंदिरों में गणेश पूजा, मोदक और विसर्जन।",
+  "season.ganesh-chaturthi.intro": "UK के मंदिरों में गणेश पूजा, मोदक और विसर्जन।",
   "season.ganesh-chaturthi.shareText":
     "पूरे UK के मंदिरों में गणेश चतुर्थी: आपके पास क्या हो रहा है",
 

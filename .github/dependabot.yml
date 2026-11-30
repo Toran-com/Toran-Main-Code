@@ -11,6 +11,11 @@ updates:
       time: "06:00"
       timezone: Europe/London
     open-pull-requests-limit: 5
+    # Held at 11.11: 11.19 adds about 4 KB to every page, which takes My
+    # Toran over its speed budget (tests/speed.ts). Take it off this list
+    # once My Toran has room.
+    ignore:
+      - dependency-name: "@sentry/nextjs"
     groups:
       minor-and-patch:
         update-types: [minor, patch]

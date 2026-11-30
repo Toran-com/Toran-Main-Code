@@ -23,9 +23,7 @@ test("the Tamil pages are there, marked as a draft", async ({ page }) => {
   await expect(page.locator("[lang=ta]").first()).toBeVisible();
 
   await page.goto("/ta/festivals");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "பண்டிகைகள்",
-  );
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("பண்டிகைகள்");
   await page.goto("/ta/mandirs");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("கோயில்கள்");
   await page.goto("/ta/diwali");

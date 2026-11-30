@@ -43,8 +43,7 @@ export const guClient: Record<ClientKey, string> = {
   "mapUi.wholeUk": "આખું UK બતાવો",
   "mapUi.scrollHint": "નકશો મોટો કરવા Ctrl દબાવી રાખીને સ્ક્રોલ કરો",
   "mapUi.scrollHintMac": "નકશો મોટો કરવા ⌘ દબાવી રાખીને સ્ક્રોલ કરો",
-  "mapUi.touchHint":
-    "નકશો ખસેડવા બે આંગળીઓ વાપરો, અથવા તેને આખી સ્ક્રીન પર ખોલો",
+  "mapUi.touchHint": "નકશો ખસેડવા બે આંગળીઓ વાપરો, અથવા તેને આખી સ્ક્રીન પર ખોલો",
   "mapUi.directions": "રસ્તો",
   "mapUi.directionsLabel": "{name} સુધીનો રસ્તો (Google Maps ખોલે છે)",
   "mapUi.zoomHere": "અહીં મોટું કરો",
@@ -64,10 +63,8 @@ export const guClient: Record<ClientKey, string> = {
     "અત્યારે તમારું સ્થાન મળ્યું નહીં. તેના બદલે તમે નકશો મોટો કરીને જોઈ શકો છો.",
   "map.label": "મંદિરોનો નકશો. યાદીમાં પણ બધા મંદિરો છે.",
   "map.noneOnMap": "આમાંનું કોઈ મંદિર હજી નકશા પર નથી. બધા યાદીમાં છે.",
-  "map.missing.one":
-    "{count} મંદિર હજી નકશા પર નથી (સ્થાન નથી). તે યાદીમાં છે.",
-  "map.missing.other":
-    "{count} મંદિરો હજી નકશા પર નથી (સ્થાન નથી). તે યાદીમાં છે.",
+  "map.missing.one": "{count} મંદિર હજી નકશા પર નથી (સ્થાન નથી). તે યાદીમાં છે.",
+  "map.missing.other": "{count} મંદિરો હજી નકશા પર નથી (સ્થાન નથી). તે યાદીમાં છે.",
   "mandirs.inView.one": "નકશાના આ ભાગમાં 1 મંદિર",
   "mandirs.inView.other": "નકશાના આ ભાગમાં {count} મંદિરો",
   "mandirs.nearYou": "તમારી સૌથી નજીકનાં પહેલાં",
@@ -113,8 +110,7 @@ export const guClient: Record<ClientKey, string> = {
   "report.error.cost": "કૃપા કરીને ખર્ચ ટૂંકમાં લખો (વધુમાં વધુ 80 અક્ષર).",
   "report.error.ticketsUrl":
     "આ બુકિંગ માટેનું વેબ સરનામું લાગતું નથી. લોકો ફોનથી કે મંદિરમાં બુક કરે તો ખાલી રાખો.",
-  "report.error.locationNote":
-    "કૃપા કરીને રૂમ કે હોલની નોંધ 160 અક્ષરથી ઓછી રાખો.",
+  "report.error.locationNote": "કૃપા કરીને રૂમ કે હોલની નોંધ 160 અક્ષરથી ઓછી રાખો.",
   "report.error.venue":
     "મંદિર સિવાયની જગ્યાએ કાર્યક્રમ હોય તો, જગ્યાનું નામ અને પોસ્ટકોડ બંને આપો.",
   "report.error.venuePostcode": "આ જગ્યાનો UK પોસ્ટકોડ લાગતો નથી.",
@@ -131,10 +127,8 @@ export const guClient: Record<ClientKey, string> = {
   "slot.apple": "Apple કે Outlook કેલેન્ડર",
   "sevaFind.nearMe": "મારી નજીક સેવા શોધો",
   "sevaFind.finding": "તમને શોધી રહ્યા છીએ…",
-  "sevaFind.denied":
-    "તમારા ફોને તમે ક્યાં છો તે જણાવ્યું નહીં. તેના બદલે પોસ્ટકોડ લખો.",
-  "sevaFind.failed":
-    "તમે ક્યાં છો તે અમે શોધી શક્યા નહીં. તેના બદલે પોસ્ટકોડ લખો.",
+  "sevaFind.denied": "તમારા ફોને તમે ક્યાં છો તે જણાવ્યું નહીં. તેના બદલે પોસ્ટકોડ લખો.",
+  "sevaFind.failed": "તમે ક્યાં છો તે અમે શોધી શક્યા નહીં. તેના બદલે પોસ્ટકોડ લખો.",
   "sevaFind.private": "તમે ક્યાં છો તે તમારા ફોન પર જ રહે છે.",
   "sevaFind.nearYou": "તમારી નજીક",
   "sevaFind.nearPlace": "{place} નજીક",
@@ -154,8 +148,7 @@ export const guClient: Record<ClientKey, string> = {
   "sevaFind.evening": "સાંજ",
   "sevaFind.found.one": "{count} કાર્યક્રમને તમારી જરૂર છે",
   "sevaFind.found.other": "{count} કાર્યક્રમોને તમારી જરૂર છે",
-  "sevaFind.none":
-    "હમણાં કંઈ મળતું નથી. બીજો દિવસ કે બીજા પ્રકારની સેવા પસંદ કરી જુઓ.",
+  "sevaFind.none": "હમણાં કંઈ મળતું નથી. બીજો દિવસ કે બીજા પ્રકારની સેવા પસંદ કરી જુઓ.",
   "sevaFind.showAll": "બધી સેવા બતાવો",
   "sevaFind.showAs": "આ રીતે બતાવો",
   "sevaFind.list": "યાદી",
@@ -286,8 +279,7 @@ export const guClient: Record<ClientKey, string> = {
   "hub.onlyHere":
     "અહીંનું બધું ફક્ત આ ફોનમાં સાચવેલું છે. કોઈ એકાઉન્ટ નહીં, કોઈ પાસવર્ડ નહીં.",
   "hub.loading": "વિગતો લાવી રહ્યા છીએ…",
-  "hub.offline":
-    "હમણાં નામો લાવી શક્યા નહીં. આ ફોનમાં સાચવેલું બધું હજી અહીં જ છે.",
+  "hub.offline": "હમણાં નામો લાવી શક્યા નહીં. આ ફોનમાં સાચવેલું બધું હજી અહીં જ છે.",
   "hub.backToTop": "ઉપર પાછા જાઓ ↑",
   "hub.parts": "મારા Toranના ભાગો",
   "hub.today": "આજે",
@@ -362,8 +354,7 @@ export const guClient: Record<ClientKey, string> = {
   "hub.account.text":
     "તમારા ઇમેઇલથી લૉગ ઇન કરો, અને તમે ફોલો કરો છો તે મંદિરો અને તમારો પ્લાન તમારા ફોન, ટેબ્લેટ અને લેપટોપ પર રહેશે. મફત, પાસવર્ડ નહીં.",
   "hub.account.button": "લૉગ ઇન કરો કે ખાતું બનાવો",
-  "hub.account.saved":
-    "તમારા ખાતામાં સાચવેલું, તમે લૉગ ઇન કરો તે દરેક ડિવાઇસ પર.",
+  "hub.account.saved": "તમારા ખાતામાં સાચવેલું, તમે લૉગ ઇન કરો તે દરેક ડિવાઇસ પર.",
   "hub.account.agreeTitle": "તમારા ખાતામાં રાખીએ?",
   "hub.account.agreeText":
     "તમે ફોલો કરો છો તે મંદિરો અને તમારા પ્લાનના કાર્યક્રમો Toran તમારા ખાતા સાથે રાખી શકે છે, જેથી તમે જે પણ ડિવાઇસ પર લૉગ ઇન કરો ત્યાં તે દેખાય. તમે કયા મંદિરો ફોલો કરો છો તેના પરથી તમારો ધર્મ જાણી શકાય છે, એટલે તમે સંમતિ આપો તો જ અમે આ કરીએ છીએ. તે ફક્ત તમે જ જોઈ શકો છો, અને તમારા ખાતામાંથી ગમે ત્યારે કાઢી શકો છો.",
@@ -403,8 +394,7 @@ export const guClient: Record<ClientKey, string> = {
   "request.error.name": "કૃપા કરીને તમારું નામ આપો.",
   "request.error.email": "એ ઇમેઇલ સરનામું બરાબર લાગતું નથી.",
   "request.error.phone": "ફોન નંબરમાં ફક્ત આંકડા, જગ્યા અને + ( ) વાપરો.",
-  "request.error.contact":
-    "કૃપા કરીને ઇમેઇલ કે ફોન નંબર આપો, જેથી તેઓ જવાબ આપી શકે.",
+  "request.error.contact": "કૃપા કરીને ઇમેઇલ કે ફોન નંબર આપો, જેથી તેઓ જવાબ આપી શકે.",
   "request.error.message": "કૃપા કરીને સંદેશ 600 અક્ષરથી ઓછો રાખો.",
   "request.error.slow":
     "તમે હમણાં થોડી વિનંતીઓ મોકલી છે. કૃપા કરીને દસ મિનિટ રાહ જુઓ.",
@@ -417,8 +407,7 @@ export const guClient: Record<ClientKey, string> = {
   "live.from": "{time} થી",
   "live.allDay": "આખો દિવસ",
   "live.watch": "લાઇવ જુઓ",
-  "live.nothingNow":
-    "અત્યારે કોઈ મંદિરમાં કંઈ ચાલી રહ્યું હોવાનું નોંધાયેલું નથી.",
+  "live.nothingNow": "અત્યારે કોઈ મંદિરમાં કંઈ ચાલી રહ્યું હોવાનું નોંધાયેલું નથી.",
   "live.nothingLater": "આજે પછીથી બીજું કંઈ નોંધાયેલું નથી.",
   "live.stripLabel": "અત્યારે ચાલી રહ્યું છે",
   "live.stripMore": "અને બીજા {count}",
