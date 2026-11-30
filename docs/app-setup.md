@@ -823,6 +823,19 @@ left alone. New connections check first; Toran publishes straight away
 once it's been right ten times in a row, unless the committee chose. Which
 Toran event each website event became is in the `website_events` table.
 
+Some websites only write their dates out on their pages. When a connected
+website has nothing else Toran can read, and the committee allows AI
+reading ("Read the posters, patrikas and dates written on it too"), Toran
+sends the words of up to three such pages to Claude each night, only when
+they've changed, and what it reads waits for the committee to check
+(`lib/page-text.ts`, decision 0037). It needs `ANTHROPIC_API_KEY`. What
+each read cost is in `ai_spend`; reading stops for the month at the limit
+on **/ops/websites** (£10 to start, in `ai_budget`). To choose the model,
+run `ANTHROPIC_API_KEY=… npx tsx scripts/page-text-trial.mts <website>…`
+on a few of those websites: it reads them with each model and prints what
+each found and what it cost (under £2 for eight sites). Then set
+`PAGE_TEXT_MODEL` in Vercel to the cheapest model that got them all right.
+
 Under "For web developers" on the same card, a committee can make a key
 for its own system instead, with the instructions at
 `/for-mandirs/events-api`. Keys (hashes only) are in `mandir_api_keys`,

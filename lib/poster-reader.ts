@@ -38,9 +38,18 @@ export function isPosterType(type: string): type is PosterType {
   return (POSTER_TYPES as readonly string[]).includes(type);
 }
 
-export type ReadResult =
+// What a read used, to know what it cost (lib/page-text.ts): the model
+// that answered, and the tokens read and written.
+export type Usage = {
+  model: string;
+  input_tokens: number;
+  output_tokens: number;
+};
+
+export type ReadResult = (
   | { ok: true; events: EventInput[] }
-  | { ok: false; error: "refused" | "failed" };
+  | { ok: false; error: "refused" | "failed" }
+) & { usage?: Usage };
 
 const SCHEMA = {
   type: "object",
@@ -76,7 +85,7 @@ const SCHEMA = {
 };
 
 function instructions(mandir: string, today: string): string {
-  return `You read posters, patrikas (programmes) and messages (often forwarded on WhatsApp) from Hindu mandirs in the UK and list the events in them for Toran, a site where families find what's on at mandirs. This one is from ${mandir}. Today is ${today}.
+  return `You read posters, patrikas (programmes), messages (often forwarded on WhatsApp) and the words on their own web pages from Hindu mandirs in the UK and list the events in them for Toran, a site where families find what's on at mandirs. This one is from ${mandir}. Today is ${today}.
 
 List every event on it that has a date, one entry per event and day. For each:
 - title: a short English name for the event, as families would say it (at most 80 characters). If the poster is only in Gujarati or Hindi, translate the name.
@@ -166,16 +175,43 @@ export async function readMessage(
   );
 }
 
+// The words on a page of the mandir's own website (lib/page-text.ts), with
+// the model chosen for pages, and a shorter answer allowed, so one read's
+// cost stays within what the monthly cap allows for.
+export const PAGE_ANSWER_TOKENS = 8000;
+
+export async function readPage(
+  words: string,
+  context: { mandir: string; today: string; url: string; model: string },
+  client: Pick<Anthropic, "beta"> = new Anthropic(),
+): Promise<ReadResult> {
+  return read(
+    [
+      {
+        type: "text",
+        text: `These are the words on a page of the mandir's own website (${context.url}). List the events in them:\n\n${words}`,
+      },
+    ],
+    context,
+    client,
+    { model: context.model, maxTokens: PAGE_ANSWER_TOKENS },
+  );
+}
+
 async function read(
   content: Anthropic.Beta.BetaContentBlockParam[],
   context: { mandir: string; today: string },
   client: Pick<Anthropic, "beta">,
+  {
+    model = MODEL,
+    maxTokens = 16000,
+  }: { model?: string; maxTokens?: number } = {},
 ): Promise<ReadResult> {
   let response: Anthropic.Beta.BetaMessage;
   try {
     response = await client.beta.messages.create({
-      model: MODEL,
-      max_tokens: 16000,
+      model,
+      max_tokens: maxTokens,
       // If a safety check declines the picture, the API tries the
       // fallback model it picks for that case before giving up.
       betas: ["server-side-fallback-2026-07-01"],
@@ -191,16 +227,29 @@ async function read(
     console.error("Reading a poster or message failed", error);
     return { ok: false, error: "failed" };
   }
+  const usage: Usage | undefined = response.usage && {
+    model: response.model,
+    input_tokens:
+      response.usage.input_tokens +
+      (response.usage.cache_creation_input_tokens ?? 0) +
+      (response.usage.cache_read_input_tokens ?? 0),
+    output_tokens: response.usage.output_tokens,
+  };
+  // What it used, when the answer says.
+  const used = usage ? { usage } : {};
   if (response.stop_reason === "refusal")
-    return { ok: false, error: "refused" };
+    return { ok: false, error: "refused", ...used };
   const answer = response.content.find((block) => block.type === "text");
-  if (!answer || answer.type !== "text") return { ok: false, error: "failed" };
+  if (!answer || answer.type !== "text") {
+    return { ok: false, error: "failed", ...used };
+  }
   try {
     return {
       ok: true,
       events: toEventInputs(JSON.parse(answer.text), context.today),
+      ...used,
     };
   } catch {
-    return { ok: false, error: "failed" };
+    return { ok: false, error: "failed", ...used };
   }
 }

@@ -405,6 +405,8 @@ export type ConnectState = {
     queued: number;
     posters: number;
     readingPosters: number;
+    // Pages that write dates out, which Toran's AI reads each night.
+    pagesWithDates: number;
     autoPublish: boolean;
   };
 };
@@ -477,6 +479,7 @@ export async function connectWebsite(
         queued: 0,
         posters: result.documents.length,
         readingPosters: 0,
+        pagesWithDates: 0,
         autoPublish,
       },
     };
@@ -510,6 +513,8 @@ export async function connectWebsite(
       queued: summary.queued,
       posters: summary.posters,
       readingPosters: reading.length,
+      pagesWithDates:
+        readPosters && readingPostersOn() ? summary.textsLeft.length : 0,
       autoPublish,
     },
   };

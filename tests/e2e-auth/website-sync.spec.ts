@@ -55,6 +55,7 @@ const night = (ics: string | null): CheckResult =>
         events: [],
         documents: [],
         pagesRead: 0,
+        texts: [],
         notes: [],
       }
     : {
@@ -62,6 +63,7 @@ const night = (ics: string | null): CheckResult =>
         events: eventsFromIcs(ics, `${WEBSITE}feed.ics`),
         documents: [],
         pagesRead: 1,
+        texts: [],
         notes: [],
       };
 

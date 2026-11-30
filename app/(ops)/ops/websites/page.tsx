@@ -2,16 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Badge } from "@/components/public-shell";
-import { Card, Loading, Notice } from "@/components/ui";
+import {
+  buttonClass,
+  Card,
+  inputClass,
+  Loading,
+  Notice,
+} from "@/components/ui";
 import { WebsiteScan } from "@/components/website-scan";
 import { OpsPage } from "@/components/ops-page";
 import { requireToranAdmin } from "@/lib/auth";
 import { formatEventStart, websiteLabel } from "@/lib/format";
 import { pageTitle } from "@/lib/site";
 import { createSessionClient } from "@/lib/supabase/session";
+import { monthStart, pageModel, poundsFromPence } from "@/lib/page-text";
 import { posterReadingOn } from "@/lib/poster-reader";
 import { readFoundPatrika } from "../posters/actions";
-import { scanWebsite } from "./actions";
+import { saveAiCap, scanWebsite } from "./actions";
 
 export const metadata: Metadata = {
   title: pageTitle("Websites · Admin"),
@@ -47,7 +54,12 @@ export default function OpsWebsitesPage(props: PageProps<"/ops/websites">) {
 async function Websites({ searchParams }: PageProps<"/ops/websites">) {
   await requireToranAdmin("/ops/websites");
   const supabase = await createSessionClient();
-  const [{ data: mandirs }, { data: sources }] = supabase
+  const [
+    { data: mandirs },
+    { data: sources },
+    { data: budget },
+    { data: spend },
+  ] = supabase
     ? await Promise.all([
         supabase
           .from("mandirs")
@@ -61,8 +73,12 @@ async function Websites({ searchParams }: PageProps<"/ops/websites">) {
             "mandir_id, last_checked_at, last_outcome, last_found, last_notes, last_documents",
           )
           .eq("kind", "crawler"),
+        supabase.from("ai_budget").select("monthly_cap_pence").maybeSingle(),
+        supabase.from("ai_spend").select("pence").gte("at", monthStart()),
       ])
-    : [{ data: [] }, { data: [] }];
+    : [{ data: [] }, { data: [] }, { data: null }, { data: [] }];
+  const capPence = budget?.monthly_cap_pence ?? 1000;
+  const spentPence = (spend ?? []).reduce((sum, r) => sum + Number(r.pence), 0);
   const checks = new Map((sources ?? []).map((s) => [s.mandir_id, s]));
   const rows = (mandirs ?? []).map((m) => ({ ...m, check: checks.get(m.id) }));
 
@@ -76,7 +92,7 @@ async function Websites({ searchParams }: PageProps<"/ops/websites">) {
 
   return (
     <>
-      {query.error && (
+      {query.error && query.error !== "cap" && (
         <Notice tone="error">
           {ERRORS[String(query.error)] ??
             "Something went wrong. Please try again."}
@@ -110,6 +126,69 @@ async function Websites({ searchParams }: PageProps<"/ops/websites">) {
           scan={scanWebsite}
         />
       </Card>
+
+      <section id="ai-reading" aria-labelledby="ai-reading-title">
+        <Card>
+          <h2 id="ai-reading-title" className="text-xl font-semibold">
+            Reading dates written on pages
+          </h2>
+          <p>
+            Some websites only write their dates out on their pages. For
+            connected websites with nothing else Toran can read, Claude reads
+            those pages each night, only when their words have changed, and what
+            it finds waits for the committee to check. Email addresses and phone
+            numbers are taken out first.{" "}
+            {reading
+              ? `It reads with ${pageModel()}.`
+              : "It's switched off until ANTHROPIC_API_KEY is set in Vercel."}
+          </p>
+          {query.saved === "cap" && (
+            <Notice tone="success">The monthly limit is saved.</Notice>
+          )}
+          {query.error === "cap" && (
+            <Notice tone="error">
+              Couldn&apos;t save that. Give a sum from £0 to £1,000.
+            </Notice>
+          )}
+          <dl className="grid grid-cols-2 gap-3">
+            <div>
+              <dt className="text-muted text-base">Spent this month</dt>
+              <dd className="text-2xl font-semibold">
+                {poundsFromPence(spentPence)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted text-base">Monthly limit</dt>
+              <dd className="text-2xl font-semibold">
+                {poundsFromPence(capPence)}
+              </dd>
+            </div>
+          </dl>
+          <form
+            action={saveAiCap}
+            className="flex flex-col gap-3 sm:flex-row sm:items-end"
+          >
+            <label className="flex flex-1 flex-col gap-1">
+              <span className="font-semibold">
+                Change the monthly limit (£)
+              </span>
+              <span className="text-muted text-base">
+                Reading stops for the month when the next page would pass it.
+              </span>
+              <input
+                name="cap"
+                inputMode="decimal"
+                defaultValue={(capPence / 100).toFixed(2)}
+                className={inputClass}
+                required
+              />
+            </label>
+            <button type="submit" className={`${buttonClass} sm:w-auto`}>
+              Save limit
+            </button>
+          </form>
+        </Card>
+      </section>
 
       <ul className="border-line bg-surface divide-line shadow-card divide-y rounded-2xl border">
         {rows.map((r) => {
