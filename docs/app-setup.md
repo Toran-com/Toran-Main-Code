@@ -549,8 +549,9 @@ aarti, bhajans…) from its name. New events go to the poster queue, for a
 person to check before they're published.
 
 Under each mandir, notes say what was read and, if nothing was found, why:
-for example a Wix site (events load in the browser) or a site that only
-writes dates out in text or poster pictures. For those, ask the committee
+for example a site that only writes dates out in text or poster
+pictures. Wix sites' events are read from the data Wix sends with each
+page (decision 0036). For those, ask the committee
 to add events themselves or forward their posters. It obeys robots.txt and
 never reads Facebook or Instagram (decision 0005).
 

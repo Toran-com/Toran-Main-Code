@@ -11,6 +11,8 @@ import {
   eventsFromMicrodata,
   eventsFromMicroformats,
   eventsFromTribeApi,
+  eventsFromWix,
+  wixListComplete,
   type FoundDocument,
   type FoundEvent,
   hasEventsFeed,
@@ -21,6 +23,7 @@ import {
   robotsAllows,
   tribeEventsUrl,
   upcoming,
+  wixEventPages,
 } from "@/lib/website-events";
 import { PAGES_PER_SITE, pageWords } from "@/lib/page-text";
 import { siteUrl } from "@/lib/site";
@@ -55,6 +58,8 @@ const TIMEOUT_MS = 8_000;
 const MAX_BYTES = 2_000_000;
 const MAX_REDIRECTS = 3;
 const SITE_BUDGET_MS = 25_000;
+// Wix event pages read after its events lists (each is about 1MB).
+const WIX_PAGES = 8;
 
 // Addresses that aren't on the public internet: private networks,
 // loopback, link-local (including cloud metadata at 169.254.169.254),
@@ -220,6 +225,7 @@ function describe(
     tribe: boolean;
     google: boolean;
     app: boolean;
+    wix: boolean;
   },
   found: number,
   writtenOut: boolean,
@@ -237,6 +243,9 @@ function describe(
     );
   }
   if (read.google) notes.push("Read the Google Calendar shown on the site.");
+  if (read.wix) {
+    notes.push("Built with Wix: read the events Wix sends with its pages.");
+  }
   if (read.app) {
     notes.push(
       "Built as a web app that loads its events in the browser: read its events feed.",
@@ -249,9 +258,7 @@ function describe(
   }
   if (found) return notes;
   if (platform === "wix") {
-    notes.push(
-      "Built with Wix, whose event lists load inside the browser, so Toran can't read them yet.",
-    );
+    notes.push("Built with Wix, with no Wix events list on the pages read.");
   } else if (platform === "squarespace" || platform === "weebly") {
     notes.push(
       "Built with a site builder that doesn't publish event data Toran can read.",
@@ -305,15 +312,27 @@ export async function checkWebsite(
   if (!first) return unreachable();
 
   const found: FoundEvent[] = [];
-  const read = { pages: 1, feeds: 0, tribe: false, google: false, app: false };
+  const read = {
+    pages: 1,
+    feeds: 0,
+    tribe: false,
+    google: false,
+    app: false,
+    wix: false,
+  };
   const documents = new Map<string, FoundDocument>();
+  // Whether a Wix events list sent everything it has.
+  let wixComplete = false;
   const fromPage = (html: string, url: string) => {
+    wixComplete ||= wixListComplete(html);
     for (const d of patrikaLinks(html, url)) {
       if (documents.size < 5 && !documents.has(d.url)) {
         documents.set(d.url, d);
       }
     }
     return [
+      // Wix's own data first: it carries Wix's id for each event.
+      ...eventsFromWix(html, url),
       ...eventsFromJsonLd(html, url),
       ...eventsFromMicrodata(html, url),
       ...eventsFromMicroformats(html, url),
@@ -386,6 +405,26 @@ export async function checkWebsite(
     if (/calendar\.google\.com/.test(feed)) read.google = true;
     found.push(...eventsFromIcs(result.text, result.url, londonDate(now)));
   }
+
+  // A Wix events list sends only its first few events; the rest are on
+  // their own pages, all listed in one sitemap.
+  if (platform === "wix" && !(wixComplete && upcoming(found, now).length)) {
+    const origin = new URL(first.url).origin;
+    const sitemapUrl = `${origin}/event-pages-sitemap.xml`;
+    const sitemap = allowed(sitemapUrl) ? await fetchText(sitemapUrl) : null;
+    const known = new Set(found.map((e) => e.link));
+    const wixPages = sitemap
+      ? wixEventPages(sitemap.text, londonDate(now), known, WIX_PAGES)
+      : [];
+    for (const page of wixPages.filter(allowed)) {
+      if (!inTime()) break;
+      const result = await fetchText(page);
+      if (!result) continue;
+      read.pages++;
+      found.push(...fromPage(result.text, result.url));
+    }
+  }
+  read.wix = upcoming(found, now).some((e) => e.key?.startsWith("wix:"));
 
   // Some sites describe each event only on its own page.
   if (!upcoming(found, now).length) {

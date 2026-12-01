@@ -508,7 +508,7 @@ describe("checkWebsite", () => {
     expect((await checkWebsite("https://wix.example.org/", now)).notes).toEqual(
       [
         "Read 1 page.",
-        "Built with Wix, whose event lists load inside the browser, so Toran can't read them yet.",
+        "Built with Wix, with no Wix events list on the pages read.",
         "The site writes dates out for people (on a page or in a poster picture) but publishes no event data. Ask the committee to add events on Toran, or forward their posters.",
       ],
     );

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import webpush from "web-push";
+import { sendNotification, type RequestOptions } from "web-push";
 import type { Database } from "@/lib/database.types";
 import { formatEventStart } from "@/lib/format";
 import {
@@ -36,10 +36,10 @@ export type Subscription = {
 export type Send = (
   subscription: { endpoint: string; keys: { p256dh: string; auth: string } },
   payload: string,
-  options: webpush.RequestOptions,
+  options: RequestOptions,
 ) => Promise<unknown>;
 
-const defaultSend: Send = (s, p, o) => webpush.sendNotification(s, p, o);
+const defaultSend: Send = (s, p, o) => sendNotification(s, p, o);
 
 // One notification to one browser. A push address the service says is
 // gone (404, 410) is deleted at once.
