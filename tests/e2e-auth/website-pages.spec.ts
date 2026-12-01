@@ -86,9 +86,12 @@ test("dates written on a website's pages are read once each time they change, wi
       },
     };
   };
+  // Posting straight away (decision 0038) is tested on its own
+  // (auto-post.spec.ts): here what's read waits, to check what's kept.
   const env = {
     ANTHROPIC_API_KEY: "test",
     PAGE_TEXT_MODEL: "claude-haiku-5-5",
+    AI_AUTO_POST: "off",
   };
   const words = `Diwali on ${inDays(20)} at 7pm. Annakut the next day.`;
 
