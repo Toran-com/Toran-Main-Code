@@ -59,6 +59,14 @@ This DPIA covers what is built now and what is planned. Sections marked
   connected it, and which of its events each website event became
   (decision 0033). A web developer's key instead sends only events; Toran
   keeps a hash of each key, its name and which committee member made it.
+- When a connected website's events can't be read any other way but its
+  pages write dates out (decision 0037), and the committee allows AI
+  reading, the words of up to three of those pages go to the Claude API
+  (Anthropic), only when they've changed, with email addresses and phone
+  numbers taken out first and an instruction to leave out names. Toran
+  keeps a hash of each page's words (not the words), and what each read
+  cost (no personal data). Every event read waits for the committee to
+  check.
 - To measure how accurate its reading is (decision 0034), Toran keeps
   what it read for each event waiting to be checked, which details a
   person corrected on an event Toran made (and whether it was taken down),

@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { requireToranAdmin } from "@/lib/auth";
 import { londonDate } from "@/lib/london";
 import { queueRead } from "@/lib/poster-queue";
@@ -121,4 +122,31 @@ export async function scanWebsite(
     readAdded,
     waitsFor,
   };
+}
+
+// The most Toran spends on AI reading in a month (decision 0037), in
+// pounds as typed, from £0 (stops reading) to £1,000.
+export async function saveAiCap(formData: FormData) {
+  await requireToranAdmin("/ops/websites");
+  const pounds = Number(
+    String(formData.get("cap") ?? "").replace(/[£,\s]/g, ""),
+  );
+  if (!Number.isFinite(pounds) || pounds < 0 || pounds > 1000) {
+    redirect("/ops/websites?error=cap#ai-reading");
+  }
+  const supabase = await createSessionClient();
+  const { error } = supabase
+    ? await supabase
+        .from("ai_budget")
+        .update({
+          monthly_cap_pence: Math.round(pounds * 100),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", true)
+    : { error: true };
+  redirect(
+    error
+      ? "/ops/websites?error=cap#ai-reading"
+      : "/ops/websites?saved=cap#ai-reading",
+  );
 }

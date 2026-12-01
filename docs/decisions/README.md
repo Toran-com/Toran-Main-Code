@@ -51,3 +51,4 @@ that replaces it and mark the old one Superseded.
 | 0034 | [Measure accuracy from what people correct, and how soon websites' changes arrive](0034-accuracy.md)               | Proposed           |
 | 0035 | [A fixed test set of real mandir websites, scored on every change](0035-accuracy-test-set.md)                      | Proposed           |
 | 0036 | [Read Wix sites' events from the data Wix sends with each page](0036-wix-events.md)                                | Proposed           |
+| 0037 | [Read dates written on websites' pages with AI, when they change, within a monthly limit](0037-page-text.md)       | Proposed           |

@@ -5,7 +5,35 @@ export type Database = {
   
   "public": {
           Tables: {
-            "api_events": {
+            "ai_budget": {
+                  Row: {
+                    "id": boolean,"monthly_cap_pence": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: boolean,"monthly_cap_pence"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "id"?: boolean,"monthly_cap_pence"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ai_spend": {
+                  Row: {
+                    "at": string,"id": number,"input_tokens": number,"job": string,"model": string,"output_tokens": number,"pence": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at"?: string,"id"?: never,"input_tokens": number,"job": string,"model": string,"output_tokens": number,"pence": number
+                  }
+                  Update: {
+                    "at"?: string,"id"?: never,"input_tokens"?: number,"job"?: string,"model"?: string,"output_tokens"?: number,"pence"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"api_events": {
                   Row: {
                     "event_id": string,"external_id": string,"key_id": string | null,"mandir_id": string,"updated_at": string
                   }
@@ -681,14 +709,14 @@ isOneToOne: false
                   ]
                 },"website_reads": {
                   Row: {
-                    "events": number,"mandir_id": string,"read_at": string,"url": string
+                    "events": number,"mandir_id": string,"read_at": string,"text_hash": string | null,"url": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "events"?: number,"mandir_id": string,"read_at"?: string,"url": string
+                    "events"?: number,"mandir_id": string,"read_at"?: string,"text_hash"?: string | null,"url": string
                   }
                   Update: {
-                    "events"?: number,"mandir_id"?: string,"read_at"?: string,"url"?: string
+                    "events"?: number,"mandir_id"?: string,"read_at"?: string,"text_hash"?: string | null,"url"?: string
                   }
                   Relationships: [
                     {

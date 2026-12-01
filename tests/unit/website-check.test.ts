@@ -124,8 +124,47 @@ describe("checkWebsite", () => {
       events: [],
       documents: [],
       pagesRead: 1,
+      texts: [],
       notes: ["Read 1 page.", "No events found on the pages read."],
     });
+  });
+
+  it("keeps the words of pages that write dates out, when nothing else can be read", async () => {
+    site = {
+      "https://words.example.org/": {
+        body: `<nav><a href="/festivals">Festivals</a></nav><p>Welcome to our mandir.</p>`,
+      },
+      "https://words.example.org/festivals": {
+        body: `<nav>Home</nav><main><h1>Festivals 2026</h1>
+          <p>Diwali on 8 November at 6.30pm, Annakut on 9 November.
+          Bookings: 07700 900123, or seva@mandir.example.org.</p></main>`,
+      },
+    };
+    const result = await checkWebsite("https://words.example.org/", now);
+    expect(result.outcome).toBe("none");
+    expect(result.texts).toEqual([
+      {
+        url: "https://words.example.org/festivals",
+        words:
+          "Festivals 2026 Diwali on 8 November at 6.30pm, Annakut on 9 November. Bookings: [phone], or [email].",
+      },
+    ]);
+  });
+
+  it("keeps no page words when the site's events can be read", async () => {
+    site = {
+      "https://both.example.org/": {
+        body:
+          jsonLd({
+            "@type": "Event",
+            name: "Diwali",
+            startDate: "2026-11-08",
+          }) + "<p>Diwali on 8 November, Annakut on 9 November.</p>",
+      },
+    };
+    const result = await checkWebsite("https://both.example.org/", now);
+    expect(result.outcome).toBe("found");
+    expect(result.texts).toEqual([]);
   });
 
   it("stays away when robots.txt says so", async () => {

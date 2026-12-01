@@ -3,9 +3,17 @@ import type { Database } from "@/lib/database.types";
 import { londonDate } from "@/lib/london";
 import { queueRead } from "@/lib/poster-queue";
 import {
+  costPence,
+  monthStart,
+  mostOneReadCosts,
+  pageModel,
+  wordsHash,
+} from "@/lib/page-text";
+import {
   isPosterType,
   MAX_POSTER_BYTES,
   posterReadingOn,
+  readPage,
   readPoster,
 } from "@/lib/poster-reader";
 import {
@@ -23,7 +31,9 @@ import { TRUST_TO_EARN } from "@/lib/website-trust";
 // data (a calendar feed, an events plugin, event markup) goes live
 // straight away when the committee says so, as confirmed by the mandir;
 // otherwise it waits for them to check. Posters and patrikas on the site
-// are read with AI, once each, and always wait to be checked. Sites with
+// are read with AI, once each, and always wait to be checked; so are the
+// dates a site only writes out on its pages, read again only when the
+// page's words change, up to a monthly cap (decision 0037). Sites with
 // nothing Toran can read get the forwarding address and a way to ask
 // Toran for help instead.
 
@@ -92,7 +102,11 @@ export type SyncSummary = {
   postersAdded: number;
   // Posters still to read (left for next time).
   postersLeft: FoundDocumentRef[];
+  // Pages whose words changed since they were last read with AI.
+  textsLeft: PageText[];
 };
+
+export type PageText = { url: string; words: string; hash: string };
 
 type FoundDocumentRef = { url: string };
 
@@ -169,6 +183,9 @@ export async function syncWebsite(
     streak >= TRUST_TO_EARN;
 
   const unread = await unreadPosters(db, mandir.id, result.documents);
+  const changed = connection.read_posters
+    ? await changedTexts(db, mandir.id, result.texts ?? [])
+    : [];
   await db
     .from("website_connections")
     .update({
@@ -201,7 +218,119 @@ export async function syncWebsite(
     postersRead: 0,
     postersAdded: 0,
     postersLeft: connection.read_posters ? unread : [],
+    textsLeft: changed,
   };
+}
+
+// The pages whose words aren't the same as when they were last read.
+async function changedTexts(
+  db: Db,
+  mandirId: string,
+  texts: { url: string; words: string }[],
+): Promise<PageText[]> {
+  const hashed = texts
+    .filter((t) => t.url.length <= 1000)
+    .map((t) => ({ ...t, hash: wordsHash(t.words) }));
+  if (!hashed.length) return [];
+  const { data } = await db
+    .from("website_reads")
+    .select("url, text_hash")
+    .eq("mandir_id", mandirId)
+    .in(
+      "url",
+      hashed.map((t) => t.url),
+    );
+  const before = new Map((data ?? []).map((r) => [r.url, r.text_hash]));
+  return hashed.filter((t) => before.get(t.url) !== t.hash);
+}
+
+// What's left of this month's AI budget, in pence (it can't go below
+// nothing).
+export async function aiBudgetLeft(db: Db, now = new Date()): Promise<number> {
+  const [{ data: budget }, { data: spent }] = await Promise.all([
+    db.from("ai_budget").select("monthly_cap_pence").maybeSingle(),
+    db.from("ai_spend").select("pence").gte("at", monthStart(now)),
+  ]);
+  const cap = budget?.monthly_cap_pence ?? 1000;
+  const used = (spent ?? []).reduce((sum, r) => sum + Number(r.pence), 0);
+  return Math.max(0, cap - used);
+}
+
+// Reads the changed pages of one website with AI, while the month's
+// budget allows a whole read. What they show waits under "Posters waiting
+// for you"; each page's fingerprint is kept, so it's only read again when
+// its words change. "budget.left" goes down as it spends.
+export async function readWebsiteTexts(
+  db: Db,
+  mandir: ConnectedMandir,
+  texts: PageText[],
+  budget: { left: number },
+  {
+    max = PAGES_PER_SITE_PER_RUN,
+    timeLeft = () => true,
+    read = readPage,
+    now = new Date(),
+    env = process.env,
+  }: {
+    max?: number;
+    timeLeft?: () => boolean;
+    read?: typeof readPage;
+    now?: Date;
+    env?: Record<string, string | undefined>;
+  } = {},
+): Promise<{ read: number; added: number; capped: boolean }> {
+  if (!posterReadingOn(env)) return { read: 0, added: 0, capped: false };
+  const model = pageModel(env);
+  let done = 0;
+  let added = 0;
+  for (const text of texts) {
+    if (done >= max || !timeLeft()) break;
+    if (budget.left < mostOneReadCosts(model)) {
+      return { read: done, added, capped: true };
+    }
+    done += 1;
+    const result = await read(text.words, {
+      mandir: `${mandir.name}, ${mandir.town}`,
+      today: londonDate(now),
+      url: text.url,
+      model,
+    });
+    if (result.usage) {
+      const pence = costPence(result.usage);
+      budget.left -= pence;
+      await db.from("ai_spend").insert({
+        job: "page_text",
+        model: result.usage.model.slice(0, 60),
+        input_tokens: result.usage.input_tokens,
+        output_tokens: result.usage.output_tokens,
+        pence,
+        at: now.toISOString(),
+      });
+    }
+    // A failed read is tried again next time; one that worked, or that
+    // was declined, isn't, until the page changes.
+    if (!result.ok && result.error === "failed") continue;
+    let events = 0;
+    if (result.ok) {
+      const queued = await queueRead(
+        db,
+        mandir.id,
+        "website",
+        result.events,
+        text.url.length <= 300 ? text.url : "",
+      );
+      events = queued.added;
+      added += queued.added;
+    }
+    await db.from("website_reads").upsert({
+      mandir_id: mandir.id,
+      url: text.url,
+      events,
+      text_hash: text.hash,
+      read_at: now.toISOString(),
+    });
+  }
+  return { read: done, added, capped: false };
 }
 
 // The posters and patrikas not read before.
@@ -282,6 +411,8 @@ export async function readWebsitePosters(
 // AI bill stays small.
 export const SITES_PER_RUN = 40;
 export const POSTERS_PER_RUN = 20;
+export const PAGES_PER_RUN = 20;
+export const PAGES_PER_SITE_PER_RUN = 3;
 
 export async function runWebsiteSync(
   db: Db,
@@ -290,13 +421,17 @@ export async function runWebsiteSync(
     check = checkWebsite,
     fetchDoc = fetchDocument,
     read = readPoster,
+    readText = readPage,
     now = new Date(),
+    env = process.env,
   }: {
     budgetMs?: number;
     check?: typeof checkWebsite;
     fetchDoc?: typeof fetchDocument;
     read?: typeof readPoster;
+    readText?: typeof readPage;
     now?: Date;
+    env?: Record<string, string | undefined>;
   } = {},
 ) {
   const started = Date.now();
@@ -319,7 +454,15 @@ export async function runWebsiteSync(
     queued: 0,
     postersRead: 0,
     postersAdded: 0,
+    pagesRead: 0,
+    pagesAdded: 0,
+    // The month's AI budget ran out before every changed page was read.
+    capped: false,
     failed: 0,
+  };
+  // This month's AI budget, spent as pages are read.
+  const budget = {
+    left: posterReadingOn(env) ? await aiBudgetLeft(db, now) : 0,
   };
   for (const site of due) {
     if (!timeLeft()) break;
@@ -350,6 +493,25 @@ export async function runWebsiteSync(
         );
         tally.postersRead += posters.read;
         tally.postersAdded += posters.added;
+      }
+      const pagesLeft = PAGES_PER_RUN - tally.pagesRead;
+      if (pagesLeft > 0 && summary.textsLeft.length && !tally.capped) {
+        const pages = await readWebsiteTexts(
+          db,
+          mandir,
+          summary.textsLeft,
+          budget,
+          {
+            max: Math.min(PAGES_PER_SITE_PER_RUN, pagesLeft),
+            timeLeft,
+            read: readText,
+            now,
+            env,
+          },
+        );
+        tally.pagesRead += pages.read;
+        tally.pagesAdded += pages.added;
+        tally.capped ||= pages.capped;
       }
     } catch (error) {
       console.error("Reading a connected website failed", error);

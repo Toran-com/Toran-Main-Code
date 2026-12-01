@@ -82,6 +82,7 @@ const found = (n: number): CheckResult => ({
   })),
   documents: [],
   pagesRead: 1,
+  texts: [],
   notes: [],
 });
 

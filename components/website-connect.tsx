@@ -48,7 +48,8 @@ export function WebsiteConnectForm({
 }) {
   const [state, run, pending] = useActionState(action, {});
   const r = state.result;
-  const nothing = r && r.found === 0 && r.posters === 0;
+  const nothing =
+    r && r.found === 0 && r.posters === 0 && !(r.pagesWithDates > 0);
   // What became of the events it found.
   const outcomes = r
     ? [
@@ -101,6 +102,13 @@ export function WebsiteConnectForm({
                 : readingOn && readPosters
                   ? " It reads new ones each night, and what it finds waits for you to check."
                   : ""}
+            </p>
+          )}
+          {r.pagesWithDates > 0 && (
+            <p>
+              Your website writes its dates out on its pages. Toran&apos;s AI
+              will read them tonight, and again whenever they change. What it
+              finds will wait under “Posters waiting for you”, for you to check.
             </p>
           )}
           {r.outcome === "blocked" && (
@@ -190,7 +198,7 @@ export function WebsiteConnectForm({
                   className="mt-1 size-6 shrink-0"
                 />
                 <span>
-                  Read the posters and patrikas on it too
+                  Read the posters, patrikas and dates written on it too
                   <span className="text-muted block text-base">
                     Toran&apos;s AI reads them; you check what it finds.
                   </span>

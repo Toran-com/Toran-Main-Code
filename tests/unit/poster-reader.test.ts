@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   MAX_MESSAGE_CHARS,
+  PAGE_ANSWER_TOKENS,
   readMessage,
+  readPage,
   readPoster,
   toEventInputs,
 } from "@/lib/poster-reader";
@@ -207,5 +209,62 @@ describe("a poster read by machine", () => {
       read: "machine",
     };
     expect(posterFrom(stored)?.read).toBe("machine");
+  });
+});
+
+describe("readPage", () => {
+  it("sends a page's words with the chosen model and a shorter answer, and says what it used", async () => {
+    const { create, client } = fakeClient({
+      model: "claude-haiku-5-5",
+      stop_reason: "end_turn",
+      content: [{ type: "text", text: JSON.stringify(answer) }],
+      usage: {
+        input_tokens: 2500,
+        cache_read_input_tokens: 500,
+        output_tokens: 900,
+      },
+    });
+    const read = await readPage(
+      "Diwali on 8 November at 6.30pm",
+      {
+        ...context,
+        url: "https://mandir.example.org/festivals",
+        model: "claude-haiku-5-5",
+      },
+      client,
+    );
+    expect(read.ok && read.events).toHaveLength(2);
+    expect(read.usage).toEqual({
+      model: "claude-haiku-5-5",
+      input_tokens: 3000,
+      output_tokens: 900,
+    });
+    const request = create.mock.calls[0][0];
+    expect(request.model).toBe("claude-haiku-5-5");
+    expect(request.max_tokens).toBe(PAGE_ANSWER_TOKENS);
+    expect(request.messages[0].content[0].text).toContain(
+      "https://mandir.example.org/festivals",
+    );
+    expect(request.system).toContain("web pages");
+  });
+
+  it("says what a declined read used too", async () => {
+    const { client } = fakeClient({
+      model: "claude-opus-5-5",
+      stop_reason: "refusal",
+      content: [],
+      usage: { input_tokens: 100, output_tokens: 0 },
+    });
+    expect(
+      await readPage(
+        "x",
+        { ...context, url: "https://x.example/", model: "claude-opus-5-5" },
+        client,
+      ),
+    ).toEqual({
+      ok: false,
+      error: "refused",
+      usage: { model: "claude-opus-5-5", input_tokens: 100, output_tokens: 0 },
+    });
   });
 });

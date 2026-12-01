@@ -25,6 +25,7 @@ import {
   upcoming,
   wixEventPages,
 } from "@/lib/website-events";
+import { PAGES_PER_SITE, pageWords } from "@/lib/page-text";
 import { siteUrl } from "@/lib/site";
 
 // Reads a mandir's own website for events it publishes in standard forms
@@ -45,6 +46,10 @@ export type CheckResult = {
   // to type up (Toran can't read them itself).
   documents: FoundDocument[];
   pagesRead: number;
+  // When the site has no event data Toran can read, the words of up to a
+  // few of its pages that write dates out, for AI to read
+  // (lib/page-text.ts): no contact details, cut to size.
+  texts: { url: string; words: string }[];
   // What was read and, if nothing was found, why: shown on /ops/websites.
   notes: string[];
 };
@@ -296,6 +301,7 @@ export async function checkWebsite(
       events: [],
       documents: [],
       pagesRead: 0,
+      texts: [],
       notes: [
         "The site's robots.txt asks robots not to read it, so Toran stays away.",
       ],
@@ -335,6 +341,11 @@ export async function checkWebsite(
   found.push(...fromPage(first.text, first.url));
   const platform = platformOf(first.text);
   let writtenOut = mentionsDates(first.text);
+  // Pages that write dates out for people, to read with AI if nothing else
+  // can be read.
+  const dated: { url: string; html: string }[] = writtenOut
+    ? [{ url: first.url, html: first.text }]
+    : [];
   const { pages, feeds } = candidateLinks(first.text, first.url);
   const singles = new Set<string>(eventPageLinks(first.text, first.url));
 
@@ -374,7 +385,10 @@ export async function checkWebsite(
     if (!result) continue;
     read.pages++;
     found.push(...fromPage(result.text, result.url));
-    writtenOut ||= mentionsDates(result.text);
+    if (mentionsDates(result.text)) {
+      writtenOut = true;
+      dated.push({ url: result.url, html: result.text });
+    }
     for (const feed of candidateLinks(result.text, result.url).feeds) {
       if (!feeds.includes(feed) && feeds.length < 3) feeds.push(feed);
     }
@@ -429,6 +443,12 @@ export async function checkWebsite(
     events,
     documents: [...documents.values()],
     pagesRead: read.pages + read.feeds,
+    texts: events.length
+      ? []
+      : dated
+          .map((d) => ({ url: d.url, words: pageWords(d.html) }))
+          .filter((t) => t.words.length >= 40)
+          .slice(0, PAGES_PER_SITE),
     notes: describe(platform, read, events.length, writtenOut, documents.size),
   };
 }
@@ -449,6 +469,7 @@ export async function readCalendar(
       events: [],
       documents: [],
       pagesRead: 1,
+      texts: [],
       notes: ["The address answered, but not with a calendar."],
     };
   }
@@ -458,6 +479,7 @@ export async function readCalendar(
     events,
     documents: [],
     pagesRead: 1,
+    texts: [],
     notes: [
       events.length
         ? `Read the calendar: ${events.length} upcoming ${events.length === 1 ? "event" : "events"}.`
@@ -472,6 +494,7 @@ function unreachable(): CheckResult {
     events: [],
     documents: [],
     pagesRead: 0,
+    texts: [],
     notes: ["The site didn't answer, or answered with an error."],
   };
 }
