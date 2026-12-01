@@ -828,8 +828,8 @@ Some websites only write their dates out on their pages. When a connected
 website has nothing else Toran can read, and the committee allows AI
 reading ("Read the posters, patrikas and dates written on it too"), Toran
 sends the words of up to three such pages to Claude each night, only when
-they've changed, and what it reads waits for the committee to check
-(`lib/page-text.ts`, decision 0037). It needs `ANTHROPIC_API_KEY`. What
+they've changed, and what it reads is posted or waits like any AI read
+(`lib/page-text.ts`, decision 0037; decision 0038). It needs `ANTHROPIC_API_KEY`. What
 each read cost is in `ai_spend`; reading stops for the month at the limit
 on **/ops/websites** (£10 to start, in `ai_budget`). To choose the model,
 run `ANTHROPIC_API_KEY=… npx tsx scripts/page-text-trial.mts <website>…`

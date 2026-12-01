@@ -272,7 +272,15 @@ function fakeDb(rows: unknown, error: unknown = null) {
         return { error: null };
       },
       select: () => ({
-        eq: () => ({ maybeSingle: async () => ({ data: null }) }),
+        eq: () => ({
+          maybeSingle: async () => ({ data: null }),
+          // What Toran posted by itself that week: nothing here.
+          gte: () => ({
+            lt: () => ({
+              order: () => ({ limit: async () => ({ data: [] }) }),
+            }),
+          }),
+        }),
       }),
     }),
   };

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { describeWait, waitReasonsFrom } from "@/lib/ai-checks";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EventFields } from "@/components/event-fields";
@@ -152,7 +153,7 @@ async function Queue({ searchParams }: PageProps<"/ops/posters">) {
         supabase
           .from("event_claims")
           .select(
-            "id, proposed, created_at, mandir:mandirs (id, slug, name, town, status)",
+            "id, proposed, created_at, wait_reasons, mandir:mandirs (id, slug, name, town, status)",
           )
           .eq("status", "pending")
           .order("created_at"),
@@ -166,7 +167,11 @@ async function Queue({ searchParams }: PageProps<"/ops/posters">) {
   const read =
     query.read === undefined
       ? null
-      : { added: Number(query.read) || 0, skipped: Number(query.skipped) || 0 };
+      : {
+          added: Number(query.read) || 0,
+          posted: Number(query.posted) || 0,
+          skipped: Number(query.skipped) || 0,
+        };
   const cleared =
     query.cleared === undefined ? null : Number(query.cleared) || 0;
   const emptied =
@@ -674,6 +679,9 @@ async function Queue({ searchParams }: PageProps<"/ops/posters">) {
                 hidden={group ? { group } : {}}
                 canPublish={!hasCommittee}
                 fixing={fixing === c.id}
+                waitReason={
+                  describeWait(waitReasonsFrom(c.wait_reasons)) || undefined
+                }
                 tickForm={canTick && tickable(c) ? "publish-ticked" : undefined}
                 fixHref={`${here}${group ? "&" : "?"}fix=${c.id}#item-${c.id}`}
                 cancelHref={`${here}#item-${c.id}`}
@@ -736,7 +744,11 @@ function tickedMessage(published: number, left: number) {
 }
 
 function readMessage(
-  { added, skipped }: { added: number; skipped: number },
+  {
+    added,
+    posted,
+    skipped,
+  }: { added: number; posted: number; skipped: number },
   fromMessage: boolean,
 ) {
   const what = fromMessage ? "the message" : "the poster";
@@ -744,7 +756,13 @@ function readMessage(
   const left = skipped
     ? ` ${events(skipped)} left out: already listed or waiting, or not readable.`
     : "";
+  // Posted straight away: their checks passed (decision 0038).
+  const live = posted
+    ? ` ${events(posted)} went straight on the mandir's page: Toran's checks passed.`
+    : "";
   return added
-    ? `Read ${events(added)} from ${what}. They're waiting below, marked "read by machine": check each one.${left}`
-    : `No new events found in ${what}.${left}`;
+    ? `Read ${events(added + posted)} from ${what}.${live} ${events(added)} ${added === 1 ? "is" : "are"} waiting below, marked "read by machine": check each one.${left}`
+    : posted
+      ? `Read ${events(posted)} from ${what}.${live}${left}`
+      : `No new events found in ${what}.${left}`;
 }

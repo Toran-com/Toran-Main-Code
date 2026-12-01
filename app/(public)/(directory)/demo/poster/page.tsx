@@ -25,7 +25,7 @@ export default function PosterDemoPage() {
     <div className="flex flex-col gap-12">
       <PageHeading
         title="Watch AI read a poster"
-        intro="Most mandirs share their programme as a poster on WhatsApp, often in Gujarati. Toran uses Claude, Anthropic's AI, to turn a poster into draft events, and a person checks every one before it goes live. Try it on a sample mandir's posters."
+        intro="Most mandirs share their programme as a poster on WhatsApp, often in Gujarati. Toran uses Claude, Anthropic's AI, to turn a poster into events. Ones it reads well go live, and the committee can fix them; anything it's unsure of waits for a person to check. Try it on a sample mandir's posters."
       />
       <PosterDemo
         posters={DEMO_POSTERS.map(({ id, name, about, alt }) => ({

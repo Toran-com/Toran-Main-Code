@@ -228,7 +228,9 @@ forwarded on WhatsApp), so its events are typed up automatically. The
 picture or text is sent to Anthropic (the Claude API) to be read,
 together with an instruction to leave out anyone's name or number. Toran
 doesn't keep the picture or the message, only the event details it
-finds, which are checked before anything is published. Anthropic doesn't use what we send to train its models and
+finds. Events that pass Toran's own checks go on the mandir's page
+straight away, where its committee can fix or take them down; the rest
+are checked by a person first. Anthropic doesn't use what we send to train its models and
 deletes it within 30 days.
 
 **Forwarding a poster by email.** A committee member can forward an email

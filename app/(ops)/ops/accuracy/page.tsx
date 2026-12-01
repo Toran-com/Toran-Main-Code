@@ -14,10 +14,12 @@ import {
   rightShare,
   SOURCES,
   summariseAccuracy,
+  summariseAutoPosts,
   type Detail,
   type Source,
   type Tally,
 } from "@/lib/accuracy";
+import { WAIT_REASONS, type WaitReason } from "@/lib/ai-checks";
 import { requireToranAdmin } from "@/lib/auth";
 import { pageTitle } from "@/lib/site";
 import { createSessionClient } from "@/lib/supabase/session";
@@ -86,7 +88,9 @@ async function Accuracy({ searchParams }: PageProps<"/ops/accuracy">) {
     all((a, b) =>
       supabase
         .from("event_claims")
-        .select("mandir_id, status, read, proposed, event_id")
+        .select(
+          "mandir_id, status, read, proposed, event_id, auto_published_at, wait_reasons",
+        )
         .gte("created_at", since)
         .order("created_at")
         .range(a, b),
@@ -144,6 +148,19 @@ async function Accuracy({ searchParams }: PageProps<"/ops/accuracy">) {
       outcome: c.outcome,
     })),
   });
+  const auto = summariseAutoPosts(
+    claims.map((c) => ({
+      eventId: c.event_id,
+      autoPublishedAt: c.auto_published_at,
+      waitReasons: c.wait_reasons,
+    })),
+    corrections.map((c) => ({
+      eventId: c.event_id,
+      changed: c.changed,
+      added: c.added,
+      outcome: c.outcome,
+    })),
+  );
   const speed = followSpeed(
     changes.map((c) => ({ changedAt: c.changed_at, seenAt: c.seen_at })),
   );
@@ -257,6 +274,48 @@ async function Accuracy({ searchParams }: PageProps<"/ops/accuracy">) {
             ["Nine in ten within", hours(speed.most)],
           ]}
           empty="No connected website has changed yet."
+        />
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Table
+          title="Posted by Toran (AI reads whose checks passed)"
+          head={["", "Count"]}
+          rows={
+            auto.posted + auto.waited
+              ? [
+                  ["Posted straight away", auto.posted],
+                  ["Corrected afterwards", auto.corrected],
+                  ["Taken down afterwards", auto.takenDown],
+                  [
+                    "Right first time",
+                    percent(
+                      auto.posted
+                        ? (auto.posted - auto.corrected - auto.takenDown) /
+                            auto.posted
+                        : null,
+                    ),
+                  ],
+                  ["Waited to be checked", auto.waited],
+                ]
+              : []
+          }
+          empty="Toran hasn't read anything with AI in this period."
+        />
+        <Table
+          title="Why AI reads waited"
+          head={["Reason", "Count"]}
+          rows={Object.entries(auto.reasons)
+            .sort((a, b) => b[1] - a[1])
+            .map(([r, n]) => [
+              r in WAIT_REASONS
+                ? WAIT_REASONS[r as WaitReason].replace(/^./, (c) =>
+                    c.toUpperCase(),
+                  )
+                : r,
+              n,
+            ])}
+          empty="None waited."
         />
       </div>
 

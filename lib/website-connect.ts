@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
-import { londonDate } from "@/lib/london";
+import { readingFor } from "@/lib/ai-lessons";
 import { queueRead } from "@/lib/poster-queue";
 import {
   costPence,
@@ -283,15 +283,17 @@ export async function readWebsiteTexts(
   const model = pageModel(env);
   let done = 0;
   let added = 0;
+  // What the committee's corrections taught, fetched before the first read.
+  let reading: Awaited<ReturnType<typeof readingFor>> | undefined;
   for (const text of texts) {
     if (done >= max || !timeLeft()) break;
     if (budget.left < mostOneReadCosts(model)) {
       return { read: done, added, capped: true };
     }
     done += 1;
+    reading ??= await readingFor(db, mandir, now);
     const result = await read(text.words, {
-      mandir: `${mandir.name}, ${mandir.town}`,
-      today: londonDate(now),
+      ...reading.context,
       url: text.url,
       model,
     });
@@ -318,6 +320,7 @@ export async function readWebsiteTexts(
         "website",
         result.events,
         text.url.length <= 300 ? text.url : "",
+        { lessons: reading.lessons, now, env },
       );
       events = queued.added;
       added += queued.added;
@@ -375,14 +378,16 @@ export async function readWebsitePosters(
   if (!posterReadingOn()) return { read: 0, added: 0 };
   let done = 0;
   let added = 0;
+  let reading: Awaited<ReturnType<typeof readingFor>> | undefined;
   for (const poster of posters) {
     if (done >= max || !timeLeft()) break;
     const file = await fetchDoc(poster.url, MAX_POSTER_BYTES);
     if (!file.ok || !isPosterType(file.type)) continue;
     done += 1;
+    reading ??= await readingFor(db, mandir, now);
     const result = await read(
       { data: file.data, type: file.type },
-      { mandir: `${mandir.name}, ${mandir.town}`, today: londonDate(now) },
+      reading.context,
     );
     // A failed read is tried again next time; one that worked, or that
     // was declined, isn't.
@@ -395,6 +400,7 @@ export async function readWebsitePosters(
         "website",
         result.events,
         poster.url.length <= 300 ? poster.url : "",
+        { lessons: reading.lessons, now },
       );
       events = queued.added;
       added += queued.added;

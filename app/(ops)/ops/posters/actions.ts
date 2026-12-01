@@ -13,6 +13,7 @@ import {
 } from "@/lib/posters";
 import { createSessionClient } from "@/lib/supabase/session";
 import { alreadyKnown, comparableInput, knownFor } from "@/lib/duplicate-check";
+import { readingFor } from "@/lib/ai-lessons";
 import { posterSource, queueRead } from "@/lib/poster-queue";
 import { londonDate } from "@/lib/london";
 import {
@@ -295,26 +296,27 @@ export async function readPosterPicture(formData: FormData) {
     .maybeSingle();
   if (!mandir) back("error=mandir");
 
+  const { lessons, context } = await readingFor(supabase, mandir);
   const read = await readPoster(
     { data: Buffer.from(await file.arrayBuffer()), type: file.type },
-    {
-      mandir: `${mandir.name}, ${mandir.town}`,
-      today: londonDate(new Date()),
-    },
+    context,
   );
   if (!read.ok)
     back(
       `error=${read.error === "refused" ? "pictureRefused" : "pictureFailed"}`,
     );
 
-  const { added, skipped } = await queueRead(
+  const { waiting, posted, skipped } = await queueRead(
     supabase,
     mandir.id,
     from as PosterSource,
     read.events,
     "",
+    { lessons },
   );
-  redirect(`/ops/posters?read=${added}&skipped=${skipped}`);
+  redirect(
+    `/ops/posters?read=${waiting.length}&posted=${posted.length}&skipped=${skipped}`,
+  );
 }
 
 // A patrika or poster the website check found on a mandir's site
@@ -351,23 +353,21 @@ export async function readFoundPatrika(formData: FormData) {
   if (!file.ok) back(file.error);
   if (!isPosterType(file.type)) back("documentType");
 
-  const read = await readPoster(
-    { data: file.data, type: file.type },
-    {
-      mandir: `${mandir.name}, ${mandir.town}`,
-      today: londonDate(new Date()),
-    },
-  );
+  const { lessons, context } = await readingFor(supabase, mandir);
+  const read = await readPoster({ data: file.data, type: file.type }, context);
   if (!read.ok) back(read.error === "refused" ? "refused" : "readFailed");
 
-  const { added, skipped } = await queueRead(
+  const { waiting, posted, skipped } = await queueRead(
     supabase,
     mandir.id,
     "website",
     read.events,
     url.length <= 300 ? url : "",
+    { lessons },
   );
-  redirect(`/ops/posters?read=${added}&skipped=${skipped}`);
+  redirect(
+    `/ops/posters?read=${waiting.length}&posted=${posted.length}&skipped=${skipped}`,
+  );
 }
 
 // A message someone sent Toran (often a WhatsApp forward), pasted in:
@@ -397,23 +397,24 @@ export async function readMessageAsToran(formData: FormData) {
     .maybeSingle();
   if (!mandir) back("error=mandir");
 
-  const read = await readMessage(text, {
-    mandir: `${mandir.name}, ${mandir.town}`,
-    today: londonDate(new Date()),
-  });
+  const { lessons, context } = await readingFor(supabase, mandir);
+  const read = await readMessage(text, context);
   if (!read.ok) {
     back(
       `error=${read.error === "refused" ? "messageRefused" : "pictureFailed"}`,
     );
   }
-  const { added, skipped } = await queueRead(
+  const { waiting, posted, skipped } = await queueRead(
     supabase,
     mandir.id,
     from as PosterSource,
     read.events,
     "",
+    { lessons },
   );
-  redirect(`/ops/posters?read=${added}&skipped=${skipped}&from-message=1`);
+  redirect(
+    `/ops/posters?read=${waiting.length}&posted=${posted.length}&skipped=${skipped}&from-message=1`,
+  );
 }
 
 // Everything waiting whose date has passed, discarded in one go (the

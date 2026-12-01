@@ -141,14 +141,14 @@ isOneToOne: false
                   ]
                 },"event_claims": {
                   Row: {
-                    "confidence": number,"created_at": string,"event_id": string | null,"id": string,"mandir_id": string,"note": string | null,"proposed": NonNullable<Json>,"read": Json | null,"reviewed_at": string | null,"reviewed_by": string | null,"source_id": string | null,"status": string
+                    "auto_published_at": string | null,"confidence": number,"created_at": string,"event_id": string | null,"id": string,"mandir_id": string,"note": string | null,"proposed": NonNullable<Json>,"read": Json | null,"reviewed_at": string | null,"reviewed_by": string | null,"source_id": string | null,"status": string,"wait_reasons": (string)[]
                   }
                   ComputedFields: never
                   Insert: {
-                    "confidence"?: number,"created_at"?: string,"event_id"?: string | null,"id"?: string,"mandir_id": string,"note"?: string | null,"proposed": NonNullable<Json>,"read"?: Json | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"source_id"?: string | null,"status"?: string
+                    "auto_published_at"?: string | null,"confidence"?: number,"created_at"?: string,"event_id"?: string | null,"id"?: string,"mandir_id": string,"note"?: string | null,"proposed": NonNullable<Json>,"read"?: Json | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"source_id"?: string | null,"status"?: string,"wait_reasons"?: (string)[]
                   }
                   Update: {
-                    "confidence"?: number,"created_at"?: string,"event_id"?: string | null,"id"?: string,"mandir_id"?: string,"note"?: string | null,"proposed"?: NonNullable<Json>,"read"?: Json | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"source_id"?: string | null,"status"?: string
+                    "auto_published_at"?: string | null,"confidence"?: number,"created_at"?: string,"event_id"?: string | null,"id"?: string,"mandir_id"?: string,"note"?: string | null,"proposed"?: NonNullable<Json>,"read"?: Json | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"source_id"?: string | null,"status"?: string,"wait_reasons"?: (string)[]
                   }
                   Relationships: [
                     {

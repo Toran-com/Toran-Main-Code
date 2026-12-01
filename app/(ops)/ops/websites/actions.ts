@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { requireToranAdmin } from "@/lib/auth";
-import { londonDate } from "@/lib/london";
+import { readingFor } from "@/lib/ai-lessons";
 import { queueRead } from "@/lib/poster-queue";
 import {
   isPosterType,
@@ -79,6 +79,8 @@ export async function scanWebsite(
 
   let read = 0;
   let readAdded = 0;
+  // What the mandir's committee's corrections taught, fetched once.
+  let reading: Awaited<ReturnType<typeof readingFor>> | undefined;
   if (readPatrikas && posterReadingOn()) {
     for (const doc of result.documents) {
       if (read >= READ_PER_SITE) break;
@@ -94,12 +96,10 @@ export async function scanWebsite(
       const file = await fetchDocument(doc.url, MAX_POSTER_BYTES);
       if (!file.ok || !isPosterType(file.type)) continue;
       read++;
+      reading ??= await readingFor(supabase, mandir);
       const poster = await readPoster(
         { data: file.data, type: file.type },
-        {
-          mandir: `${mandir.name}, ${mandir.town}`,
-          today: londonDate(new Date()),
-        },
+        reading.context,
       );
       if (!poster.ok) continue;
       const queued = await queueRead(
@@ -108,6 +108,7 @@ export async function scanWebsite(
         "website",
         poster.events,
         doc.url.length <= 300 ? doc.url : "",
+        { lessons: reading.lessons },
       );
       readAdded += queued.added;
     }
