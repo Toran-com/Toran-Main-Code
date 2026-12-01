@@ -106,7 +106,10 @@ export async function digestContent(
     supporters: readSupporters(item.supporters),
     supportersBoth: readSupporters(item.supportersBoth),
   });
-  const [facts, top] = await Promise.all([
+  const weekEnd = new Date(
+    Date.parse(`${weekStart}T00:00:00Z`) + 7 * 86_400_000,
+  ).toISOString();
+  const [facts, top, auto] = await Promise.all([
     (deps.loadFacts ?? loadCommitteeFacts)(
       db,
       mandir,
@@ -120,6 +123,15 @@ export async function digestContent(
           .eq("id", figures.topEvent.id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
+    // What Toran posted by itself that week, still on the page.
+    db
+      .from("event_claims")
+      .select("event:events (id, title, starts_at, all_day, status)")
+      .eq("mandir_id", mandir.id)
+      .gte("auto_published_at", `${weekStart}T00:00:00Z`)
+      .lt("auto_published_at", weekEnd)
+      .order("auto_published_at")
+      .limit(20),
   ]);
   const card = deps.card ?? cardPath;
   const picture = {
@@ -140,6 +152,18 @@ export async function digestContent(
         : null,
     events: facts.events.filter((e) => e.status === "published"),
     tasks: committeeTasks(facts),
+    posted: (auto.data ?? []).flatMap((c) =>
+      c.event && c.event.status !== "removed"
+        ? [
+            {
+              id: c.event.id,
+              title: c.event.title,
+              starts_at: c.event.starts_at,
+              all_day: c.event.all_day,
+            },
+          ]
+        : [],
+    ),
     siteUrl: site,
     cards: {
       week: card({ kind: "week", ...picture }),

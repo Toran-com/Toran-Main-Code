@@ -46,6 +46,7 @@ import {
 } from "@/lib/mandir-photo";
 import { syncAartiEvents } from "@/lib/aarti-events";
 import { parsePracticalDetails } from "@/lib/mandir-form";
+import { readingFor } from "@/lib/ai-lessons";
 import { queueRead } from "@/lib/poster-queue";
 import {
   isPosterType,
@@ -709,26 +710,27 @@ export async function readPosterAsCommittee(formData: FormData) {
     back("error=slow#read-poster");
   }
 
+  const { lessons, context } = await readingFor(supabase, mandir);
   const read = await readPoster(
     { data: Buffer.from(await file.arrayBuffer()), type: file.type },
-    {
-      mandir: `${mandir.name}, ${mandir.town}`,
-      today: londonDate(new Date()),
-    },
+    context,
   );
   if (!read.ok) {
     back(
       `error=${read.error === "refused" ? "pictureRefused" : "pictureFailed"}#read-poster`,
     );
   }
-  const { added, skipped } = await queueRead(
+  const { posted, waiting, skipped } = await queueRead(
     supabase,
     mandir.id,
     "printed",
     read.events,
     "",
+    { lessons },
   );
-  back(`read=${added}&skipped=${skipped}#posters`);
+  back(
+    `read=${waiting.length}&posted=${posted.length}&skipped=${skipped}#${waiting.length ? "posters" : "upcoming"}`,
+  );
 }
 
 // A message the committee pastes in (say, one forwarded on WhatsApp): the
@@ -768,23 +770,24 @@ export async function readMessageAsCommittee(formData: FormData) {
     back("error=slow#read-message");
   }
 
-  const read = await readMessage(text, {
-    mandir: `${mandir.name}, ${mandir.town}`,
-    today: londonDate(new Date()),
-  });
+  const { lessons, context } = await readingFor(supabase, mandir);
+  const read = await readMessage(text, context);
   if (!read.ok) {
     back(
       `error=${read.error === "refused" ? "messageRefused" : "pictureFailed"}#read-message`,
     );
   }
-  const { added, skipped } = await queueRead(
+  const { posted, waiting, skipped } = await queueRead(
     supabase,
     mandir.id,
     "whatsapp",
     read.events,
     "",
+    { lessons },
   );
-  back(`read=${added}&skipped=${skipped}&from=message#posters`);
+  back(
+    `read=${waiting.length}&posted=${posted.length}&skipped=${skipped}&from=message#${waiting.length ? "posters" : "upcoming"}`,
+  );
 }
 
 // The committee on Toran: invite a colleague by email, cancel an invite,

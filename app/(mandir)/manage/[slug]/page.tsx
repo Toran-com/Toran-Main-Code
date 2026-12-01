@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { daysAgo } from "@/lib/accuracy";
+import { describeWait, waitReasonsFrom } from "@/lib/ai-checks";
 import { Badge } from "@/components/public-shell";
 import {
   buttonClass,
@@ -96,6 +98,9 @@ import { WebsiteConnectForm } from "@/components/website-connect";
 import { TRUST_TO_EARN } from "@/lib/website-trust";
 import { ApiKeyMaker } from "@/components/api-keys";
 import { EVENTS_API_PATH } from "@/lib/events-api";
+
+// How long what Toran posted by itself stays listed to check (decision 0038).
+const POSTED_DAYS = 14;
 
 export const metadata: Metadata = {
   title: pageTitle("Manage your mandir"),
@@ -268,14 +273,36 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
   const aartis = readAartis(mandir.aarti_times);
   const { data: claims } = await supabase!
     .from("event_claims")
-    .select("id, proposed")
+    .select("id, proposed, wait_reasons")
     .eq("mandir_id", mandir.id)
     .eq("status", "pending")
     .order("created_at");
   const posters = (claims ?? []).flatMap((c) => {
     const poster = posterFrom(c.proposed);
-    return poster ? [{ id: c.id, poster }] : [];
+    return poster
+      ? [
+          {
+            id: c.id,
+            poster,
+            waitReason: describeWait(waitReasonsFrom(c.wait_reasons)),
+          },
+        ]
+      : [];
   });
+  // What Toran posted by itself lately (decision 0038), to check: each
+  // can be fixed or taken down here.
+  const { data: autoClaims } = await supabase!
+    .from("event_claims")
+    .select(
+      "id, auto_published_at, event:events (id, title, starts_at, all_day, status)",
+    )
+    .eq("mandir_id", mandir.id)
+    .gte("auto_published_at", daysAgo(POSTED_DAYS))
+    .order("auto_published_at", { ascending: false })
+    .limit(10);
+  const postedByToran = (autoClaims ?? []).flatMap((c) =>
+    c.event && c.event.status !== "removed" ? [c.event] : [],
+  );
 
   // Who runs the page, who has been invited, and what's changed lately.
   const now = new Date();
@@ -426,15 +453,20 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
     ? ` ${skipped === 1 ? "One was" : `${skipped} were`} already on your page, so ${skipped === 1 ? "it wasn't" : "they weren't"} added again.`
     : "";
   const read = Number(query.read ?? -1);
+  const postedNow = Number(query.posted ?? 0);
   const what = query.from === "message" ? "message" : "poster";
+  const off = what === "message" ? "from your message" : "off your poster";
+  const countEvents = (n: number) => (n === 1 ? "1 event" : `${n} events`);
   const readDone =
-    read > 0
-      ? `Read ${read === 1 ? "1 event" : `${read} events`} ${what === "message" ? "from your message" : "off your poster"}. Check ${read === 1 ? "it" : "them"} below, then publish.`
-      : read === 0
-        ? skipped
-          ? `Everything in that ${what} is already on your page or waiting below.`
-          : `No dated events could be read from that ${what}. Please add them below.`
-        : null;
+    postedNow > 0
+      ? `Toran read ${countEvents(postedNow + Math.max(read, 0))} ${off} and put ${postedNow} on your page.${read > 0 ? ` ${read === 1 ? "1 waits" : `${read} wait`} for you to check below.` : " Fix anything that's wrong from Coming up."}`
+      : read > 0
+        ? `Read ${countEvents(read)} ${off}. Check ${read === 1 ? "it" : "them"} below, then publish.`
+        : read === 0
+          ? skipped
+            ? `Everything in that ${what} is already on your page or waiting below.`
+            : `No dated events could be read from that ${what}. Please add them below.`
+          : null;
   const done =
     readDone ??
     (added > 1
@@ -945,6 +977,57 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
           />
           <CommitteeTodo facts={facts} />
 
+          {postedByToran.length > 0 && (
+            <Card>
+              <h2
+                id="posted"
+                className="scroll-mt-24 text-xl font-bold sm:text-2xl"
+              >
+                Posted by Toran
+              </h2>
+              <p className="text-muted">
+                Toran read these from your posters, messages or website, and its
+                checks passed, so they went straight on your page. If
+                something&apos;s wrong, fix it; if it isn&apos;t happening, take
+                it down. Toran learns from what you change.
+              </p>
+              <ul className="divide-line flex flex-col divide-y">
+                {postedByToran.map((event) => (
+                  <li
+                    key={event.id}
+                    className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
+                  >
+                    <span className="flex min-w-0 flex-1 basis-48 flex-col">
+                      <span className="text-marigold-ink text-base font-semibold">
+                        {formatEventStart(event.starts_at, event.all_day)}
+                      </span>
+                      <span className="font-semibold">{event.title}</span>
+                    </span>
+                    <Link
+                      href={`/manage/${mandir.slug}/events/${event.id}`}
+                      className={pillButtonClass}
+                    >
+                      Fix<span className="sr-only">: {event.title}</span>
+                    </Link>
+                    <form action={changeEvent}>
+                      <input type="hidden" name="slug" value={mandir.slug} />
+                      <input type="hidden" name="event" value={event.id} />
+                      <ConfirmButton
+                        name="intent"
+                        value="remove"
+                        question={`Take "${event.title}" off your page?`}
+                        className={`${pillButtonClass} text-kumkum`}
+                      >
+                        Take down
+                        <span className="sr-only">: {event.title}</span>
+                      </ConfirmButton>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
           {posters.length > 0 && (
             <Card>
               <h2
@@ -970,6 +1053,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
                     hidden={{ slug: mandir.slug }}
                     canPublish
                     fixing={fixId === item.id}
+                    waitReason={item.waitReason || undefined}
                     fixHref={`/manage/${mandir.slug}?fix=${item.id}#item-${item.id}`}
                     cancelHref={`/manage/${mandir.slug}#item-${item.id}`}
                   />

@@ -63,7 +63,9 @@ export async function reviewPoster(
   db: SupabaseClient<Database>,
   claimId: string,
   decision: "publish" | "discard",
-  as: "committee" | "toran",
+  // "auto": Toran itself, posting an AI read whose checks passed
+  // (decision 0038): for any mandir, but not as confirmed by it.
+  as: "committee" | "toran" | "auto",
   edited?: EventInput,
   likeness?: Likeness,
 ): Promise<ReviewResult> {

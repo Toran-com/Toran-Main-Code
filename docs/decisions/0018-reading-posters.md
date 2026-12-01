@@ -1,7 +1,7 @@
 # 0018. Claude reads poster photos and PDFs into events, which a person checks
 
 Date: 2026-10-25
-Status: Proposed
+Status: Proposed. Since 1 December 2026, events read well are posted straight away (decision 0038).
 
 ## Context
 

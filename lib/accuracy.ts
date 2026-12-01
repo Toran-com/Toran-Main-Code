@@ -243,3 +243,46 @@ export function followSpeed(
       : null;
   return { timed: hours.length, middle: at(0.5), most: at(0.9) };
 }
+
+// What Toran posted by itself (decision 0038), and what people did to it
+// afterwards; and the AI reads that waited, by why they waited.
+export type AutoPostRow = {
+  eventId: string | null;
+  autoPublishedAt: string | null;
+  waitReasons: string[];
+};
+
+export type AutoPosts = {
+  posted: number;
+  corrected: number;
+  takenDown: number;
+  waited: number;
+  reasons: Record<string, number>;
+};
+
+export function summariseAutoPosts(
+  claims: AutoPostRow[],
+  corrections: CorrectionRow[],
+): AutoPosts {
+  const out: AutoPosts = {
+    posted: 0,
+    corrected: 0,
+    takenDown: 0,
+    waited: 0,
+    reasons: {},
+  };
+  for (const c of claims) {
+    if (c.autoPublishedAt) {
+      out.posted += 1;
+      const later = corrections.filter((f) => f.eventId === c.eventId);
+      if (later.some((f) => f.outcome === "removed")) out.takenDown += 1;
+      else if (later.some((f) => f.changed.length)) out.corrected += 1;
+    } else if (c.waitReasons.length) {
+      out.waited += 1;
+      for (const r of c.waitReasons) {
+        out.reasons[r] = (out.reasons[r] ?? 0) + 1;
+      }
+    }
+  }
+  return out;
+}

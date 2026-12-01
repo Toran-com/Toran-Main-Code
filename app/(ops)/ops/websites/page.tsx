@@ -135,9 +135,10 @@ async function Websites({ searchParams }: PageProps<"/ops/websites">) {
           <p>
             Some websites only write their dates out on their pages. For
             connected websites with nothing else Toran can read, Claude reads
-            those pages each night, only when their words have changed, and what
-            it finds waits for the committee to check. Email addresses and phone
-            numbers are taken out first.{" "}
+            those pages each night, only when their words have changed. What it
+            finds goes on the page when Toran&apos;s checks pass, and otherwise
+            waits for the committee to check. Email addresses and phone numbers
+            are taken out first.{" "}
             {reading
               ? `It reads with ${pageModel()}.`
               : "It's switched off until ANTHROPIC_API_KEY is set in Vercel."}

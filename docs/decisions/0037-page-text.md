@@ -36,6 +36,7 @@ committee, and the cheapest model that reads the real pages right.
   /ops/websites.
 - **Always checked.** What's read waits under "Posters waiting for you"
   (`queueRead`), like any poster read by AI: never published by itself.
+  (Since decision 0038, an event read well is posted straight away.)
   As with the website's posters, the committee turning one down starts
   its earned-trust count again (decision 0033).
 - **The committee can say no.** The same setting as for posters ("Read

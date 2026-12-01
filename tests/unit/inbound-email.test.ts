@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { NO_LESSONS } from "@/lib/ai-lessons";
 import type { EventInput } from "@/lib/event-form";
 import {
   EMAILS_PER_DAY,
@@ -387,9 +388,23 @@ describe("handleInboundEmail", () => {
       async (_db: unknown, _m: string, _f: string, events: EventInput[]) => ({
         added: events.length,
         skipped: 0,
-        queued: events,
+        posted: [] as EventInput[],
+        waiting: events,
       }),
     );
+    // Nothing learned yet for this mandir (lib/ai-lessons.ts).
+    const reading = async (
+      _db: unknown,
+      m: { name: string; town: string },
+      now = new Date(),
+    ) => ({
+      lessons: NO_LESSONS,
+      context: {
+        mandir: `${m.name}, ${m.town}`,
+        today: now.toISOString().slice(0, 10),
+        lessons: "",
+      },
+    });
     const run = () =>
       handleInboundEmail(db as never, "em_1", {
         env: ON,
@@ -399,6 +414,7 @@ describe("handleInboundEmail", () => {
         readPicture,
         readWords,
         queue,
+        reading,
         reply,
       });
     return { run, db, updates, reply, readPicture, readWords, queue };
@@ -412,7 +428,7 @@ describe("handleInboundEmail", () => {
     });
     expect(t.readWords).toHaveBeenCalledWith(
       expect.stringContaining("Diwali Lakshmi puja"),
-      { mandir: "Ram Mandir, Kenton", today: "2026-11-02" },
+      { mandir: "Ram Mandir, Kenton", today: "2026-11-02", lessons: "" },
     );
     expect(t.readPicture).not.toHaveBeenCalled();
     expect(t.queue).toHaveBeenCalledWith(
@@ -421,6 +437,7 @@ describe("handleInboundEmail", () => {
       "email",
       [event],
       "",
+      { lessons: NO_LESSONS, now: new Date("2026-11-02T10:00:00Z") },
     );
     expect(t.reply).toHaveBeenCalledTimes(1);
     const [to, email] = t.reply.mock.calls[0] as unknown as [

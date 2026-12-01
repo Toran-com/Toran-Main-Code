@@ -213,6 +213,8 @@ export type DigestContent = {
   // Events in the coming week, soonest first.
   events: { title: string; next_starts_at: string; all_day?: boolean }[];
   tasks: Pick<CommitteeTask, "title" | "detail">[];
+  // What Toran posted by itself last week (decision 0038), to check.
+  posted?: { id: string; title: string; starts_at: string; all_day: boolean }[];
   siteUrl: string;
   // The two pictures (lib/digest-card.tsx), when they can be signed.
   cards: { week: string | null; share: string | null };
@@ -316,6 +318,33 @@ export function committeeDigest(content: DigestContent): Email {
         ),
       ].join("");
 
+  const posted = content.posted ?? [];
+  const byToran = posted.length
+    ? [
+        emailHeading("Posted by Toran", 22),
+        emailParagraph(
+          `Toran read ${posted.length === 1 ? "this" : "these"} from your posters, messages or website, and ${posted.length === 1 ? "it" : "they"} went straight on your page. If anything's wrong, fix it: Toran learns from what you change.`,
+          { size: 16 },
+        ),
+        ...posted
+          .slice(0, SHOWN)
+          .map((e) =>
+            [
+              `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 12px"><tr>`,
+              emailDateTile(e.starts_at),
+              `<td valign="middle"><p style="margin:0;font-family:${BODY_FONT};font-size:17px;font-weight:700;line-height:1.35;color:${C.ink}">${escapeHtml(e.title)}</p><p style="margin:2px 0 0;font-family:${BODY_FONT};font-size:15px;color:${C.muted}">${escapeHtml(formatEventStart(e.starts_at, e.all_day))} · ${emailLink(`${manage}/events/${e.id}`, "Fix")}</p></td>`,
+              `</tr></table>`,
+            ].join(""),
+          ),
+        posted.length > SHOWN
+          ? emailParagraph(
+              `And ${posted.length - SHOWN} more under ${emailLink(`${manage}#posted`, "Posted by Toran")}.`,
+              { muted: true, size: 16 },
+            )
+          : "",
+      ].join("")
+    : "";
+
   const todo = content.tasks.length
     ? [
         emailHeading("Worth doing this week", 22),
@@ -352,6 +381,7 @@ export function committeeDigest(content: DigestContent): Email {
       cheer,
       tiles,
       top,
+      byToran,
       coming,
       todo,
       share,
@@ -410,6 +440,16 @@ export function committeeDigest(content: DigestContent): Email {
           "Nothing is coming up on your page. Families see an empty page: add your next event.",
         ]),
     "",
+    ...(posted.length
+      ? [
+          "Posted by Toran (fix anything that's wrong; Toran learns from it):",
+          ...posted.map(
+            (e) =>
+              `- ${formatEventStart(e.starts_at, e.all_day)}: ${e.title} (${manage}/events/${e.id})`,
+          ),
+          "",
+        ]
+      : []),
     ...(content.tasks.length
       ? [
           "Worth doing this week:",

@@ -65,6 +65,19 @@ const SPELLINGS: [RegExp, string][] = (
       "karwachauth",
     ],
     ["jalaram jayanti|jalaram jayanthi", "jalaramjayanti"],
+    [
+      "maha shivaratri|maha shivratri|mahashivratri|mahashivaratri|shivaratri|shivratri|shivarathri|sivaratri|sivarathri",
+      "shivaratri",
+    ],
+    ["navaratri|navarathri|navrathri|navratra|navratri", "navratri"],
+    [
+      "dussehra|dusshera|dussera|dasara|dashara|dasera|vijayadashami|vijaya dashami|vijayadasami",
+      "dussehra",
+    ],
+    [
+      "janmashtami|janmastami|janamashtami|janmasthami|janmashtmi|gokulashtami",
+      "janmashtami",
+    ],
     ["govardhana|goverdhan|gowardhan", "govardhan"],
     ["chopra|chopada|chopdas", "chopda"],
     [

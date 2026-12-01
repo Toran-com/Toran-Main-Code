@@ -27,6 +27,7 @@ export function ReviewItem({
   cancelHref,
   fixing,
   tickForm,
+  waitReason,
 }: {
   id: string;
   mandirSlug: string;
@@ -40,6 +41,8 @@ export function ReviewItem({
   cancelHref: string;
   fixing: boolean;
   tickForm?: string;
+  // Why Toran didn't post it straight away (lib/ai-checks.ts).
+  waitReason?: string;
 }) {
   const fields = (
     <>
@@ -61,6 +64,11 @@ export function ReviewItem({
     >
       {header}
       <PosterDetails poster={poster} />
+      {waitReason && (
+        <p className="text-marigold-ink text-base">
+          Waiting for you because {waitReason}.
+        </p>
+      )}
       {tickForm && !fixing && (
         <label className="flex items-center gap-3 self-start font-semibold">
           <input

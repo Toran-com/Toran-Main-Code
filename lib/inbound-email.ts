@@ -7,12 +7,12 @@ import {
   HEADING_FONT,
   emailButton,
   emailDateTile,
+  emailHeading,
   emailLayout,
   emailParagraph,
   escapeHtml,
 } from "@/lib/email-layout";
 import type { EventInput } from "@/lib/event-form";
-import { londonDate } from "@/lib/london";
 import {
   MAX_MESSAGE_CHARS,
   MAX_POSTER_BYTES,
@@ -22,6 +22,7 @@ import {
   readPoster,
   type ReadResult,
 } from "@/lib/poster-reader";
+import { type Lessons, readingFor } from "@/lib/ai-lessons";
 import { queueRead } from "@/lib/poster-queue";
 import type { Email } from "@/lib/weekly-email";
 
@@ -299,7 +300,9 @@ export type ReplyContent = {
   mandir?: { slug: string; name: string };
   // For "choose": the sender's mandirs, to forward to the right one.
   mandirs?: { slug: string; name: string }[];
+  // Waiting to be checked; and, for "read", posted straight away.
   events?: EventInput[];
+  posted?: EventInput[];
   skipped?: number;
   domain: string;
   siteUrl: string;
@@ -350,35 +353,71 @@ export function inboundReply(content: ReplyContent): Email {
   const text: string[] = [];
 
   if (outcome === "read" && mandir) {
+    // Posted straight away (their checks passed, decision 0038), and
+    // waiting to be checked.
+    const posted = content.posted ?? [];
     const n = events.length;
-    heading = n === 1 ? "Toran found 1 event" : `Toran found ${n} events`;
-    lead = `They're waiting for you to check under "Posters waiting for you" on ${mandir.name}'s committee page. Nothing is on your page until you press Publish.`;
-    const shown = events.slice(0, SHOWN);
-    blocks.push(...shown.map(eventRow));
-    if (n > shown.length) {
-      blocks.push(
-        emailParagraph(`And ${n - shown.length} more.`, { muted: true }),
+    const list = (items: EventInput[]) => {
+      const shown = items.slice(0, SHOWN);
+      blocks.push(...shown.map(eventRow));
+      if (items.length > shown.length) {
+        blocks.push(
+          emailParagraph(`And ${items.length - shown.length} more.`, {
+            muted: true,
+          }),
+        );
+      }
+      text.push(
+        ...shown.map(
+          (e) => `- ${e.title}, ${e.date}${e.time ? ` ${e.time}` : ""}`,
+        ),
+        ...(items.length > shown.length
+          ? [`And ${items.length - shown.length} more.`]
+          : []),
       );
+    };
+    if (posted.length) {
+      heading =
+        posted.length === 1
+          ? "Toran put 1 event on your page"
+          : `Toran put ${posted.length} events on your page`;
+      lead = `Everything Toran checks looked right, so ${posted.length === 1 ? "it's" : "they're"} live on ${mandir.name}'s page now. If anything's wrong, fix it or take it down under "Posted by Toran" on your committee page.`;
+      list(posted);
+      blocks.push(
+        `<p style="margin:8px 0 20px">${emailButton(`${manage}#posted`, "Check what Toran posted")}</p>`,
+      );
+      text.push("", `Check what Toran posted: ${manage}#posted`);
+      if (n) {
+        blocks.push(
+          emailHeading(
+            n === 1 ? "1 waits for you to check" : `${n} wait for you to check`,
+            20,
+          ),
+        );
+        text.push(
+          "",
+          n === 1 ? "1 waits for you to check:" : `${n} wait for you to check:`,
+        );
+        list(events);
+        blocks.push(
+          `<p style="margin:8px 0 20px">${emailButton(`${manage}#posters`, "Check and publish")}</p>`,
+        );
+        text.push(`Check and publish: ${manage}#posters`);
+      }
+    } else {
+      heading = n === 1 ? "Toran found 1 event" : `Toran found ${n} events`;
+      lead = `They're waiting for you to check under "Posters waiting for you" on ${mandir.name}'s committee page. Nothing is on your page until you press Publish.`;
+      list(events);
+      blocks.push(
+        `<p style="margin:8px 0 20px">${emailButton(`${manage}#posters`, "Check and publish")}</p>`,
+      );
+      text.push("", `Check and publish: ${manage}#posters`);
     }
     if (content.skipped) {
-      blocks.push(
-        emailParagraph(
-          `${content.skipped === 1 ? "1 more was" : `${content.skipped} more were`} left out: already on your page, already waiting, or missing a date.`,
-          { muted: true },
-        ),
-      );
+      const left = `${content.skipped === 1 ? "1 more was" : `${content.skipped} more were`} left out: already on your page, already waiting, or missing a date.`;
+      blocks.push(emailParagraph(left, { muted: true }));
+      text.push("", left);
     }
-    blocks.push(
-      `<p style="margin:8px 0 20px">${emailButton(`${manage}#posters`, "Check and publish")}</p>`,
-    );
-    text.push(
-      ...shown.map(
-        (e) => `- ${e.title}, ${e.date}${e.time ? ` ${e.time}` : ""}`,
-      ),
-      ...(n > shown.length ? [`And ${n - shown.length} more.`] : []),
-      "",
-      `Check and publish: ${manage}#posters`,
-    );
   } else if (outcome === "nothing" && mandir) {
     heading = "Toran couldn't find any new events";
     lead = content.skipped
@@ -470,6 +509,7 @@ export async function handleInboundEmail(
     readPicture = readPoster,
     readWords = readMessage,
     queue = queueRead,
+    reading = readingFor,
     reply,
   }: {
     env?: Env;
@@ -484,7 +524,14 @@ export async function handleInboundEmail(
       from: "email",
       events: EventInput[],
       link: string,
-    ) => Promise<{ added: number; skipped: number; queued: EventInput[] }>;
+      options?: { lessons?: Lessons; now?: Date },
+    ) => Promise<{
+      added: number;
+      skipped: number;
+      posted: EventInput[];
+      waiting: EventInput[];
+    }>;
+    reading?: typeof readingFor;
     reply: (to: string, email: Email) => Promise<boolean>;
   },
 ): Promise<{ outcome: InboundOutcome | "missing"; events: number }> {
@@ -551,10 +598,7 @@ export async function handleInboundEmail(
     .update({ mandir_id: mandir.id })
     .eq("email_id", emailId);
 
-  const context = {
-    mandir: `${mandir.name}, ${mandir.town}`,
-    today: londonDate(now),
-  };
+  const { lessons, context } = await reading(db, mandir, now);
   const list = await resend<{ data: Attachment[] }>(
     `/emails/receiving/${encodeURIComponent(emailId)}/attachments?limit=100`,
     env,
@@ -586,17 +630,18 @@ export async function handleInboundEmail(
     await answer({ outcome: "failed", mandir });
     return done("failed", mandir.id);
   }
-  const { added, skipped, queued } = await queue(
+  const { added, skipped, posted, waiting } = await queue(
     db,
     mandir.id,
     "email",
     found,
     "",
+    { lessons, now },
   );
   if (!added) {
     await answer({ outcome: "nothing", mandir, skipped });
     return done("nothing", mandir.id);
   }
-  await answer({ outcome: "read", mandir, events: queued, skipped });
+  await answer({ outcome: "read", mandir, events: waiting, posted, skipped });
   return done("read", mandir.id, added);
 }
