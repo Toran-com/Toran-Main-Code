@@ -18,10 +18,8 @@ describe("titleWords", () => {
     expect([...titleWords("Diwali Celebrations at the Mandir!")]).toEqual([
       "diwali",
     ]);
-    expect([...titleWords("Bhajans and Kirtans")]).toEqual([
-      "bhajan",
-      "kirtan",
-    ]);
+    // Written the way they sound ("bh" and "b", "aa" and "a" are one).
+    expect([...titleWords("Bhajans and Kirtans")]).toEqual(["bajan", "kirtan"]);
   });
 
   it("spells each festival and puja one way", () => {
@@ -43,7 +41,7 @@ describe("titleWords", () => {
     expect([...titleWords("Dhanteras")]).toEqual(["dhanteras"]);
     expect([...titleWords("Sharad Poonam Raas")]).toEqual([
       "sharadpurnima",
-      "raas",
+      "ras",
     ]);
   });
 });
@@ -140,5 +138,49 @@ describe("clockLabel", () => {
     expect(clockLabel("07:00")).toBe("7am");
     expect(clockLabel("12:00")).toBe("12pm");
     expect(clockLabel("")).toBe("all day");
+  });
+});
+
+describe("names in Gujarati, Hindi and Tamil", () => {
+  it("reads them in English letters", () => {
+    expect([...titleWords("દિવાળી")]).toEqual(["diwali"]);
+    expect([...titleWords("અન્નકૂટ દર્શન")]).toEqual(["annakut"]);
+    expect([...titleWords("नवरात्रि")]).toEqual(["navratri"]);
+    expect([...titleWords("தீபாவளி")]).toEqual(["diwali"]);
+  });
+
+  it("knows an event named in a mandir's script and in English", () => {
+    expect(compareEvents(on("દિવાળી"), on("Diwali celebrations"))).toBe("same");
+    expect(
+      compareEvents(on("ગણેશ ચતુર્થી", "10:00"), on("Ganesh Chaturthi", "10:00")),
+    ).toBe("same");
+    expect(compareEvents(on("जलाराम जयंती"), on("Jalaram Jayanthi"))).toBe(
+      "same",
+    );
+    expect(
+      compareEvents(
+        on("சரஸ்வதி பூஜை", "18:00"),
+        on("Saraswathi Pooja", "18:00"),
+      ),
+    ).toBe("same");
+    expect(compareEvents(on("નવરાત્રી"), on("Navratri Garba"))).toBe("maybe");
+    expect(compareEvents(on("દિવાળી"), on("Hanuman Jayanti"))).toBe(
+      "different",
+    );
+  });
+
+  it("doesn't take two names with no telling words for the same", () => {
+    expect(
+      compareEvents(
+        on("Special programme", "18:00"),
+        on("Grand celebration", "18:00"),
+      ),
+    ).toBe("maybe");
+    expect(
+      compareEvents(
+        on("Special programme", "18:00"),
+        on("Special Programme", "18:00"),
+      ),
+    ).toBe("same");
   });
 });

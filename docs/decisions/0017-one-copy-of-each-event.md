@@ -40,6 +40,14 @@ committee re-adding an event is sent to the one already there. Two
 genuinely different events with exactly the same name at the same time
 (rare) can't both be listed; one should be renamed. Matching by name
 can't be perfect, so "maybe" still needs a person; new spellings are
-added to the list in lib/duplicates.ts as they turn up. The same event at
+added to the list in lib/duplicates.ts as they turn up.
+
+Added 30 November 2026: names written in Gujarati, Hindi or Tamil are read
+in English letters first (lib/transliterate.ts), and words are compared by
+how they sound ("bh" and "b", "w" and "v", "ee" and "i", double letters),
+so a poster's "દિવાળી", a website's "Deepavali" and a committee's "Diwali"
+are one event, and the search box finds English names from words typed in
+those scripts. Two names with no telling words ("Special programme",
+"Grand celebration") are now a "maybe" rather than the same. The same event at
 two mandirs (a mandir listed twice) is flagged, not merged: that needs a
 person to move the events and hide one listing.

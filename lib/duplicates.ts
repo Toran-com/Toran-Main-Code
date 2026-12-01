@@ -3,7 +3,9 @@
 // down more than once, and worded or spelled differently each time
 // ("Annakoot darshan", "Annakut", "Nutan Varsh & Annakut"). Two events
 // are compared by mandir and day (the caller's job), their start times and
-// the words in their names, giving one of three answers:
+// the words in their names, giving one of three answers. Names written in
+// Gujarati, Hindi or Tamil are read in English letters first
+// (lib/transliterate.ts), so "દિવાળી" and "Diwali" are one word:
 //
 // - "same": the same event. A second copy is never made; anything new it
 //   says is added to the one already there.
@@ -13,6 +15,8 @@
 //
 // Pure, so the rules are tested on their own (lib/duplicate-check.ts does
 // the reading and writing).
+
+import { transliterate } from "@/lib/transliterate";
 
 export type Verdict = "same" | "maybe" | "different";
 
@@ -27,7 +31,10 @@ export type Comparable = {
 // words or phrases, longest first.
 const SPELLINGS: [RegExp, string][] = (
   [
-    ["deepavali|deepawali|dipavali|dipawali|divali|deepavli", "diwali"],
+    [
+      "deepavali|deepawali|dipavali|dipawali|divali|deepavli|tipavali|theepavali",
+      "diwali",
+    ],
     [
       "annakoot|annkut|annkoot|ankut|ankoot|anakut|annakuta|annakutotsav|ankoototsav|annkutotsav",
       "annakut",
@@ -60,7 +67,10 @@ const SPELLINGS: [RegExp, string][] = (
     ["jalaram jayanti|jalaram jayanthi", "jalaramjayanti"],
     ["govardhana|goverdhan|gowardhan", "govardhan"],
     ["chopra|chopada|chopdas", "chopda"],
-    ["poojan|pujan|pooja|poojah|pujas|pujans|poojas|poojans", "puja"],
+    [
+      "poojan|pujan|pooja|poojah|pujas|pujans|poojas|poojans|pujai|poojai",
+      "puja",
+    ],
     ["laxmi|luxmi|lakshmiji|laxmiji", "lakshmi"],
     ["hanumanji|hanuman ji", "hanuman"],
     ["arti|arati|aarati|aartis|artis", "aarti"],
@@ -120,8 +130,21 @@ const FILLER = new Set([
 const singular = (w: string) =>
   w.length > 3 && /[^su]s$/.test(w) && !/(as|is)$/.test(w) ? w.slice(0, -1) : w;
 
+// One way to write sounds spelled many ways in English: long vowels
+// ("ee", "oo", "aa"), w and v, breathy consonants ("th", "dh", "bh") and
+// double letters. Applied to every word after the spellings above, so
+// "Saraswathi", "Sarasvati" and "சரஸ்வதி" are one word.
+const sound = (w: string) =>
+  w
+    .replace(/w/g, "v")
+    .replace(/([kgtdpbj])h/g, "$1")
+    .replace(/([a-z])\1+/g, "$1");
+
+// The one spelling each of the words above is given; kept as it is.
+const SPELLED = new Set(SPELLINGS.map(([, one]) => one));
+
 export function titleWords(title: string): Set<string> {
-  let text = ` ${title
+  let text = ` ${transliterate(title)
     .toLowerCase()
     .replace(/&/g, " and ")
     .replace(/[^a-z0-9\s]/g, " ")
@@ -132,7 +155,8 @@ export function titleWords(title: string): Set<string> {
     text
       .split(" ")
       .map(singular)
-      .filter((w) => w && !FILLER.has(w) && !/^(19|20)\d\d$/.test(w)),
+      .filter((w) => w && !FILLER.has(w) && !/^(19|20)\d\d$/.test(w))
+      .map((w) => (SPELLED.has(w) ? w : sound(w))),
   );
 }
 
@@ -151,6 +175,14 @@ export function compareEvents(a: Comparable, b: Comparable): Verdict {
   const gap = minutesApart(a.time, b.time);
   const shared = [...x].filter((w) => y.has(w)).length;
 
+  // Names with no telling words ("Special programme", or written in a
+  // script Toran can't read): the same only if written the same.
+  if (!x.size && !y.size) {
+    const plain = (t: string) => t.toLowerCase().replace(/\s+/g, " ").trim();
+    if (plain(a.title) !== plain(b.title)) {
+      return gap === null || gap <= 90 ? "maybe" : "different";
+    }
+  }
   if (x.size === y.size && shared === x.size) {
     // The same name at (nearly) the same time, or one says "all day".
     if (gap === null || gap <= 30) return "same";
