@@ -330,7 +330,13 @@ describe("summariseAutoPosts", () => {
         [
           { eventId: "e1", autoPublishedAt: "2026-12-01", waitReasons: [] },
           { eventId: "e2", autoPublishedAt: "2026-12-01", waitReasons: [] },
-          { eventId: "e3", autoPublishedAt: "2026-12-01", waitReasons: [] },
+          {
+            eventId: "e3",
+            autoPublishedAt: "2026-12-01",
+            waitReasons: [],
+            // A website's copy a poster agreed with (decision 0039).
+            confirmedBy: "email",
+          },
           {
             eventId: null,
             autoPublishedAt: null,
@@ -350,6 +356,7 @@ describe("summariseAutoPosts", () => {
       corrected: 1,
       takenDown: 1,
       waited: 2,
+      agreed: 1,
       reasons: { time: 2, weekday: 1 },
     });
   });

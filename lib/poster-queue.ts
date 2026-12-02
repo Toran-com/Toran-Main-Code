@@ -1,8 +1,16 @@
 import { type FestivalDates, waitReasons } from "@/lib/ai-checks";
+import { agreeing, disagreements, settledByAgreement } from "@/lib/agreement";
 import { applyRules, type Lessons, lessonsFor } from "@/lib/ai-lessons";
 import { autoPostingOn, autoPostPaused } from "@/lib/ai-trust";
-import { alreadyKnown, comparableInput, knownFor } from "@/lib/duplicate-check";
-import { compareEvents } from "@/lib/duplicates";
+import {
+  alreadyKnown,
+  comparableInput,
+  knownFor,
+  waitingEvents,
+  type Listed,
+  type Waiting,
+} from "@/lib/duplicate-check";
+import { type Comparable, compareEvents } from "@/lib/duplicates";
 import { checkEvent, type EventInput } from "@/lib/event-form";
 import { londonDate } from "@/lib/london";
 import type { ReadEvent } from "@/lib/poster-reader";
@@ -48,13 +56,20 @@ export async function posterSource(
 // committee always makes; otherwise it waits in the review queue, with
 // the reasons it waits. Either way, what the AI read is kept as read, to
 // learn from (lib/ai-lessons.ts).
+//
+// A read that gives just what another source is waiting with (the same
+// name, day and time) isn't queued again: that waiting copy is posted, the
+// two sources agreeing (decision 0039). A read that gives an event Toran
+// already knows on a nearby day, or at another time, waits.
 export type QueueResult = {
-  // Added to the queue, posted or not; left out; posted; waiting.
+  // Added to the queue, posted or not; left out; posted (confirmed
+  // included); waiting; waiting copies posted because this read agreed.
   added: number;
   skipped: number;
   queued: EventInput[];
   posted: EventInput[];
   waiting: EventInput[];
+  confirmed: EventInput[];
 };
 
 export async function queueRead(
@@ -90,21 +105,51 @@ export async function queueRead(
   const queued: EventInput[] = [];
   const posted: EventInput[] = [];
   const waiting: EventInput[] = [];
+  const confirmed: EventInput[] = [];
   for (const event of events) {
     const { notes, ...asRead } = event as ReadEvent;
     const { input, applied } = applyRules(asRead, learned.rules);
     const item = comparableInput(input);
-    if (!checkEvent(input).ok || alreadyKnown(item, known)) {
+    if (!checkEvent(input).ok) {
       skipped += 1;
       continue;
     }
+    if (alreadyKnown(item, known)) {
+      const other = autoOn
+        ? await confirmAgreeing(supabase, { ...item, from }, known, now, () =>
+            settledByAgreement(
+              waitReasons(input, notes ?? {}, {
+                today,
+                festivals,
+                lookAlike: false,
+                held: learned.held,
+              }),
+            ),
+          )
+        : null;
+      if (other) {
+        confirmed.push(input);
+        posted.push(input);
+      } else {
+        skipped += 1;
+      }
+      continue;
+    }
+    // Other versions of it (another day, another time) wait with it.
+    const versions = disagreements(item, known);
+    const apart = new Set(versions.map((v) => v.id));
     const reasons = autoOn
-      ? waitReasons(input, notes ?? {}, {
-          today,
-          festivals,
-          lookAlike: known.some((k) => compareEvents(item, k) === "maybe"),
-          held: learned.held,
-        })
+      ? [
+          ...waitReasons(input, notes ?? {}, {
+            today,
+            festivals,
+            lookAlike: known.some(
+              (k) => !apart.has(k.id) && compareEvents(item, k) === "maybe",
+            ),
+            held: learned.held,
+          }),
+          ...(versions.length ? (["disagree"] as const) : []),
+        ]
       : [];
     const { data: claim, error } = await supabase
       .from("event_claims")
@@ -142,6 +187,9 @@ export async function queueRead(
       kind: "queue",
       id: "",
       discarded: false,
+      pending: true,
+      from,
+      reasons,
     });
     if (autoOn && !reasons.length) {
       const result = await reviewPoster(supabase, claim.id, "publish", "auto");
@@ -162,7 +210,41 @@ export async function queueRead(
     }
     waiting.push(input);
   }
-  return { added, skipped, queued, posted, waiting };
+  return { added, skipped, queued, posted, waiting, confirmed };
+}
+
+// Posts a waiting copy of an event that another source has just given
+// exactly (decision 0039), if the checks it waits for are about its date
+// and time, which the two agreeing settles; and if the new read's own
+// checks (`readSettled`) are too. Marks it as posted by Toran, and which
+// source confirmed it. The copy posted, or null.
+export async function confirmAgreeing(
+  supabase: Db,
+  item: Comparable & { from: string },
+  known: (Listed | Waiting)[],
+  now: Date,
+  readSettled: () => boolean = () => true,
+): Promise<Waiting | null> {
+  const others = agreeing(item, known).filter(
+    (o): o is Waiting => o.kind === "queue" && settledByAgreement(o.reasons),
+  );
+  if (!others.length || !readSettled()) return null;
+  for (const other of others) {
+    const result = await reviewPoster(supabase, other.id, "publish", "auto");
+    if (!result.ok) continue;
+    other.pending = false;
+    // Added to an event someone listed meanwhile: not Toran's own post.
+    if (result.merged) return null;
+    await supabase
+      .from("event_claims")
+      .update({
+        auto_published_at: now.toISOString(),
+        confirmed_by: item.from,
+      })
+      .eq("id", other.id);
+    return other;
+  }
+  return null;
 }
 
 // The dates of festivals near these days, to check events named after
@@ -187,4 +269,37 @@ async function festivalDatesNear(
       ? [{ name: d.festival.name, starts_on: d.starts_on, ends_on: d.ends_on }]
       : [],
   );
+}
+
+// What a website check found, against the copies other sources are
+// waiting with (a poster, a message, a visitor): each the website gives
+// just the same is posted (decision 0039), unless Toran's posting by
+// itself is off or paused for this mandir. How many were posted.
+export async function confirmFromWebsite(
+  supabase: Db,
+  mandirId: string,
+  found: Comparable[],
+  {
+    now = new Date(),
+    env = process.env,
+  }: { now?: Date; env?: Record<string, string | undefined> } = {},
+): Promise<number> {
+  if (!found.length || !autoPostingOn(env)) return 0;
+  const waiting = (await waitingEvents(supabase, [mandirId])).get(mandirId);
+  const candidates = (waiting ?? []).filter(
+    (w) => w.pending && w.from !== "website",
+  );
+  if (!candidates.length) return 0;
+  if (await autoPostPaused(supabase, mandirId)) return 0;
+  let confirmed = 0;
+  for (const f of found) {
+    const other = await confirmAgreeing(
+      supabase,
+      { title: f.title, date: f.date, time: f.time ?? "", from: "website" },
+      candidates,
+      now,
+    );
+    if (other) confirmed += 1;
+  }
+  return confirmed;
 }

@@ -1,3 +1,4 @@
+import { disagreements } from "@/lib/agreement";
 import { type Listed, listedEvents, matchesFor } from "@/lib/duplicate-check";
 import { type Poster, type PosterSource } from "@/lib/posters";
 
@@ -32,19 +33,36 @@ export type Duplicate = {
   cancelled: boolean;
 };
 
+// Another version of the same event, on a nearby day or at another time
+// on the same day (lib/agreement.ts): shown beside the item, so the
+// reviewer can see which is right.
+export type OtherVersion = {
+  kind: "event" | "queue";
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  // What the two disagree about.
+  on: "date" | "time";
+  // Where a waiting item came from.
+  from?: PosterSource;
+};
+
 // Upcoming events at these mandirs, one entry per date they happen on
 // (repeating events once per date), to compare the queue with.
 export const eventCandidates = listedEvents;
 
 // Each item's look-alikes: events at its mandir on the same day, and other
 // items in the queue for the same mandir and day, surest first. An event
-// is named once however many of its dates match.
+// is named once however many of its dates match. And other versions of
+// it, from other sources or the page: the same event on a nearby day, or
+// at another time.
 export function withDuplicates<
   T extends { id: string; mandirId: string; poster: Poster },
 >(
   items: readonly T[],
   events: Map<string, Listed[]>,
-): (T & { duplicates: Duplicate[] })[] {
+): (T & { duplicates: Duplicate[]; otherVersions: OtherVersion[] })[] {
   return items.map((item) => {
     const queue = items
       .filter((other) => other.mandirId === item.mandirId)
@@ -55,18 +73,20 @@ export function withDuplicates<
         date: other.poster.date,
         time: other.poster.time,
         discarded: false,
+        from: other.poster.from,
       }));
-    const found = matchesFor(
-      {
-        title: item.poster.title,
-        date: item.poster.date,
-        time: item.poster.time,
-      },
-      [
-        ...(events.get(item.mandirId) ?? []),
-        ...queue.filter((q) => q.id !== item.id),
-      ],
-    );
+    const itself = {
+      title: item.poster.title,
+      date: item.poster.date,
+      time: item.poster.time,
+    };
+    const others = [
+      ...(events.get(item.mandirId) ?? []),
+      ...queue.filter((q) => q.id !== item.id),
+    ];
+    const found = matchesFor(itself, others);
+    // Shown once: as a look-alike, or as another version.
+    const alike = new Set(found.map((c) => c.id));
     return {
       ...item,
       duplicates: found.map((c) => ({
@@ -77,6 +97,18 @@ export function withDuplicates<
         verdict: c.verdict,
         cancelled: c.kind === "event" && c.cancelled,
       })),
+      otherVersions: disagreements(itself, others)
+        .filter((v) => !alike.has(v.id))
+        .slice(0, 3)
+        .map((v) => ({
+          kind: v.kind,
+          id: v.id,
+          title: v.title,
+          date: v.date,
+          time: v.time,
+          on: v.on,
+          ...(v.kind === "queue" && { from: v.from }),
+        })),
     };
   });
 }

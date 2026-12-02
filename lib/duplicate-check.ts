@@ -25,6 +25,8 @@ export type Listed = Comparable & {
   id: string;
   time: string;
   cancelled: boolean;
+  // A repeating event (listed once for each date it happens on).
+  repeats?: boolean;
 };
 
 export type Waiting = Comparable & {
@@ -34,6 +36,12 @@ export type Waiting = Comparable & {
   // Discarded items count too, so what a reviewer threw out doesn't come
   // back with the next website check.
   discarded: boolean;
+  // Still waiting to be checked.
+  pending?: boolean;
+  // Where it came from (lib/posters.ts), and why it waits for a person
+  // (lib/ai-checks.ts).
+  from?: string;
+  reasons?: readonly string[];
 };
 
 const timeOf = (at: string, allDay: boolean) =>
@@ -72,6 +80,7 @@ export async function listedEvents(
         date: londonDate(new Date(at)),
         time: timeOf(at, e.all_day),
         cancelled: e.status === "cancelled",
+        repeats: Boolean(e.recurrence),
       });
     }
     byMandir.set(e.mandir_id, list);
@@ -89,7 +98,7 @@ export async function waitingEvents(
   if (!mandirIds.length) return byMandir;
   const { data } = await db
     .from("event_claims")
-    .select("id, mandir_id, status, proposed")
+    .select("id, mandir_id, status, proposed, wait_reasons")
     .in("mandir_id", mandirIds)
     .in("status", ["pending", "rejected"])
     .limit(5000);
@@ -104,10 +113,19 @@ export async function waitingEvents(
       date: p.date,
       time: p.time,
       discarded: c.status === "rejected",
+      pending: c.status === "pending",
+      from: sourceOf(c.proposed),
+      reasons: c.wait_reasons ?? [],
     });
     byMandir.set(c.mandir_id, list);
   }
   return byMandir;
+}
+
+// Where a waiting item came from ("email", "website"...), if it says.
+function sourceOf(proposed: unknown): string | undefined {
+  const from = (proposed as Record<string, unknown> | null)?.from;
+  return typeof from === "string" ? from : undefined;
 }
 
 // Older claims (from the website checker) that don't carry every field.

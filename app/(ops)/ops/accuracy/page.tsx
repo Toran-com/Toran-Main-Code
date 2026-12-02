@@ -89,7 +89,7 @@ async function Accuracy({ searchParams }: PageProps<"/ops/accuracy">) {
       supabase
         .from("event_claims")
         .select(
-          "mandir_id, status, read, proposed, event_id, auto_published_at, wait_reasons",
+          "mandir_id, status, read, proposed, event_id, auto_published_at, wait_reasons, confirmed_by",
         )
         .gte("created_at", since)
         .order("created_at")
@@ -153,6 +153,7 @@ async function Accuracy({ searchParams }: PageProps<"/ops/accuracy">) {
       eventId: c.event_id,
       autoPublishedAt: c.auto_published_at,
       waitReasons: c.wait_reasons,
+      confirmedBy: c.confirmed_by,
     })),
     corrections.map((c) => ({
       eventId: c.event_id,
@@ -279,12 +280,13 @@ async function Accuracy({ searchParams }: PageProps<"/ops/accuracy">) {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Table
-          title="Posted by Toran (AI reads whose checks passed)"
+          title="Posted by Toran (checks passed, or two sources agreed)"
           head={["", "Count"]}
           rows={
             auto.posted + auto.waited
               ? [
                   ["Posted straight away", auto.posted],
+                  ["Of those, because two sources agreed", auto.agreed],
                   ["Corrected afterwards", auto.corrected],
                   ["Taken down afterwards", auto.takenDown],
                   [

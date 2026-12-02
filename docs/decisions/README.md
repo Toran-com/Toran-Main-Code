@@ -53,3 +53,4 @@ that replaces it and mark the old one Superseded.
 | 0036 | [Read Wix sites' events from the data Wix sends with each page](0036-wix-events.md)                                | Proposed           |
 | 0037 | [Read dates written on websites' pages with AI, when they change, within a monthly limit](0037-page-text.md)       | Proposed           |
 | 0038 | [Post what Toran's AI reads straight away when its checks pass, and learn from corrections](0038-auto-post.md)     | Proposed           |
+| 0039 | [When two sources give the same event, post it; when they differ, show both](0039-source-agreement.md)             | Proposed           |
