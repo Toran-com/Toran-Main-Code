@@ -7,6 +7,7 @@ import { OpsIcon } from "@/components/ops-icon";
 import { OpsPage } from "@/components/ops-page";
 import { attentionCount, readAttention } from "@/lib/attention";
 import { getCurrentUser } from "@/lib/auth";
+import { formatEventStart } from "@/lib/format";
 import { londonDate } from "@/lib/london";
 import { OPS_GROUPS } from "@/lib/ops-tools";
 import { pageTitle } from "@/lib/site";
@@ -127,6 +128,72 @@ async function Ops({ searchParams }: Pick<PageProps<"/ops">, "searchParams">) {
         ))}
       </ul>
 
+      {/* Claims first: someone is waiting to look after a mandir, and the
+          alert email brings Toran here (often after logging in, which
+          loses the "#claims" in its link). */}
+      <section
+        aria-labelledby="claims"
+        className="flex scroll-mt-24 flex-col gap-3"
+      >
+        <h2 id="claims" className="text-2xl font-bold">
+          Mandir claims to check
+        </h2>
+        {error ? (
+          <Notice tone="error">Couldn&apos;t load claims.</Notice>
+        ) : claims?.length ? (
+          <ul className="flex flex-col gap-3">
+            {claims.map((c) => (
+              <li key={c.id}>
+                <Card>
+                  <div className="flex flex-col gap-1">
+                    <p className="text-xl font-bold">
+                      {c.mandir_name}, {c.mandir_town}
+                    </p>
+                    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                      <dt className="text-muted">Asked by</dt>
+                      <dd className="font-semibold break-all">
+                        {c.claimant_email ?? "(no email on their login)"}
+                      </dd>
+                      <dt className="text-muted">Their role</dt>
+                      <dd>{c.role_at_mandir}</dd>
+                      <dt className="text-muted">Asked</dt>
+                      <dd>{formatEventStart(c.created_at, false)}</dd>
+                    </dl>
+                    {c.message && <p className="text-muted">“{c.message}”</p>}
+                    <p className="text-muted text-base">
+                      Check with the mandir before approving
+                      {c.mandir_phone ? `: ${c.mandir_phone}` : ""}
+                      {c.mandir_website ? ` · ${c.mandir_website}` : ""}
+                    </p>
+                  </div>
+                  <form action={decideClaim} className="flex flex-wrap gap-2">
+                    <input type="hidden" name="claim" value={c.id} />
+                    <button
+                      type="submit"
+                      name="decision"
+                      value="approve"
+                      className={quietButtonClass}
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="submit"
+                      name="decision"
+                      value="reject"
+                      className={quietButtonClass}
+                    >
+                      Reject
+                    </button>
+                  </form>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted">No claims waiting.</p>
+        )}
+      </section>
+
       <section aria-labelledby="tools" className="flex flex-col gap-4">
         <h2 id="tools" className="text-2xl font-bold">
           Tools
@@ -168,59 +235,6 @@ async function Ops({ searchParams }: Pick<PageProps<"/ops">, "searchParams">) {
       {query.decided && (
         <Notice tone="success">Claim {String(query.decided)}.</Notice>
       )}
-      <section aria-labelledby="claims" className="flex flex-col gap-3">
-        <h2 id="claims" className="text-2xl font-bold">
-          Mandir claims to check
-        </h2>
-        {error ? (
-          <Notice tone="error">Couldn&apos;t load claims.</Notice>
-        ) : claims?.length ? (
-          <ul className="flex flex-col gap-3">
-            {claims.map((c) => (
-              <li key={c.id}>
-                <Card>
-                  <div className="flex flex-col gap-1">
-                    <p className="text-xl font-bold">
-                      {c.mandir_name}, {c.mandir_town}
-                    </p>
-                    <p>
-                      <span className="break-all">{c.claimant_email}</span> ·{" "}
-                      {c.role_at_mandir}
-                    </p>
-                    {c.message && <p className="text-muted">“{c.message}”</p>}
-                    <p className="text-muted text-base">
-                      Check with the mandir before approving
-                      {c.mandir_phone ? `: ${c.mandir_phone}` : ""}
-                      {c.mandir_website ? ` · ${c.mandir_website}` : ""}
-                    </p>
-                  </div>
-                  <form action={decideClaim} className="flex flex-wrap gap-2">
-                    <input type="hidden" name="claim" value={c.id} />
-                    <button
-                      type="submit"
-                      name="decision"
-                      value="approve"
-                      className={quietButtonClass}
-                    >
-                      Approve
-                    </button>
-                    <button
-                      type="submit"
-                      name="decision"
-                      value="reject"
-                      className={quietButtonClass}
-                    >
-                      Reject
-                    </button>
-                  </form>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-muted">No claims waiting.</p>
-        )}
-      </section>
       <section aria-labelledby="positions" className="flex flex-col gap-3">
         <h2 id="positions" className="text-2xl font-bold">
           Map positions
