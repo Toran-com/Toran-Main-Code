@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { daysAgo } from "@/lib/accuracy";
 import { describeWait, waitReasonsFrom } from "@/lib/ai-checks";
+import { agreedLine } from "@/lib/agreement";
 import { Badge } from "@/components/public-shell";
 import {
   actionPillClass,
@@ -295,14 +296,22 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
   const { data: autoClaims } = await supabase!
     .from("event_claims")
     .select(
-      "id, auto_published_at, event:events (id, title, starts_at, all_day, status)",
+      "id, auto_published_at, confirmed_by, from:proposed->>from, event:events (id, title, starts_at, all_day, status)",
     )
     .eq("mandir_id", mandir.id)
     .gte("auto_published_at", daysAgo(POSTED_DAYS))
     .order("auto_published_at", { ascending: false })
     .limit(10);
   const postedByToran = (autoClaims ?? []).flatMap((c) =>
-    c.event && c.event.status !== "removed" ? [c.event] : [],
+    c.event && c.event.status !== "removed"
+      ? [
+          {
+            ...c.event,
+            // Two sources gave it the same (decision 0039).
+            agreed: c.confirmed_by ? agreedLine(c.from, c.confirmed_by) : null,
+          },
+        ]
+      : [],
   );
 
   // Who runs the page, who has been invited, and what's changed lately.
@@ -1152,6 +1161,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
                     mandirSlug={mandir.slug}
                     poster={item.poster}
                     duplicates={item.duplicates}
+                    otherVersions={item.otherVersions}
                     action={reviewPosterAsCommittee}
                     hidden={{ slug: mandir.slug }}
                     canPublish
@@ -1179,9 +1189,10 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
                   </span>
                 </h2>
                 <p className="text-muted text-base">
-                  Toran&apos;s checks passed, so these went straight on your
-                  page. Fix anything that&apos;s wrong, or take it down: Toran
-                  learns from what you change.
+                  Toran&apos;s checks passed (or two sources gave the same date
+                  and time), so these went straight on your page. Fix anything
+                  that&apos;s wrong, or take it down: Toran learns from what you
+                  change.
                 </p>
               </div>
               <ul className="divide-line flex flex-col divide-y px-5 pb-2">
@@ -1195,6 +1206,11 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
                         {formatEventStart(event.starts_at, event.all_day)}
                       </span>
                       <span className="font-semibold">{event.title}</span>
+                      {event.agreed && (
+                        <span className="text-muted text-base">
+                          {event.agreed}
+                        </span>
+                      )}
                     </span>
                     <span className="flex shrink-0 gap-2">
                       <Link

@@ -8,9 +8,10 @@ import {
   pillPrimaryClass,
   quietButtonClass,
 } from "@/components/ui";
-import type { Poster } from "@/lib/posters";
 import { clockLabel } from "@/lib/duplicates";
-import type { Duplicate } from "@/lib/review-queue";
+import { formatDay } from "@/lib/format";
+import { POSTER_SOURCES, type Poster } from "@/lib/posters";
+import type { Duplicate, OtherVersion } from "@/lib/review-queue";
 
 // One thing waiting for review, for Toran (/ops/posters) and for a
 // mandir's committee (its own page): what it says, a warning if it looks
@@ -33,6 +34,7 @@ export function ReviewItem({
   fixing,
   tickForm,
   waitReason,
+  otherVersions = [],
 }: {
   id: string;
   mandirSlug: string;
@@ -48,6 +50,7 @@ export function ReviewItem({
   tickForm?: string;
   // Why Toran didn't post it straight away (lib/ai-checks.ts).
   waitReason?: string;
+  otherVersions?: OtherVersion[];
 }) {
   const fields = (
     <>
@@ -73,6 +76,13 @@ export function ReviewItem({
         <p className="text-marigold-ink text-base">
           Waiting for you because {waitReason}.
         </p>
+      )}
+      {otherVersions.length > 0 && (
+        <Versions
+          mandirSlug={mandirSlug}
+          poster={poster}
+          versions={otherVersions}
+        />
       )}
       {tickForm && !fixing && (
         <label className="flex items-center gap-3 self-start font-semibold">
@@ -154,6 +164,68 @@ const clock = (time: string) => `, ${clockLabel(time)}`;
 // copy is never published twice: publishing adds anything new to the one
 // listed. A possible copy waits for the reviewer to say: the same as one
 // of these, or a different event.
+// The same event told differently elsewhere (lib/agreement.ts), side by
+// side with this one, so the reviewer can see which is right.
+function Versions({
+  mandirSlug,
+  poster,
+  versions,
+}: {
+  mandirSlug: string;
+  poster: Poster;
+  versions: OtherVersion[];
+}) {
+  const when = (date: string, time: string) =>
+    `${formatDay(date)}${clock(time)}`;
+  const dates = versions.some((v) => v.on === "date");
+  const times = versions.some((v) => v.on === "time");
+  return (
+    <div
+      role="note"
+      className="border-marigold bg-marigold/10 flex flex-col gap-2 rounded-xl border-l-4 px-4 py-3"
+    >
+      <p className="font-semibold">
+        Another version gives a different{" "}
+        {dates && times ? "date or time" : dates ? "date" : "time"}
+      </p>
+      <dl className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr]">
+        <dt className="text-muted">This one says</dt>
+        <dd className="font-semibold">
+          {when(poster.date, poster.time)} · {poster.title}
+        </dd>
+        {versions.map((v) => (
+          <div key={v.id} className="contents">
+            <dt className="text-muted">
+              {v.kind === "event"
+                ? "On the page"
+                : v.from
+                  ? `Also waiting: ${POSTER_SOURCES[v.from].label}`
+                  : "Also waiting"}
+            </dt>
+            <dd className="font-semibold">
+              {when(v.date, v.time)} ·{" "}
+              {v.kind === "event" ? (
+                <Link
+                  href={`/mandirs/${mandirSlug}/events/${v.id}`}
+                  className="text-peacock underline"
+                >
+                  {v.title}
+                </Link>
+              ) : (
+                v.title
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-base">
+        Check which is right before publishing. If this one is wrong, fix it or
+        discard it.
+      </p>
+    </div>
+  );
+}
+
 function Likeness({
   mandirSlug,
   duplicates,

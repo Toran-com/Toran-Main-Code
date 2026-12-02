@@ -26,7 +26,8 @@ export type CheckContext = {
   today: string;
   festivals: FestivalDates[];
   // Something already listed or waiting that this may be the same as
-  // (lib/duplicates.ts "maybe"), or another source disagreeing about it.
+  // (lib/duplicates.ts "maybe"). (Another version disagreeing about it
+  // is lib/agreement.ts.)
   lookAlike: boolean;
   // Names the committee keeps taking down (lib/ai-lessons.ts).
   held: string[];
@@ -43,6 +44,7 @@ export const WAIT_REASONS = {
     "it sounds like a morning event but was read as afternoon or evening",
   festival: "its date isn't when that festival falls",
   lookAlike: "it may already be on your page",
+  disagree: "another version of it gives a different date or time",
   notice: "the poster says it's cancelled or moved",
   held: "you've taken down events like this before",
 } as const;

@@ -250,6 +250,9 @@ export type AutoPostRow = {
   eventId: string | null;
   autoPublishedAt: string | null;
   waitReasons: string[];
+  // The source that gave just the same, when that's why it was posted
+  // (decision 0039).
+  confirmedBy?: string | null;
 };
 
 export type AutoPosts = {
@@ -257,6 +260,8 @@ export type AutoPosts = {
   corrected: number;
   takenDown: number;
   waited: number;
+  // Of those posted: because two sources gave the same date and time.
+  agreed: number;
   reasons: Record<string, number>;
 };
 
@@ -269,11 +274,13 @@ export function summariseAutoPosts(
     corrected: 0,
     takenDown: 0,
     waited: 0,
+    agreed: 0,
     reasons: {},
   };
   for (const c of claims) {
     if (c.autoPublishedAt) {
       out.posted += 1;
+      if (c.confirmedBy) out.agreed += 1;
       const later = corrections.filter((f) => f.eventId === c.eventId);
       if (later.some((f) => f.outcome === "removed")) out.takenDown += 1;
       else if (later.some((f) => f.changed.length)) out.corrected += 1;
