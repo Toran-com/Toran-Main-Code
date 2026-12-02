@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { daysAgo } from "@/lib/accuracy";
 import { describeWait, waitReasonsFrom } from "@/lib/ai-checks";
+import { agreedLine } from "@/lib/agreement";
 import { Badge } from "@/components/public-shell";
 import {
   buttonClass,
@@ -294,14 +295,22 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
   const { data: autoClaims } = await supabase!
     .from("event_claims")
     .select(
-      "id, auto_published_at, event:events (id, title, starts_at, all_day, status)",
+      "id, auto_published_at, confirmed_by, from:proposed->>from, event:events (id, title, starts_at, all_day, status)",
     )
     .eq("mandir_id", mandir.id)
     .gte("auto_published_at", daysAgo(POSTED_DAYS))
     .order("auto_published_at", { ascending: false })
     .limit(10);
   const postedByToran = (autoClaims ?? []).flatMap((c) =>
-    c.event && c.event.status !== "removed" ? [c.event] : [],
+    c.event && c.event.status !== "removed"
+      ? [
+          {
+            ...c.event,
+            // Two sources gave it the same (decision 0039).
+            agreed: c.confirmed_by ? agreedLine(c.from, c.confirmed_by) : null,
+          },
+        ]
+      : [],
   );
 
   // Who runs the page, who has been invited, and what's changed lately.
@@ -987,9 +996,10 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
               </h2>
               <p className="text-muted">
                 Toran read these from your posters, messages or website, and its
-                checks passed, so they went straight on your page. If
-                something&apos;s wrong, fix it; if it isn&apos;t happening, take
-                it down. Toran learns from what you change.
+                checks passed (or two of them gave the same date and time), so
+                they went straight on your page. If something&apos;s wrong, fix
+                it; if it isn&apos;t happening, take it down. Toran learns from
+                what you change.
               </p>
               <ul className="divide-line flex flex-col divide-y">
                 {postedByToran.map((event) => (
@@ -1002,6 +1012,11 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
                         {formatEventStart(event.starts_at, event.all_day)}
                       </span>
                       <span className="font-semibold">{event.title}</span>
+                      {event.agreed && (
+                        <span className="text-muted text-base">
+                          {event.agreed}
+                        </span>
+                      )}
                     </span>
                     <Link
                       href={`/manage/${mandir.slug}/events/${event.id}`}
@@ -1049,6 +1064,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
                     mandirSlug={mandir.slug}
                     poster={item.poster}
                     duplicates={item.duplicates}
+                    otherVersions={item.otherVersions}
                     action={reviewPosterAsCommittee}
                     hidden={{ slug: mandir.slug }}
                     canPublish

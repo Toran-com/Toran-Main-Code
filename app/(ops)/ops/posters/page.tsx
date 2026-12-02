@@ -256,9 +256,12 @@ async function Queue({ searchParams }: PageProps<"/ops/posters">) {
   const past = shown.filter((c) => hasPassed(c.poster, today));
   const waiting = shown.filter((c) => !hasPassed(c.poster, today));
   // Toran can publish these straight away, nothing like them is listed or
-  // waiting, so several can go together.
+  // waiting, and nothing gives them differently, so several can go
+  // together.
   const tickable = (c: (typeof waiting)[number]) =>
-    c.mandir.status !== "claimed" && c.duplicates.length === 0;
+    c.mandir.status !== "claimed" &&
+    c.duplicates.length === 0 &&
+    c.otherVersions.length === 0;
   const ready = waiting.filter(tickable);
   const canTick = ready.length > 1 && fixing === "";
   const mandirOptions = (mandirs ?? []).map((m) => (
@@ -675,6 +678,7 @@ async function Queue({ searchParams }: PageProps<"/ops/posters">) {
                 mandirSlug={c.mandir.slug}
                 poster={c.poster}
                 duplicates={c.duplicates}
+                otherVersions={c.otherVersions}
                 action={reviewPosterAsToran}
                 hidden={group ? { group } : {}}
                 canPublish={!hasCommittee}

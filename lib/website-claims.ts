@@ -10,6 +10,7 @@ import { compareEvents } from "@/lib/duplicates";
 import type { CheckResult } from "@/lib/website-check";
 import type { FoundEvent } from "@/lib/website-events";
 import { londonDate } from "@/lib/format";
+import { confirmFromWebsite } from "@/lib/poster-queue";
 import { groupSeries } from "@/lib/website-series";
 import { inputFrom } from "@/lib/website-sync";
 
@@ -49,7 +50,7 @@ export async function recordWebsiteCheck(
   mandir: { id: string; website: string },
   result: CheckResult,
   toQueue: FoundEvent[] = result.events,
-): Promise<{ added: number } | null> {
+): Promise<{ added: number; confirmed: number } | null> {
   const { data: existing } = await db
     .from("sources")
     .select("id")
@@ -68,6 +69,9 @@ export async function recordWebsiteCheck(
   }
   if (!sourceId) return null;
 
+  // What posters or messages are waiting with that the website gives just
+  // the same goes on the page (decision 0039); then the rest is queued.
+  const confirmed = await confirmFromWebsite(db, mandir.id, result.events);
   const added = await queueFound(db, mandir, sourceId, toQueue);
   if (added === null) return null;
 
@@ -88,7 +92,7 @@ export async function recordWebsiteCheck(
         : null,
     })
     .eq("id", sourceId);
-  return { added };
+  return { added, confirmed };
 }
 
 // The mandir websites checked longest ago, never-checked first. Websites
@@ -196,7 +200,7 @@ export async function recordCalendarRead(
   db: SupabaseClient<Database>,
   calendar: { mandir_id: string; url: string; website: string | null },
   result: CheckResult,
-): Promise<{ added: number } | null> {
+): Promise<{ added: number; confirmed: number } | null> {
   const { data: existing } = await db
     .from("sources")
     .select("id")
@@ -216,6 +220,12 @@ export async function recordCalendarRead(
   }
   if (!sourceId) return null;
 
+  // A mandir's own calendar is its website's word, as above.
+  const confirmed = await confirmFromWebsite(
+    db,
+    calendar.mandir_id,
+    result.events,
+  );
   const added = await queueFound(
     db,
     // Events without a link of their own point at the mandir's website,
@@ -251,7 +261,7 @@ export async function recordCalendarRead(
       })
       .eq("id", sourceId),
   ]);
-  return { added };
+  return { added, confirmed };
 }
 
 // Every mandir calendar to read tonight, read longest ago first.
