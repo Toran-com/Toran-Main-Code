@@ -6,6 +6,7 @@ import { daysAgo } from "@/lib/accuracy";
 import { describeWait, waitReasonsFrom } from "@/lib/ai-checks";
 import { Badge } from "@/components/public-shell";
 import {
+  actionPillClass,
   buttonClass,
   Card,
   inputClass,
@@ -15,7 +16,7 @@ import {
   pillPrimaryClass,
   quietButtonClass,
 } from "@/components/ui";
-import { CommitteeBar } from "@/components/committee-bar";
+import { CommitteeHeader } from "@/components/committee-header";
 import { PageShell } from "@/components/page-shell";
 import { mandirKit } from "@/lib/season-kit";
 import { CopyText } from "@/components/copy-text";
@@ -882,33 +883,26 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
       </svg>
     </>
   );
+  // The two things done now and then, beside Add events: a notice for
+  // visitors, and sharing this week's events. Each opens in a sheet.
+  const quickClass = `${actionPillClass} flex-1 basis-40 justify-center`;
+  const quickIcon = {
+    "aria-hidden": true,
+    viewBox: "0 0 24 24",
+    className: "size-5",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+  } as const;
   const settingClass =
     "hover:bg-sunk text-ink flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-3 transition active:scale-[0.99]";
 
   return (
     <>
-      <header className="flex flex-col gap-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          <p className="font-display text-3xl leading-tight sm:text-4xl">
-            {mandir.name}
-          </p>
-          <p className="text-muted">
-            {mandir.town} ·{" "}
-            {/* Not prefetched: the committee changes this page from here,
-                and a background fetch at the same moment could keep the
-                version from before. */}
-            <Link
-              href={`/mandirs/${mandir.slug}`}
-              prefetch={false}
-              className="text-peacock font-semibold"
-            >
-              See your public page<span aria-hidden="true"> ↗</span>
-            </Link>
-          </p>
-        </div>
-        <CommitteeBar slug={mandir.slug} current="home" />
-      </header>
-      {!focus && notice}
+      <CommitteeHeader mandir={mandir} current="home" />
+      {(!focus || (focus === "notices" && !error)) && notice}
 
       {admin && !admin.consented_at && (
         <Card>
@@ -950,12 +944,49 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
         </Card>
       )}
 
-      {/* On a phone, one column: the button to add events, what needs
-          doing, posters to check and what's coming up; then sharing and
-          the mandir's settings. Every form waits in a sheet until it's
-          wanted (components/sheet.tsx). */}
+      {/* On a phone, one column: a notice showing to visitors, the button
+          to add events (with posting a notice and sharing beside it), what
+          needs doing, posters to check, what Toran posted by itself and
+          what's coming up; then the mandir's settings, which stay in view
+          beside the rest on a bigger screen. Every form waits in a sheet
+          until it's wanted (components/sheet.tsx). */}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-8">
         <div className="flex min-w-0 flex-col gap-5">
+          {(notices ?? []).length > 0 && (
+            <section
+              id="notices"
+              aria-labelledby="notices-title"
+              className="flex scroll-mt-24 flex-col gap-2"
+            >
+              <h2 id="notices-title" className="sr-only">
+                Notice for visitors
+              </h2>
+              {(notices ?? []).map((n) => (
+                <div
+                  key={n.id}
+                  className="border-marigold bg-marigold/10 flex flex-col gap-1 rounded-2xl border-l-4 px-4 py-3"
+                >
+                  <p className="text-marigold-ink text-base font-semibold">
+                    Your notice for visitors ·{" "}
+                    {n.until_on === londonDate()
+                      ? "showing today"
+                      : `showing until ${formatDay(n.until_on)}`}
+                  </p>
+                  <p className="font-semibold break-words">{n.body}</p>
+                  <form action={removeNotice}>
+                    <input type="hidden" name="slug" value={mandir.slug} />
+                    <input type="hidden" name="notice" value={n.id} />
+                    <button
+                      type="submit"
+                      className="text-kumkum inline-flex min-h-11 cursor-pointer items-center text-base font-semibold underline"
+                    >
+                      Remove this notice
+                    </button>
+                  </form>
+                </div>
+              ))}
+            </section>
+          )}
           <AddEvents
             ways={ways}
             open={addOpen}
@@ -975,73 +1006,145 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
             }
             className={buttonClass}
           />
+          {((notices ?? []).length < 3 || thisWeek.length > 0 || kit) && (
+            <div className="flex flex-wrap gap-2">
+              {(notices ?? []).length < 3 && (
+                <Sheet
+                  id="notice"
+                  title="Post a notice"
+                  open={focus === "notices" && !!error}
+                  stamp={stamp}
+                  triggerClass={quickClass}
+                  trigger={
+                    <>
+                      <svg {...quickIcon}>
+                        <path d="M4 10v4h3l6 4V6L7 10H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+                      </svg>
+                      Post a notice
+                    </>
+                  }
+                >
+                  {focus === "notices" && error ? notice : null}
+                  <p className="text-muted">
+                    Closed for the snow, or aarti at a different time? A notice
+                    goes at the top of your page and your events&apos; pages,
+                    for as long as you choose.
+                  </p>
+                  <NoticeForm
+                    slug={mandir.slug}
+                    action={postNotice}
+                    picks={NOTICE_PICKS}
+                    max={NOTICE_MAX}
+                    today={londonDate()}
+                    lastDay={new Date(
+                      Date.parse(`${londonDate()}T00:00:00Z`) + 31 * 86_400_000,
+                    )
+                      .toISOString()
+                      .slice(0, 10)}
+                  />
+                </Sheet>
+              )}
+              {(thisWeek.length > 0 || kit) && (
+                <Sheet
+                  id="share"
+                  title="Share events"
+                  stamp={stamp}
+                  triggerClass={quickClass}
+                  trigger={
+                    <>
+                      <svg {...quickIcon}>
+                        <path d="M18 8a3 3 0 1 0-3-3M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+                      </svg>
+                      Share events
+                    </>
+                  }
+                >
+                  {thisWeek.length > 0 && (
+                    <div className="flex flex-col gap-3">
+                      <p>
+                        <span className="font-semibold">
+                          This week&apos;s events
+                        </span>
+                        <span className="text-muted">
+                          {" "}
+                          · {thisWeek.length} in the next seven days, as one
+                          message for your WhatsApp groups
+                        </span>
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        <a
+                          href={whatsAppLink(
+                            weekMessage(mandir, thisWeek, publicUrl),
+                            "",
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={pillPrimaryClass}
+                        >
+                          Send on WhatsApp
+                        </a>
+                        <CopyText
+                          text={weekMessage(mandir, thisWeek, publicUrl)}
+                          label="Copy the message"
+                        />
+                      </div>
+                      <details>
+                        <summary className="text-peacock w-fit cursor-pointer py-2.5 text-base font-semibold">
+                          See the message
+                        </summary>
+                        <p className="bg-sunk mt-2 rounded-2xl p-4 text-base break-words whitespace-pre-line">
+                          {weekMessage(mandir, thisWeek, publicUrl)}
+                        </p>
+                      </details>
+                    </div>
+                  )}
+                  {kit && (
+                    <p
+                      className={
+                        thisWeek.length ? "border-line border-t pt-3" : ""
+                      }
+                    >
+                      <Link
+                        href={`/mandirs/${mandir.slug}/kit/${kit.season.slug}`}
+                        className="text-peacock font-semibold"
+                      >
+                        Your {kit.season.period} programme: a picture and a
+                        sheet
+                        <span aria-hidden="true"> →</span>
+                      </Link>
+                      <span className="text-muted block text-base">
+                        Made from the {kit.events.length}{" "}
+                        {kit.events.length === 1 ? "event" : "events"} you have
+                        on Toran.
+                      </span>
+                    </p>
+                  )}
+                </Sheet>
+              )}
+            </div>
+          )}
           <CommitteeTodo facts={facts} />
 
-          {postedByToran.length > 0 && (
-            <Card>
-              <h2
-                id="posted"
-                className="scroll-mt-24 text-xl font-bold sm:text-2xl"
-              >
-                Posted by Toran
-              </h2>
-              <p className="text-muted">
-                Toran read these from your posters, messages or website, and its
-                checks passed, so they went straight on your page. If
-                something&apos;s wrong, fix it; if it isn&apos;t happening, take
-                it down. Toran learns from what you change.
-              </p>
-              <ul className="divide-line flex flex-col divide-y">
-                {postedByToran.map((event) => (
-                  <li
-                    key={event.id}
-                    className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
-                  >
-                    <span className="flex min-w-0 flex-1 basis-48 flex-col">
-                      <span className="text-marigold-ink text-base font-semibold">
-                        {formatEventStart(event.starts_at, event.all_day)}
-                      </span>
-                      <span className="font-semibold">{event.title}</span>
-                    </span>
-                    <Link
-                      href={`/manage/${mandir.slug}/events/${event.id}`}
-                      className={pillButtonClass}
-                    >
-                      Fix<span className="sr-only">: {event.title}</span>
-                    </Link>
-                    <form action={changeEvent}>
-                      <input type="hidden" name="slug" value={mandir.slug} />
-                      <input type="hidden" name="event" value={event.id} />
-                      <ConfirmButton
-                        name="intent"
-                        value="remove"
-                        question={`Take "${event.title}" off your page?`}
-                        className={`${pillButtonClass} text-kumkum`}
-                      >
-                        Take down
-                        <span className="sr-only">: {event.title}</span>
-                      </ConfirmButton>
-                    </form>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
-
           {posters.length > 0 && (
-            <Card>
-              <h2
-                id="posters"
-                className="scroll-mt-24 text-xl font-bold sm:text-2xl"
-              >
-                Posters waiting for you
-              </h2>
-              <p className="text-muted">
-                If the details are right, publish. If something&apos;s wrong,
-                choose &ldquo;Fix something first&rdquo;; if it isn&apos;t
-                happening, discard it.
-              </p>
-              <ul className="flex flex-col gap-3">
+            <section
+              aria-labelledby="posters"
+              className="border-line bg-surface shadow-card flex flex-col rounded-3xl border"
+            >
+              <div className="flex flex-col gap-1 px-5 pt-4 pb-2">
+                <h2 id="posters" className="scroll-mt-24 text-xl font-bold">
+                  Posters waiting for you
+                  <span className="text-muted font-normal">
+                    {" "}
+                    · {posters.length}
+                  </span>
+                </h2>
+                <p className="text-muted text-base">
+                  Nothing goes on your page until you publish it. If
+                  something&apos;s wrong, fix the details first; if it
+                  isn&apos;t happening, discard it.
+                </p>
+              </div>
+              <ul className="flex flex-col gap-3 px-2 pb-2 sm:px-3 sm:pb-3">
                 {posterItems.map((item) => (
                   <ReviewItem
                     key={item.id}
@@ -1059,7 +1162,65 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
                   />
                 ))}
               </ul>
-            </Card>
+            </section>
+          )}
+
+          {postedByToran.length > 0 && (
+            <section
+              aria-labelledby="posted"
+              className="border-line bg-surface shadow-card flex flex-col rounded-3xl border"
+            >
+              <div className="flex flex-col gap-1 px-5 pt-4 pb-1">
+                <h2 id="posted" className="scroll-mt-24 text-xl font-bold">
+                  Posted by Toran
+                  <span className="text-muted font-normal">
+                    {" "}
+                    · {postedByToran.length}
+                  </span>
+                </h2>
+                <p className="text-muted text-base">
+                  Toran&apos;s checks passed, so these went straight on your
+                  page. Fix anything that&apos;s wrong, or take it down: Toran
+                  learns from what you change.
+                </p>
+              </div>
+              <ul className="divide-line flex flex-col divide-y px-5 pb-2">
+                {postedByToran.map((event) => (
+                  <li
+                    key={event.id}
+                    className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3"
+                  >
+                    <span className="flex min-w-0 flex-1 basis-44 flex-col">
+                      <span className="text-marigold-ink text-base font-semibold">
+                        {formatEventStart(event.starts_at, event.all_day)}
+                      </span>
+                      <span className="font-semibold">{event.title}</span>
+                    </span>
+                    <span className="flex shrink-0 gap-2">
+                      <Link
+                        href={`/manage/${mandir.slug}/events/${event.id}`}
+                        className={pillButtonClass}
+                      >
+                        Fix<span className="sr-only">: {event.title}</span>
+                      </Link>
+                      <form action={changeEvent}>
+                        <input type="hidden" name="slug" value={mandir.slug} />
+                        <input type="hidden" name="event" value={event.id} />
+                        <ConfirmButton
+                          name="intent"
+                          value="remove"
+                          question={`Take "${event.title}" off your page?`}
+                          className={`${pillButtonClass} text-kumkum`}
+                        >
+                          Take down
+                          <span className="sr-only">: {event.title}</span>
+                        </ConfirmButton>
+                      </form>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
 
           <section
@@ -1129,150 +1290,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
           </section>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-5">
-          <section
-            id="notices"
-            aria-labelledby="notices-title"
-            className="border-line bg-surface shadow-card flex scroll-mt-24 flex-col gap-3 rounded-3xl border p-5"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <h2 id="notices-title" className="text-xl font-bold">
-                Notice for visitors
-              </h2>
-              {(notices ?? []).length < 3 && (
-                <Sheet
-                  id="notice"
-                  title="Post a notice"
-                  open={focus === "notices" && !!error}
-                  stamp={stamp}
-                  triggerClass={pillButtonClass}
-                  trigger={
-                    <>
-                      <span aria-hidden="true">+</span> Post a notice
-                    </>
-                  }
-                >
-                  {focus === "notices" && error ? notice : null}
-                  <NoticeForm
-                    slug={mandir.slug}
-                    action={postNotice}
-                    picks={NOTICE_PICKS}
-                    max={NOTICE_MAX}
-                    today={londonDate()}
-                    lastDay={new Date(
-                      Date.parse(`${londonDate()}T00:00:00Z`) + 31 * 86_400_000,
-                    )
-                      .toISOString()
-                      .slice(0, 10)}
-                  />
-                </Sheet>
-              )}
-            </div>
-            {focus === "notices" && !error && notice}
-            {(notices ?? []).length ? (
-              <ul className="flex flex-col gap-3">
-                {(notices ?? []).map((n) => (
-                  <li
-                    key={n.id}
-                    className="border-marigold bg-marigold/10 flex flex-col gap-2 rounded-2xl border-l-4 px-4 py-3"
-                  >
-                    <p className="text-marigold-ink text-base font-semibold">
-                      {n.until_on === londonDate()
-                        ? "Showing today"
-                        : `Showing until ${formatDay(n.until_on)}`}
-                    </p>
-                    <p className="font-semibold break-words">{n.body}</p>
-                    <form action={removeNotice}>
-                      <input type="hidden" name="slug" value={mandir.slug} />
-                      <input type="hidden" name="notice" value={n.id} />
-                      <button
-                        type="submit"
-                        className="text-kumkum inline-flex min-h-11 cursor-pointer items-center text-base font-semibold underline"
-                      >
-                        Remove this notice
-                      </button>
-                    </form>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-muted">
-                Closed for the snow, or aarti at a different time? A notice goes
-                at the top of your page and your events&apos; pages, for as long
-                as you choose.
-              </p>
-            )}
-          </section>
-
-          {(thisWeek.length > 0 || kit) && (
-            <section
-              id="share"
-              aria-labelledby="share-title"
-              className="border-line bg-surface shadow-card flex scroll-mt-24 flex-col gap-3 rounded-3xl border p-5"
-            >
-              <h2 id="share-title" className="text-xl font-bold">
-                Share
-              </h2>
-              {thisWeek.length > 0 && (
-                <div className="flex flex-col gap-3">
-                  <p>
-                    <span className="font-semibold">
-                      This week&apos;s events
-                    </span>
-                    <span className="text-muted">
-                      {" "}
-                      · {thisWeek.length} in the next seven days, as one message
-                      for your WhatsApp groups
-                    </span>
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    <a
-                      href={whatsAppLink(
-                        weekMessage(mandir, thisWeek, publicUrl),
-                        "",
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={pillPrimaryClass}
-                    >
-                      Send on WhatsApp
-                    </a>
-                    <CopyText
-                      text={weekMessage(mandir, thisWeek, publicUrl)}
-                      label="Copy the message"
-                    />
-                  </div>
-                  <details>
-                    <summary className="text-peacock w-fit cursor-pointer py-2.5 text-base font-semibold">
-                      See the message
-                    </summary>
-                    <p className="bg-sunk mt-2 rounded-2xl p-4 text-base break-words whitespace-pre-line">
-                      {weekMessage(mandir, thisWeek, publicUrl)}
-                    </p>
-                  </details>
-                </div>
-              )}
-              {kit && (
-                <p
-                  className={thisWeek.length ? "border-line border-t pt-3" : ""}
-                >
-                  <Link
-                    href={`/mandirs/${mandir.slug}/kit/${kit.season.slug}`}
-                    className="text-peacock font-semibold"
-                  >
-                    Your {kit.season.period} programme: a picture and a sheet
-                    <span aria-hidden="true"> →</span>
-                  </Link>
-                  <span className="text-muted block text-base">
-                    Made from the {kit.events.length}{" "}
-                    {kit.events.length === 1 ? "event" : "events"} you have on
-                    Toran.
-                  </span>
-                </p>
-              )}
-            </section>
-          )}
-
+        <div className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-24">
           <section
             aria-labelledby="your-mandir"
             className="border-line bg-surface shadow-card flex flex-col rounded-3xl border"

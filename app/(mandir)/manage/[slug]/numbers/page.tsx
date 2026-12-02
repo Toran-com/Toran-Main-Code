@@ -8,7 +8,7 @@ import {
   Notice,
   pillButtonClass,
 } from "@/components/ui";
-import { CommitteeBar } from "@/components/committee-bar";
+import { CommitteeHeader } from "@/components/committee-header";
 import { PageShell } from "@/components/page-shell";
 import { londonDate } from "@/lib/format";
 import { requireMandirAccess } from "@/lib/manage-access";
@@ -36,7 +36,7 @@ export default function NumbersPage(
   props: PageProps<"/manage/[slug]/numbers">,
 ) {
   return (
-    <PageShell title="Numbers" wide>
+    <PageShell title="Numbers" wide titleHidden>
       <Suspense fallback={<Loading />}>
         <Numbers {...props} />
       </Suspense>
@@ -64,13 +64,7 @@ async function Numbers({
   ]);
   const back = (
     <>
-      <CommitteeBar slug={mandir.slug} current="numbers" />
-      <Link
-        href={`/manage/${mandir.slug}`}
-        className="text-peacock inline-flex min-h-11 items-center self-start font-semibold"
-      >
-        ← {mandir.name}
-      </Link>
+      <CommitteeHeader mandir={mandir} current="numbers" />
     </>
   );
   if (error) {
@@ -277,7 +271,7 @@ function Tile({
   return (
     <div className={`${cardClass} flex flex-col gap-1 p-4`}>
       <dt className="text-muted text-base">{label}</dt>
-      <dd className="font-display text-4xl tabular-nums">
+      <dd className="text-4xl font-bold tabular-nums">
         {value.toLocaleString("en-GB")}
       </dd>
       {note && (

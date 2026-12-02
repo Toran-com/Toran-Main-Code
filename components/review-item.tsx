@@ -2,14 +2,19 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { EventFields } from "@/components/event-fields";
 import { PosterDetails } from "@/components/poster-details";
-import { buttonClass, quietButtonClass } from "@/components/ui";
+import {
+  buttonClass,
+  pillButtonClass,
+  pillPrimaryClass,
+  quietButtonClass,
+} from "@/components/ui";
 import type { Poster } from "@/lib/posters";
 import { clockLabel } from "@/lib/duplicates";
 import type { Duplicate } from "@/lib/review-queue";
 
 // One thing waiting for review, for Toran (/ops/posters) and for a
 // mandir's committee (its own page): what it says, a warning if it looks
-// like something already there, and the buttons. "Fix something first"
+// like something already there, and the buttons. "Fix details"
 // (`fixHref`) reloads the page with this item's details open to correct
 // (`fixing`) before publishing, or, where Toran can't publish, before the
 // committee does. Only that one form is on the page. With `tickForm`, a
@@ -60,7 +65,7 @@ export function ReviewItem({
   return (
     <li
       id={`item-${id}`}
-      className="border-line bg-surface shadow-card flex scroll-mt-24 flex-col gap-3 rounded-2xl border p-5"
+      className="border-line bg-surface shadow-card flex scroll-mt-24 flex-col gap-3 rounded-2xl border px-3.5 py-4 sm:p-5"
     >
       {header}
       <PosterDetails poster={poster} />
@@ -113,35 +118,31 @@ export function ReviewItem({
           </div>
         </form>
       ) : (
-        <>
-          <form action={action} className="flex flex-wrap gap-2">
-            {fields}
-            {canPublish && (!maybeOnly || sure) && (
-              <button
-                type="submit"
-                name="decision"
-                value="publish"
-                className={`${buttonClass} ${small}`}
-              >
-                {sure ? "Add what's new to it" : "Publish"}
-              </button>
-            )}
+        // Publish, fix or discard, side by side.
+        <form action={action} className="flex flex-wrap items-center gap-2">
+          {fields}
+          {canPublish && (!maybeOnly || sure) && (
             <button
               type="submit"
               name="decision"
-              value="discard"
-              className={`${quietButtonClass} ${small}`}
+              value="publish"
+              className={pillPrimaryClass}
             >
-              Discard
+              {sure ? "Add what's new to it" : "Publish"}
             </button>
-          </form>
-          <Link
-            href={fixHref}
-            className="text-peacock inline-flex min-h-11 items-center self-start font-semibold underline"
-          >
-            Fix something first
+          )}
+          <Link href={fixHref} className={pillButtonClass}>
+            Fix details
           </Link>
-        </>
+          <button
+            type="submit"
+            name="decision"
+            value="discard"
+            className="text-kumkum inline-flex min-h-11 cursor-pointer items-center px-1 text-base font-semibold underline"
+          >
+            Discard
+          </button>
+        </form>
       )}
     </li>
   );

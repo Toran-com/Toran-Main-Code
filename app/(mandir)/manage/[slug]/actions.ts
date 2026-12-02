@@ -636,7 +636,7 @@ export async function reviewPosterAsCommittee(formData: FormData) {
 
   const supabase = await createSessionClient();
   if (!supabase) back("error=failed");
-  // "Fix something first": publish the committee's corrected details.
+  // "Fix details": publish the committee's corrected details.
   const result = await reviewPoster(
     supabase,
     claimId,

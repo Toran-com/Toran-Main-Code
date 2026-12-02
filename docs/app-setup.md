@@ -452,7 +452,7 @@ page, or another item waiting, on the same day (nearly the same name, or
 the same festival however it's spelled), it says "This may already be on
 Toran" and names it. Discard the copy.
 
-**Fixing before publishing.** "Fix something first" opens that item's
+**Fixing before publishing.** "Fix details" opens that item's
 details to correct; "Save and publish" publishes your corrected version
 (committees have the same on their page). What was published is kept with
 the item.

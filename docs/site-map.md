@@ -108,4 +108,4 @@ on").
   doing) near the top of the committee page, and a summary on the account
   page.
 - **Review queue**: one queue for posters, visitors' events and the
-  website checker, with look-alikes flagged and "Fix something first".
+  website checker, with look-alikes flagged and "Fix details".

@@ -84,10 +84,7 @@ test("the review queue keeps one copy of each event, and a poster can be fixed f
   await expect(items).toHaveCount(2);
 
   // Fix the first one's name and publish it.
-  await items
-    .first()
-    .getByRole("link", { name: "Fix something first" })
-    .click();
+  await items.first().getByRole("link", { name: "Fix details" }).click();
   await expect(page).toHaveURL(/fix=/);
   await page.getByLabel("What's happening?").first().fill(`${title} (fixed)`);
   await page.getByRole("button", { name: "Save and publish" }).click();

@@ -8,6 +8,7 @@ export function PageShell({
   title,
   wide = false,
   full = false,
+  titleHidden = full,
   children,
 }: {
   title: string;
@@ -15,6 +16,9 @@ export function PageShell({
   wide?: boolean;
   // The full width of the screen, for the committee's own page.
   full?: boolean;
+  // The title for screen readers only, when the page shows its own (a
+  // committee's pages show the mandir's name).
+  titleHidden?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -41,7 +45,7 @@ export function PageShell({
         className={`rise relative z-[1] mx-auto flex min-h-[100svh] w-full flex-1 flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-10 ${full ? "max-w-6xl" : wide ? "max-w-3xl" : "max-w-lg"}`}
       >
         <h1
-          className={`font-display leading-[1.05] tracking-tight ${full ? "sr-only" : "text-5xl sm:text-6xl"}`}
+          className={`font-display leading-[1.05] tracking-tight ${titleHidden ? "sr-only" : "text-5xl sm:text-6xl"}`}
         >
           {title}
         </h1>
