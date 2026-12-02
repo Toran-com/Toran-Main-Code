@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { CommitteeBar } from "@/components/committee-bar";
+import { CommitteeHeader } from "@/components/committee-header";
 import { ConfirmButton } from "@/components/confirm-button";
 import { CopyText } from "@/components/copy-text";
 import { PageShell } from "@/components/page-shell";
@@ -78,7 +78,7 @@ export default function SevaOverviewPage(
   props: PageProps<"/manage/[slug]/seva">,
 ) {
   return (
-    <PageShell title="Seva" wide>
+    <PageShell title="Seva" wide titleHidden>
       <Suspense fallback={<Loading />}>
         <Overview {...props} />
       </Suspense>
@@ -220,25 +220,16 @@ async function Overview({
 
   return (
     <>
-      <CommitteeBar slug={mandir.slug} current="seva" />
-      <div className="flex flex-col gap-2">
-        <Link
-          href={`/manage/${mandir.slug}`}
-          className="text-peacock inline-flex min-h-11 items-center self-start font-semibold"
-        >
-          ← {mandir.name}
+      <CommitteeHeader mandir={mandir} current="seva" />
+      <p className="text-muted">
+        Ask for the seva you need: what, when and how many people, and for which
+        event. Send it to your volunteers&apos; WhatsApp group, or let them take
+        a place on Toran without giving a name. It also shows on Toran&apos;s{" "}
+        <Link href="/seva" className="text-peacock underline">
+          Seva page
         </Link>
-        <p className="text-muted">
-          Ask for the seva you need: what it is, when, and how many people. Link
-          it to one of your events if it&apos;s for one. Send it to your
-          volunteers&apos; WhatsApp group, or let them take a place on Toran
-          without giving a name. Seva open on Toran also shows on Toran&apos;s{" "}
-          <Link href="/seva" className="text-peacock underline">
-            Seva page
-          </Link>
-          , where volunteers near you can find it.
-        </p>
-      </div>
+        , for volunteers near you.
+      </p>
 
       {error && <Notice tone="error">{error}</Notice>}
       {done && <Notice tone="success">{done}</Notice>}

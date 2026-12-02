@@ -26,7 +26,9 @@ test("a committee posts a notice that families see, then removes it", async ({
 
   await page.goto(`/manage/${SLUG}`);
   const card = page.getByRole("region", { name: "Notice for visitors" });
-  await card.getByRole("button", { name: "Post a notice" }).click();
+  // No notice yet: just the button, under Add events.
+  await expect(card).toHaveCount(0);
+  await page.getByRole("button", { name: "Post a notice" }).click();
   const sheet = page.getByRole("dialog", { name: "Post a notice" });
   // A quick pick fills the box, ready to finish.
   await sheet
@@ -40,7 +42,8 @@ test("a committee posts a notice that families see, then removes it", async ({
   await sheet.getByLabel("The next 7 days").check();
   await sheet.getByRole("button", { name: "Post the notice" }).click();
   await expect(page.getByText("Posted. It's at the top")).toBeVisible();
-  await expect(card).toContainText("Showing until");
+  // Shown at the top of the committee's page, with how long for.
+  await expect(card).toContainText("showing until");
   await expect(card).toContainText("Closed today because of the snow");
 
   // Families see it on the mandir's page and its events' pages.

@@ -422,9 +422,10 @@ export default function CommitteeGuidePage() {
           <p className="leading-relaxed">
             Something families need to know today, like &ldquo;Closed because of
             the snow&rdquo; or &ldquo;Aarti at 7pm tonight&rdquo;? Press{" "}
-            <Ui>Post a notice</Ui> under <Ui>Notice for visitors</Ui>. It shows
-            at the top of your page and your events&apos; pages for as long as
-            you choose, up to a month.
+            <Ui>Post a notice</Ui>, under <Ui>Add events</Ui>. It shows at the
+            top of your page and your events&apos; pages for as long as you
+            choose, up to a month, and at the top of your committee page, where
+            you can remove it.
           </p>
         </Section>
 
@@ -441,8 +442,8 @@ export default function CommitteeGuidePage() {
               straight away.
             </Step>
             <Step>
-              <Ui>Fix something first</Ui> to change a date, a time or the name,
-              then publish it.
+              <Ui>Fix details</Ui> to change a date, a time or the name, then
+              publish it.
             </Step>
             <Step>
               <Ui>Discard</Ui> if it isn&apos;t happening.
@@ -533,9 +534,9 @@ export default function CommitteeGuidePage() {
         <Section id="share" picture={<ShareScreen />}>
           <Steps>
             <Step>
-              Under <Ui>Share</Ui>, <Ui>This week&apos;s events</Ui> puts the
-              next seven days in one message. Press <Ui>Send on WhatsApp</Ui>{" "}
-              and choose your groups.
+              <Ui>Share events</Ui>, under <Ui>Add events</Ui>, puts the next
+              seven days in one message. Press <Ui>Send on WhatsApp</Ui> and
+              choose your groups.
             </Step>
             <Step>
               Every event has its own page. Shared on WhatsApp, it shows as a

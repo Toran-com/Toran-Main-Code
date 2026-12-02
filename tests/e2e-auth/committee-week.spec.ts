@@ -26,12 +26,14 @@ test("a committee sees this week's message and what's changed", async ({
       from public.mandirs where slug = '${SLUG}'`);
 
   await page.goto(`/manage/${SLUG}`);
-  await expect(page.getByRole("heading", { name: "Share" })).toBeVisible();
-  await expect(page.getByText("This week's events")).toBeVisible();
+  // Sharing is a button beside Add events, opening a sheet.
+  await page.getByRole("button", { name: "Share events" }).click();
+  const share = page.getByRole("dialog", { name: "Share events" });
+  await expect(share.getByText("This week's events")).toBeVisible();
   // The message itself is a tap away.
-  await page.getByText("See the message").click();
-  await expect(page.getByText(`: ${TITLE}`).first()).toBeVisible();
-  const whatsApp = await page
+  await share.getByText("See the message").click();
+  await expect(share.getByText(`: ${TITLE}`).first()).toBeVisible();
+  const whatsApp = await share
     .getByRole("link", { name: "Send on WhatsApp" })
     .first()
     .getAttribute("href");
@@ -40,6 +42,7 @@ test("a committee sees this week's message and what's changed", async ({
   expect(message).toContain(`6pm: ${TITLE}`);
   expect(message).toContain(`/mandirs/${SLUG}`);
 
+  await page.keyboard.press("Escape");
   const changes = await mandirSetting(page, "Recent changes");
   const change = changes
     .getByRole("listitem")

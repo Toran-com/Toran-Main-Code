@@ -446,7 +446,7 @@ export function MenuScreen() {
 // A poster sent in, waiting for the committee.
 export function PosterScreen() {
   return (
-    <Screen label="Posters waiting for you: events read off a poster, with Publish, Fix something first and Discard. Pressing Publish puts it on the mandir's page.">
+    <Screen label="Posters waiting for you: events read off a poster, with Publish, Fix details and Discard. Pressing Publish puts it on the mandir's page.">
       <Card className="gap-3 p-4">
         <span className="text-lg font-bold">Posters waiting for you</span>
         <span className="border-line flex flex-col gap-2 rounded-2xl border p-3">
@@ -461,7 +461,7 @@ export function PosterScreen() {
             <Pill primary tap="0s">
               Publish
             </Pill>
-            <Pill>Fix something first</Pill>
+            <Pill>Fix details</Pill>
             <Pill>Discard</Pill>
           </span>
         </span>
@@ -566,7 +566,7 @@ export function ShareScreen() {
   return (
     <Screen label="This week's events as one WhatsApp message: This week at Shree Sample Mandir, with each event's date and time, and a link to everything coming up.">
       <Card className="gap-3 p-4">
-        <span className="text-lg font-bold">Share</span>
+        <span className="text-lg font-bold">Share events</span>
         <span className="flex flex-col">
           <span className="font-semibold">This week&apos;s events</span>
           <span className="text-muted">3 in the next seven days</span>

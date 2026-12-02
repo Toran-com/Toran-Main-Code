@@ -199,9 +199,8 @@ test("a committee sees what Toran posted, and takes one down", async ({
   );
 
   await page.goto(`/manage/${slug}`);
-  const posted = page.getByRole("heading", { name: "Posted by Toran" });
-  await expect(posted).toBeVisible();
-  const card = page.locator("div, section").filter({ has: posted }).last();
+  const card = page.getByRole("region", { name: /^Posted by Toran/ });
+  await expect(card).toBeVisible();
   await expect(
     card.getByText("E2E Hub Satsang", { exact: true }),
   ).toBeVisible();
