@@ -31,9 +31,12 @@ export function OpenNowBadge({ hours }: { hours: Json | null }) {
 export function OpeningTimes({
   hours,
   aartis: aartiValue,
+  fromWebsite = false,
 }: {
   hours: Json | null;
   aartis: Json | null;
+  // Toran took them from the mandir's own website (decision 0040).
+  fromWebsite?: boolean;
 }) {
   const t = pageT();
   const rows = weekRows(readSessions(hours));
@@ -90,7 +93,10 @@ export function OpeningTimes({
           </ul>
         </div>
       )}
-      <p className="text-muted text-base">{t("hours.festivals")}</p>
+      <p className="text-muted text-base">
+        {fromWebsite && <>{t("hours.fromWebsite")} </>}
+        {t("hours.festivals")}
+      </p>
     </section>
   );
 }

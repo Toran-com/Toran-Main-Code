@@ -331,6 +331,7 @@ export const gu: Record<MessageKey, string> = {
   "hours.closed": "બંધ",
   "hours.aartis": "આરતીનો સમય",
   "hours.festivals": "તહેવારના દિવસોમાં સમય જુદો હોઈ શકે.",
+  "hours.fromWebsite": "મંદિરની પોતાની વેબસાઇટ પરથી લીધેલ.",
 
   "event.repeats": "દર વખતે",
   "event.whenAt": "{when}, {name}, {town}માં.",

@@ -215,7 +215,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
     ? await supabase
         .from("mandirs")
         .select(
-          "id, slug, name, town, postcode, website, live_url, donate_url, request_types, phone, photo_path, calendar, getting_there, facilities, visiting_note, opening_hours, aarti_times",
+          "id, slug, name, town, postcode, website, live_url, donate_url, request_types, phone, photo_path, calendar, getting_there, facilities, visiting_note, opening_hours, aarti_times, times_from",
         )
         .eq("slug", slug)
         .maybeSingle()
@@ -1639,6 +1639,17 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
                         className={inputClass}
                       />
                     </label>
+                    {mandir.times_from === "website" && (
+                      <p
+                        className="border-marigold bg-marigold/10 rounded-2xl border-l-4 p-4"
+                        data-testid="times-from-website"
+                      >
+                        Toran took your opening and aarti times from your
+                        website, and keeps them in step with it. Change any of
+                        them here and they&apos;re yours: Toran won&apos;t
+                        change them again.
+                      </p>
+                    )}
                     <HoursFields
                       sessions={readSessions(mandir.opening_hours)}
                       aartis={aartis}

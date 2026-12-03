@@ -260,6 +260,7 @@ export const ta: Record<MessageKey, string> = {
   "hours.closed": "மூடப்பட்டது",
   "hours.aartis": "ஆரத்தி நேரங்கள்",
   "hours.festivals": "பண்டிகை நாட்களில் நேரங்கள் மாறலாம்.",
+  "hours.fromWebsite": "கோவிலின் சொந்த இணையதளத்திலிருந்து எடுக்கப்பட்டது.",
   "event.repeats": "மீண்டும் நடக்கும்",
   "event.whenAt": "{when}, {name}, {town} இல்.",
   "load.event": "நிகழ்வு",

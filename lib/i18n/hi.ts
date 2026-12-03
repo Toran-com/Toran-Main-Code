@@ -335,6 +335,7 @@ export const hi: Record<MessageKey, string> = {
   "hours.closed": "बंद",
   "hours.aartis": "आरती का समय",
   "hours.festivals": "त्योहारों के दिन समय अलग हो सकता है।",
+  "hours.fromWebsite": "मंदिर की अपनी वेबसाइट से लिया गया।",
 
   "event.repeats": "दोहराया जाता है",
   "event.whenAt": "{when}, {name}, {town} में।",
