@@ -36,6 +36,7 @@ import {
   pinsFor,
   RADII,
   radiusFrom,
+  stillOn,
   whenFrom,
   type When,
 } from "@/lib/whats-on-view";
@@ -173,8 +174,10 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
     position = origin;
   }
 
+  // What's over is left off, so "Today" is what's on now or later.
+  const current = stillOn(result.data, new Date());
   const chosen = onDays(
-    result.data.filter(
+    current.filter(
       (e) =>
         (!region || e.mandir.region === region) &&
         (!kind || e.kind === kind) &&
@@ -275,7 +278,7 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
               region={region}
               lang={lang}
               languages={EVENT_LANGUAGES.filter((code) =>
-                result.data.some((e) => e.languages.includes(code)),
+                current.some((e) => e.languages.includes(code)),
               )}
               count={(kind ? 1 : 0) + (region ? 1 : 0) + (lang ? 1 : 0)}
               here={here}

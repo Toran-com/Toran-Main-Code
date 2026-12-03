@@ -11,6 +11,50 @@ import type { ListedEvent } from "@/lib/whats-on";
 
 export type EventNear = ListedEvent & { miles: number | null };
 
+// An event that doesn't say when it ends is taken to last this long.
+export const ASSUMED_MINUTES = 90;
+
+// What's on leaves off what's over: an event is on until it ends (or
+// ASSUMED_MINUTES after it starts, if it doesn't say), an all-day one until
+// the end of its last day. A repeating one that's over moves to its next
+// date. So "Today" only shows what's on now or later today.
+export function stillOn<
+  T extends Pick<
+    ListedEvent,
+    "next_starts_at" | "next_ends_at" | "then_starts_at" | "all_day"
+  >,
+>(events: readonly T[], now: Date): T[] {
+  const today = londonDate(now);
+  const over = (e: T) =>
+    e.all_day
+      ? londonDate(new Date(e.next_ends_at ?? e.next_starts_at)) < today
+      : (e.next_ends_at
+          ? Date.parse(e.next_ends_at)
+          : Date.parse(e.next_starts_at) + ASSUMED_MINUTES * 60_000) <=
+        now.getTime();
+  return events
+    .flatMap((e) => {
+      if (!over(e)) return [e];
+      if (!e.then_starts_at) return [];
+      const length = e.next_ends_at
+        ? Date.parse(e.next_ends_at) - Date.parse(e.next_starts_at)
+        : 0;
+      return [
+        {
+          ...e,
+          next_starts_at: e.then_starts_at,
+          next_ends_at: length
+            ? new Date(Date.parse(e.then_starts_at) + length).toISOString()
+            : null,
+          then_starts_at: null,
+        },
+      ];
+    })
+    .sort(
+      (a, b) => Date.parse(a.next_starts_at) - Date.parse(b.next_starts_at),
+    );
+}
+
 export function nearTo(
   events: readonly ListedEvent[],
   origin: Position | null,
