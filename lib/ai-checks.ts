@@ -12,6 +12,8 @@ import type { EventInput } from "@/lib/event-form";
 // next to its date, and whether the poster says it's cancelled or moved.
 export type ReadNotes = {
   weekday?: string;
+  // False when no year was written with the date and the AI worked it out.
+  yearWritten?: boolean;
   notice?: "on" | "cancelled" | "changed";
 };
 
@@ -37,6 +39,7 @@ export type CheckContext = {
 export const WAIT_REASONS = {
   past: "its date has passed",
   far: "its date is more than a year away",
+  year: "no year was written with it and it's most of a year away, so it may already have happened",
   weekday: "the weekday on the poster doesn't match the date",
   time: "its time looks unusual",
   evening: "it sounds like an evening event but was read as morning",
@@ -69,6 +72,9 @@ export function weekdayOf(written: string): number | null {
   const day = WEEKDAYS.findIndex((d) => d.startsWith(word));
   return day < 0 ? null : day;
 }
+
+// How far ahead an event with no year written may be before it waits.
+export const GUESSED_YEAR_DAYS = 300;
 
 const dayOfWeek = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
 
@@ -136,6 +142,14 @@ export function waitReasons(
 
   if (input.date < context.today) reasons.push("past");
   if (input.date > addDays(context.today, 400)) reasons.push("far");
+  // No year written, and most of a year away: often an event that has
+  // already happened this year, put into next year.
+  else if (
+    notes.yearWritten === false &&
+    input.date > addDays(context.today, GUESSED_YEAR_DAYS)
+  ) {
+    reasons.push("year");
+  }
 
   const written = notes.weekday ? weekdayOf(notes.weekday) : null;
   if (written !== null && written !== dayOfWeek(input.date)) {

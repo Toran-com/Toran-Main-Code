@@ -23,6 +23,10 @@ only if all of these pass; otherwise it waits for the committee, as before,
 saying why:
 
 - its date is from today to about a year ahead;
+- if no year was written with its date (the AI is asked), it isn't most
+  of a year away (300 days): a page that lists last month's events
+  without a year can otherwise be read as next year's (found comparing
+  models on 31 mandir websites, 2 December 2026);
 - the weekday written next to its date (the AI is asked for it) matches
   the date;
 - its time is between 5am and 11pm, and an evening event (garba, raas,
@@ -57,6 +61,13 @@ the event after they fixed it:
 - **Held**: events like ones taken down (or discarded) twice always wait.
 
 Only event details are used, never who corrected them.
+
+**Events held every day.** Something held every day across a range of
+dates ("Thirupaavai, 16 Dec to 13 Jan", nine nights of garba) is read as
+one event, repeating daily to its last day (up to two months), not one
+entry a day for the committee to check one by one. If the AI still lists
+the same event at the same time on three or more days in a row, Toran
+joins them (`joinRuns` in `lib/poster-reader.ts`).
 
 **Safety net (`lib/ai-trust.ts`).** If 2 of the last 5 events Toran posted
 for a mandir were corrected or taken down, that mandir's AI reads wait to
