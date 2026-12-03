@@ -26,9 +26,12 @@ export function feedAddress(value: string): FeedAddress {
   if (url.username || url.password) return { ok: false, error: "address" };
   url.protocol = "https:";
 
-  // A Google Calendar's page or embed (…/calendar/embed?src=…): its feed.
+  // A Google Calendar's page or embed (…/calendar/embed?src=…, at
+  // calendar.google.com or, on older sites, www.google.com): its feed.
   if (
-    url.hostname === "calendar.google.com" &&
+    (url.hostname === "calendar.google.com" ||
+      (url.hostname === "www.google.com" &&
+        url.pathname.startsWith("/calendar/"))) &&
     !url.pathname.startsWith("/calendar/ical/")
   ) {
     const [feed] = googleCalendarFeeds(url.toString());

@@ -1076,12 +1076,13 @@ export function eventsFromIcs(
 // ---- Finding what to read next ----------------------------------------------
 
 // Google Calendars shown on the page (an embedded calendar, or a "view our
-// calendar" link): each public one has an iCalendar feed.
+// calendar" link): each public one has an iCalendar feed. Older sites
+// (Google Sites, say) embed them at www.google.com/calendar/embed.
 export function googleCalendarFeeds(html: string): string[] {
   const feeds = new Set<string>();
   const decoded = html.replace(/&amp;/g, "&");
   for (const [, query] of decoded.matchAll(
-    /calendar\.google\.com\/calendar\/(?:u\/\d+\/?)?(?:embed|r)?\?([^"'\s<>]+)/gi,
+    /(?:calendar|www)\.google\.com\/calendar\/(?:u\/\d+\/?)?(?:embed|r)?\?([^"'\s<>]+)/gi,
   )) {
     const params = new URLSearchParams(query);
     const ids = [
@@ -1266,6 +1267,35 @@ export function mentionsDates(html: string): boolean {
     ),
   );
   return (dates?.length ?? 0) >= 2;
+}
+
+// Whether the page sets out a weekly programme in its ordinary text:
+// "Hanuman Chalisa: every Saturday 1:30 pm", "Sundays 6-7pm", "Every
+// Thursday night Palki service is 8:00 PM". A day of the week with a time
+// close by, twice; or once, after "every" or "each". Read with AI as
+// events that repeat (lib/poster-reader.ts).
+export function mentionsSchedule(html: string): boolean {
+  const words = plainText(html);
+  const day =
+    "(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?s?";
+  const time =
+    "\\d{1,2}(?:[:.]\\d{2})?\\s*(?:am|pm|a\\.m\\.|p\\.m\\.)|\\d{1,2}[:.]\\d{2}";
+  const near = new RegExp(
+    `\\b(every|each)?\\s*${day}\\b[^.\\n]{0,60}?(?:${time})`,
+    "gi",
+  );
+  let withTime = 0;
+  for (const [, every] of words.matchAll(near)) {
+    if (every) return true;
+    withTime += 1;
+  }
+  return withTime >= 2;
+}
+
+// Whether the page writes events out for people, as dates or as a weekly
+// programme: worth reading with AI if nothing else on the site can be.
+export function writesEventsOut(html: string): boolean {
+  return mentionsDates(html) || mentionsSchedule(html);
 }
 
 // ---- Choosing what to keep --------------------------------------------------

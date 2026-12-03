@@ -73,6 +73,7 @@ const SCHEMA = {
           title_gu: { type: "string" },
           date: { type: "string" },
           end_date: { type: "string" },
+          repeat: { type: "string", enum: ["none", "weekly"] },
           year_written: { type: "boolean" },
           time: { type: "string" },
           summary: { type: "string" },
@@ -86,6 +87,7 @@ const SCHEMA = {
           "title_gu",
           "date",
           "end_date",
+          "repeat",
           "year_written",
           "time",
           "summary",
@@ -110,6 +112,7 @@ List every event on it that has a date, one entry per event. An event held every
 - title_gu: the name in Gujarati script if the poster gives one, otherwise "".
 - date: YYYY-MM-DD, its first day. If the poster gives no year, use the next time that date comes on or after today; but if that would be more than about nine months away, it's most likely an event that has already happened this year, so leave it out.
 - end_date: YYYY-MM-DD, its last day, for an event held every day across a range of dates; otherwise "".
+- repeat: "weekly" for an event held every week on the same day ("Hanuman Chalisa: every Saturday 1:30 pm", "Sundays 6-7pm"), with date its next day on or after today and weekday that day as written; otherwise "none". An event held on two days a week is two entries.
 - year_written: true if the year is written with its date (or clearly for the whole poster or page), false if you had to work the year out.
 - time: the start time, 24-hour HH:MM, or "" if it's all day or no time is given.
 - summary: one or two plain English sentences on what happens (at most 250 characters), or "".
@@ -118,7 +121,7 @@ List every event on it that has a date, one entry per event. An event held every
 - weekday: the day of the week written next to its date, exactly as written ("Sunday", "Sun"), or "" if none is written. Don't work it out yourself.
 - notice: "cancelled" if it says the event is cancelled or postponed, "changed" if it says the event has moved or its date or time has changed, otherwise "on".
 
-Leave out events that are before today. Never include a private person's name, phone number, email address or home address: give the details of the event only. Names of deities, festivals and the mandir are fine. If you can't read any dated events, return an empty list.${lessons ? `\n\n${lessons}` : ""}`;
+Daily times (aartis, darshan, opening and closing times) aren't events: leave them out. If the page covers several places, list only what's at this mandir. Leave out events that are before today. Never include a private person's name, phone number, email address or home address: give the details of the event only. Names of deities, festivals and the mandir are fine. If you can't read any dated events, return an empty list.${lessons ? `\n\n${lessons}` : ""}`;
 }
 
 // Claude's answer, checked and turned into what the poster form would
@@ -147,13 +150,15 @@ export function toEventInputs(raw: unknown, today: string): ReadEvent[] {
       /^\d{4}-\d{2}-\d{2}$/.test(end) &&
       end > date &&
       end <= addDays(date, MAX_RUN_DAYS);
+    // Held every week on the same day: weekly, for a year from its date.
+    const weekly = !runs && r.repeat === "weekly";
     return [
       {
         title,
         date,
         time: /^([01]\d|2[0-3]):[0-5]\d$/.test(time) ? time : "",
         summary,
-        repeat: runs ? "daily" : "none",
+        repeat: runs ? "daily" : weekly ? "weekly" : "none",
         until: runs ? end : "",
         title_gu: text(r.title_gu, 120),
         summary_gu: text(r.summary_gu, 280),

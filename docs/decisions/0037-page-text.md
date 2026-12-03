@@ -46,6 +46,28 @@ committee, and the cheapest model that reads the real pages right.
   Haiku 5.5, Sonnet 5.5 and Opus 5.5 and prints what each found and cost;
   the cheapest one that reads them all right is chosen.
 
+## Later: weekly programmes, and pages in one form (3 December 2026)
+
+Checking all 74 mandir websites by hand with Milan showed pages Toran
+skipped that families would read as a programme:
+
+- **Weekly programmes.** "Hanuman Chalisa: every Saturday 1:30 pm" names
+  no dates, so the page wasn't read. A page that sets out a weekly
+  programme (a day of the week with a time, twice, or once after
+  "every") is now read too, and the AI gives such an event once,
+  repeating weekly from its next date. Daily times (aartis, opening
+  hours) aren't events and are left out.
+- **Pages wrapped in one form.** Some sites (ASP.NET) put the whole page
+  inside a form, and forms were left out as search boxes. Only small
+  forms are left out now.
+- **Google Calendars embedded the older way**
+  (`www.google.com/calendar/embed`, as Google Sites do) are read like
+  any other embedded calendar (decision 0033).
+
+Together: of the 74 websites, those with events Toran reads directly went
+from 5 to 8, those with posters, dates or a programme for AI to read from
+42 to 46, and those with nothing found from 20 to 13.
+
 ## Consequences
 
 - The 8 websites that only write their dates out can be followed, once
