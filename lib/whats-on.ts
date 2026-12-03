@@ -24,6 +24,11 @@ export type ListedEvent = {
   // The languages it's held in (lib/event-languages.ts), if said.
   languages: string[];
   next_starts_at: string;
+  // When that date ends, if the event says (its own length, moved to that
+  // date), and the date after it, for a repeating event: so What's on can
+  // leave off one that's over (lib/whats-on-view.ts, stillOn).
+  next_ends_at?: string | null;
+  then_starts_at?: string | null;
   mandir: {
     slug: string;
     name: string;
@@ -57,7 +62,7 @@ export async function listUpcomingEvents(): Promise<Loaded<ListedEvent[]>> {
   const { data, error } = await db
     .from("events")
     .select(
-      "id, title, title_gu, summary, kind, confirmed_at, origin, starts_at, all_day, status, recurrence, link, languages, mandir:mandirs!inner (slug, name, town, region, latitude, longitude), event_occurrences (starts_at, cancelled)",
+      "id, title, title_gu, summary, kind, confirmed_at, origin, starts_at, ends_at, all_day, status, recurrence, link, languages, mandir:mandirs!inner (slug, name, town, region, latitude, longitude), event_occurrences (starts_at, cancelled)",
     )
     .in("status", ["published", "cancelled"])
     .or(upcomingFilter(from))
@@ -73,7 +78,23 @@ export async function listUpcomingEvents(): Promise<Loaded<ListedEvent[]>> {
   cacheLife("hours");
   const events = withNextStart(data, from)
     .filter((e) => e.next_starts_at <= to)
-    .map(({ event_occurrences, starts_at, ...e }) => e);
+    .map(({ event_occurrences, starts_at, ends_at, ...e }) => {
+      const length = ends_at ? Date.parse(ends_at) - Date.parse(starts_at) : 0;
+      const then = e.recurrence
+        ? ((event_occurrences ?? [])
+            .filter((o) => !o.cancelled && o.starts_at > e.next_starts_at)
+            .map((o) => o.starts_at)
+            .sort()[0] ?? null)
+        : null;
+      return {
+        ...e,
+        next_ends_at:
+          length > 0
+            ? new Date(Date.parse(e.next_starts_at) + length).toISOString()
+            : null,
+        then_starts_at: then && then <= to ? then : null,
+      };
+    });
   return { state: "ok", data: events };
 }
 
