@@ -11,13 +11,24 @@ import {
 // Each is one row to tap: a link in the page ("#details") opens that
 // part's sheet (components/sheet.tsx), so it's a plain <a> that the sheet
 // hears; other pages are a Link.
-export function CommitteeTodo({ facts }: { facts: CommitteeFacts }) {
+export function CommitteeTodo({
+  facts,
+  hide = [],
+}: {
+  facts: CommitteeFacts;
+  // Steps shown elsewhere on the page (linking the website has its own
+  // card): left out of the list, though still counted.
+  hide?: string[];
+}) {
   const tasks = committeeTasks(facts);
   const steps = setupSteps(facts);
   const settingUp = !setupDone(facts);
   const stepsDone = steps.filter((s) => s.done).length;
   const rows = [
-    ...(settingUp ? steps.filter((s) => !s.done) : []).map((s) => ({
+    ...(settingUp
+      ? steps.filter((s) => !s.done && !hide.includes(s.key))
+      : []
+    ).map((s) => ({
       key: s.key,
       title: s.title,
       detail: s.detail,
@@ -141,6 +152,7 @@ export function CommitteeTodo({ facts }: { facts: CommitteeFacts }) {
 
 // A small picture for each kind of row.
 const ICONS: Record<string, string> = {
+  website: "M4 5h16v11H4zM8 20h8M12 16v4M9 10l2 2 4-4",
   details:
     "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
   event: "M12 5v14M5 12h14",

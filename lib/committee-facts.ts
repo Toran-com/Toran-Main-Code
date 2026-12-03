@@ -76,6 +76,7 @@ export async function loadCommitteeFacts(
     { data: invites },
     { data: dates },
     { count: eventsEver },
+    { data: linked },
   ] = await Promise.all([
     db
       .from("events")
@@ -109,6 +110,11 @@ export async function loadCommitteeFacts(
       .gte("starts_on", today)
       .order("starts_on"),
     eventCount(db, mandir.id),
+    db
+      .from("website_connections")
+      .select("mandir_id")
+      .eq("mandir_id", mandir.id)
+      .maybeSingle(),
   ]);
   // Not the daily aarti (lib/aarti-events.ts): no "Still on?" for it.
   const events = withNextStart(
@@ -128,6 +134,7 @@ export async function loadCommitteeFacts(
     eventsEver: Math.max(eventsEver ?? 0, events.length),
     members: knownMembers ?? members?.length ?? 1,
     invites: invites?.length ?? 0,
+    websiteLinked: Boolean(linked),
     details: {
       postcode: mandir.postcode,
       website: mandir.website,

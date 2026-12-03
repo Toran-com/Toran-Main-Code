@@ -49,6 +49,7 @@ import {
   formatDays,
   formatEventStart,
   londonDate,
+  websiteLabel,
 } from "@/lib/format";
 import { NOTICE_MAX, NOTICE_PICKS } from "@/lib/notices";
 import { describeRule } from "@/lib/recurrence";
@@ -411,6 +412,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
     ),
     members: members?.length ?? 1,
     invites: invites?.length ?? 0,
+    websiteLinked: Boolean(connection),
     details: mandir,
   };
 
@@ -996,6 +998,12 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
               ))}
             </section>
           )}
+          {!connection && mandir.website && (
+            <LinkWebsiteFirst
+              website={mandir.website}
+              readsPosters={posterReadingOn()}
+            />
+          )}
           <AddEvents
             ways={ways}
             open={addOpen}
@@ -1132,7 +1140,8 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
               )}
             </div>
           )}
-          <CommitteeTodo facts={facts} />
+          {/* Linking the website has its own card above, until it's done. */}
+          <CommitteeTodo facts={facts} hide={connection ? [] : ["website"]} />
 
           {posters.length > 0 && (
             <section
@@ -2118,5 +2127,69 @@ function EventButton({
     <button type="submit" name="intent" value={intent} className={menuRowClass}>
       {children}
     </button>
+  );
+}
+
+// The first thing a committee sees until it has linked its website: what
+// Toran does with it, and why that's safe, then one button that opens
+// "Connect your website" (decision 0032).
+function LinkWebsiteFirst({
+  website,
+  readsPosters,
+}: {
+  website: string;
+  readsPosters: boolean;
+}) {
+  const host = websiteLabel(website);
+  const promises = [
+    "It only reads the pages anyone can see. No passwords, and nothing on your website changes.",
+    `To start with, the events it finds wait here for you to check. Once Toran has read ${TRUST_TO_EARN} in a row just right, it adds them by itself.`,
+    ...(readsPosters
+      ? [
+          "Posters and patrikas on your website are read too. What passes Toran's checks goes straight on, listed here under “Posted by Toran” for you to fix or take down.",
+        ]
+      : []),
+    "You can stop it at any time.",
+  ];
+
+  return (
+    <section
+      aria-labelledby="link-website"
+      className="border-peacock bg-peacock/5 flex flex-col gap-3 rounded-3xl border-2 p-5"
+    >
+      <p className="text-peacock text-base font-bold tracking-wide uppercase">
+        Start here
+      </p>
+      <h2 id="link-website" className="text-xl font-bold sm:text-2xl">
+        Link your website
+      </h2>
+      <p>
+        Toran reads <span className="font-semibold">{host}</span> every night
+        and adds your events here, so nobody has to type them in twice.
+      </p>
+      <ul className="flex flex-col gap-2">
+        {promises.map((line) => (
+          <li key={line} className="flex items-start gap-2">
+            <span aria-hidden="true" className="text-leaf-ink font-bold">
+              ✓
+            </span>
+            <span>{line}</span>
+          </li>
+        ))}
+      </ul>
+      <a
+        href="#connect-website"
+        className={`${buttonClass} text-center no-underline`}
+      >
+        Link {host}
+      </a>
+      <p className="text-muted text-base">
+        Not your website?{" "}
+        <a href="#details" className="text-peacock font-semibold underline">
+          Change it in your details
+        </a>
+        .
+      </p>
+    </section>
   );
 }

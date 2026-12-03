@@ -37,6 +37,9 @@ export type CommitteeFacts = {
   eventsEver: number;
   members: number;
   invites: number;
+  // Whether the committee has linked its website, for Toran to read every
+  // night (decision 0032).
+  websiteLinked: boolean;
   details: {
     postcode: string | null;
     website: string | null;
@@ -72,6 +75,20 @@ const plural = (n: number, one: string, many: string) =>
 
 export function setupSteps(f: CommitteeFacts): SetupStep[] {
   return [
+    // First, when the mandir has a website: Toran then keeps the page up to
+    // date by itself, so the rest needs less doing.
+    ...(f.details.website
+      ? [
+          {
+            key: "website",
+            title: "Link your website",
+            detail:
+              "Toran reads it every night and adds your events here, so nobody types them twice.",
+            href: "#connect-website",
+            done: f.websiteLinked,
+          },
+        ]
+      : []),
     {
       key: "details",
       title: "Check your mandir's details",
