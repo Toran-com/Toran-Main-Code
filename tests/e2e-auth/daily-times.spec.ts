@@ -41,8 +41,11 @@ const read: typeof readDailyTimes = async () => ({
 
 const env = { ANTHROPIC_API_KEY: "test-only" };
 
+// What the fake reads cost is counted like a real one; it's taken off
+// again, so it doesn't change other tests' sums of the month's spending.
 function reset() {
-  sql(`update public.mandirs set website = case slug when '${SLUG}' then '${SITE}' else '${OTHER_SITE}' end,
+  sql(`delete from public.ai_spend where job = 'daily_times';
+    update public.mandirs set website = case slug when '${SLUG}' then '${SITE}' else '${OTHER_SITE}' end,
       opening_hours = null, aarti_times = null, times_from = null, times_url = null,
       times_hash = null, times_checked_at = null, status = 'claimed'
     where slug in ('${SLUG}', '${OTHER}');
@@ -93,6 +96,7 @@ test("a mandir's times come from its website, until the committee changes them",
       sql(`select count(*) from public.ai_spend where job = 'daily_times'`),
     ),
   ).toBeGreaterThan(0);
+  sql(`delete from public.ai_spend where job = 'daily_times'`);
 
   // The same words again aren't read again.
   let reads = 0;
