@@ -64,7 +64,10 @@ jobs:
   login:
     name: Login flow
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The tests take about 12 minutes; the rest leaves room for Ubuntu's
+    # package mirror, which can take 13 minutes to send the browser's
+    # system packages.
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
 

@@ -19,7 +19,9 @@ jobs:
   checks:
     name: Checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Room for Ubuntu's package mirror, which can take 13 minutes to send
+    # the browser's system packages.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
 
