@@ -167,7 +167,9 @@ function FestivalCard({ date }: { date: FestivalDate }) {
         date={date.starts_on}
         label={formatDateRange(date.starts_on, date.ends_on)}
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      {/* A long word (a festival's name in Tamil, at the largest text)
+          wraps, rather than widening the page. */}
+      <div className="flex min-w-0 flex-1 flex-col gap-1 break-words">
         <h3 className="text-xl leading-snug font-semibold">
           {festival ? (
             <Link
