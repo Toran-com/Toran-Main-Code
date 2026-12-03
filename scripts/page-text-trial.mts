@@ -45,7 +45,9 @@ for (const site of sites) {
       );
       if (read.ok) {
         for (const e of read.events) {
-          console.log(`      ${e.date} ${e.time || "all day"} ${e.title}`);
+          console.log(
+            `      ${e.date}${e.until ? ` to ${e.until} daily` : ""} ${e.time || "all day"} ${e.title}${e.notes?.yearWritten === false ? " (year worked out)" : ""}`,
+          );
         }
       }
     }

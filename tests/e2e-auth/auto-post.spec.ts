@@ -235,3 +235,56 @@ test("a committee sees what Toran posted, and takes one down", async ({
   sql(`delete from public.mandir_admins where mandir_id = '${id}'`);
   sql(`update public.mandirs set status = 'listed' where id = '${id}'`);
 });
+
+test("an event held every day goes live as one, and a guessed year waits", async () => {
+  const db = createRobotClient();
+  expect(db, "needs SUPABASE_SECRET_KEY").not.toBeNull();
+  const slug =
+    "huddersfield-hindu-temple-hindu-society-of-kirklees-and-calderdale";
+  const id = clear(slug, "E2E Range");
+  const first = sundayAfter(10);
+  const last = new Date(Date.parse(`${first}T12:00:00Z`) + 8 * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+
+  const result = await queueRead(
+    db!,
+    id,
+    "email",
+    [
+      // Nine evenings of katha, read as one (lib/poster-reader.ts).
+      read("E2E Range Bhagwat saptah", {
+        time: "18:00",
+        repeat: "daily",
+        until: last,
+        notes: { weekday: "Sunday" },
+      }),
+      // No year on the poster, and most of a year away.
+      read("E2E Range Bhajan", {
+        date: sundayAfter(330),
+        time: "19:00",
+        notes: { yearWritten: false },
+      }),
+    ],
+    "",
+    { env: {} },
+  );
+  expect(result.posted.map((e) => e.title)).toEqual([
+    "E2E Range Bhagwat saptah",
+  ]);
+  // One event, on each of its nine days.
+  expect(
+    sql(
+      `select count(*) from public.events e
+         join public.event_occurrences o on o.event_id = e.id
+         where e.title = 'E2E Range Bhagwat saptah' and e.status = 'published'`,
+    ),
+  ).toBe("9");
+  expect(
+    sql(
+      `select array_to_string(wait_reasons, ',') from public.event_claims
+         where mandir_id = '${id}' and proposed->>'title' = 'E2E Range Bhajan'`,
+    ),
+  ).toBe("year");
+  clear(slug, "E2E Range");
+});

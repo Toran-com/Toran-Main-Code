@@ -72,6 +72,8 @@ const SCHEMA = {
           title: { type: "string" },
           title_gu: { type: "string" },
           date: { type: "string" },
+          end_date: { type: "string" },
+          year_written: { type: "boolean" },
           time: { type: "string" },
           summary: { type: "string" },
           summary_gu: { type: "string" },
@@ -83,6 +85,8 @@ const SCHEMA = {
           "title",
           "title_gu",
           "date",
+          "end_date",
+          "year_written",
           "time",
           "summary",
           "summary_gu",
@@ -101,10 +105,12 @@ const SCHEMA = {
 function instructions(mandir: string, today: string, lessons = ""): string {
   return `You read posters, patrikas (programmes), messages (often forwarded on WhatsApp) and the words on their own web pages from Hindu mandirs in the UK and list the events in them for Toran, a site where families find what's on at mandirs. This one is from ${mandir}. Today is ${today}.
 
-List every event on it that has a date, one entry per event and day. For each:
+List every event on it that has a date, one entry per event. An event held every day across a range of dates ("Thirupaavai, 16 Dec to 13 Jan", "Navratri garba, nine nights from 3 October") is one entry, from its first day to its last; separate events on different days are separate entries. For each:
 - title: a short English name for the event, as families would say it (at most 80 characters). If the poster is only in Gujarati or Hindi, translate the name.
 - title_gu: the name in Gujarati script if the poster gives one, otherwise "".
-- date: YYYY-MM-DD. If the poster gives no year, use the next time that date comes on or after today.
+- date: YYYY-MM-DD, its first day. If the poster gives no year, use the next time that date comes on or after today; but if that would be more than about nine months away, it's most likely an event that has already happened this year, so leave it out.
+- end_date: YYYY-MM-DD, its last day, for an event held every day across a range of dates; otherwise "".
+- year_written: true if the year is written with its date (or clearly for the whole poster or page), false if you had to work the year out.
 - time: the start time, 24-hour HH:MM, or "" if it's all day or no time is given.
 - summary: one or two plain English sentences on what happens (at most 250 characters), or "".
 - summary_gu: the same in Gujarati if the poster has Gujarati text about it, otherwise "".
@@ -134,14 +140,21 @@ export function toEventInputs(raw: unknown, today: string): ReadEvent[] {
     }
     const summary = text(r.summary, 280);
     const kind = text(r.kind, 20);
+    // Held every day to a last day within the next two months: one event,
+    // daily until then.
+    const end = text(r.end_date, 10);
+    const runs =
+      /^\d{4}-\d{2}-\d{2}$/.test(end) &&
+      end > date &&
+      end <= addDays(date, MAX_RUN_DAYS);
     return [
       {
         title,
         date,
         time: /^([01]\d|2[0-3]):[0-5]\d$/.test(time) ? time : "",
         summary,
-        repeat: "none",
-        until: "",
+        repeat: runs ? "daily" : "none",
+        until: runs ? end : "",
         title_gu: text(r.title_gu, 120),
         summary_gu: text(r.summary_gu, 280),
         kind: isEventKind(kind) ? kind : guessKind(`${title} ${summary}`),
@@ -157,10 +170,79 @@ function notesOf(r: Record<string, unknown>): { notes?: ReadNotes } {
     typeof r.weekday === "string" ? r.weekday.trim().slice(0, 20) : "";
   const notice =
     r.notice === "cancelled" || r.notice === "changed" ? r.notice : undefined;
-  if (!weekday && !notice) return {};
+  // Only when the AI said it worked the year out itself.
+  const guessedYear = r.year_written === false;
+  if (!weekday && !notice && !guessedYear) return {};
   return {
-    notes: { ...(weekday && { weekday }), ...(notice && { notice }) },
+    notes: {
+      ...(weekday && { weekday }),
+      ...(notice && { notice }),
+      ...(guessedYear && { yearWritten: false }),
+    },
   };
+}
+
+// The longest run of days read as one event held every day.
+export const MAX_RUN_DAYS = 60;
+
+const addDays = (date: string, n: number) =>
+  new Date(Date.parse(`${date}T12:00:00Z`) + n * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+
+// The same event read once for each of several days in a row (the same
+// name, at the same time), as the AI sometimes still does: one event held
+// every day instead, so the committee checks one thing, not one a day.
+// Three days or more; two in a row are often two events.
+export function joinRuns(events: ReadEvent[]): ReadEvent[] {
+  const key = (e: ReadEvent) => `${e.title.trim().toLowerCase()}|${e.time}`;
+  // Each kept event, with where it was first read, to keep the order.
+  const out: { at: number; event: ReadEvent }[] = [];
+  const groups = new Map<string, { at: number; event: ReadEvent }[]>();
+  events.forEach((event, at) => {
+    if (event.repeat !== "none") out.push({ at, event });
+    else
+      groups.set(key(event), [
+        ...(groups.get(key(event)) ?? []),
+        { at, event },
+      ]);
+  });
+  for (const group of groups.values()) {
+    const days = [...group].sort((a, b) =>
+      a.event.date.localeCompare(b.event.date),
+    );
+    let run: typeof days = [];
+    const flush = () => {
+      if (run.length >= 3) {
+        out.push({
+          at: run[0].at,
+          event: {
+            ...run[0].event,
+            repeat: "daily",
+            until: run.at(-1)!.event.date,
+          },
+        });
+      } else {
+        out.push(...run);
+      }
+      run = [];
+    };
+    for (const day of days) {
+      const last = run.at(-1);
+      // The same day twice is one.
+      if (last && day.event.date === last.event.date) continue;
+      if (
+        last &&
+        (day.event.date !== addDays(last.event.date, 1) ||
+          day.event.date > addDays(run[0].event.date, MAX_RUN_DAYS))
+      ) {
+        flush();
+      }
+      run.push(day);
+    }
+    flush();
+  }
+  return out.sort((a, b) => a.at - b.at).map((o) => o.event);
 }
 
 export async function readPoster(
@@ -275,7 +357,7 @@ async function read(
   try {
     return {
       ok: true,
-      events: toEventInputs(JSON.parse(answer.text), context.today),
+      events: joinRuns(toEventInputs(JSON.parse(answer.text), context.today)),
       ...used,
     };
   } catch {
