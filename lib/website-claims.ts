@@ -185,6 +185,8 @@ export function publicLink(link: string, calendarUrl: string): string | null {
   if (link === calendarUrl || /\.ics(\?|$)/i.test(parsed.pathname)) return null;
   if (
     parsed.hostname === "calendar.google.com" ||
+    (parsed.hostname === "www.google.com" &&
+      parsed.pathname.startsWith("/calendar/")) ||
     /(^|\.)outlook\.(live|office|office365)\.com$/.test(parsed.hostname)
   ) {
     return null;

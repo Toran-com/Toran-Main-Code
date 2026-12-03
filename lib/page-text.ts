@@ -18,7 +18,13 @@ export const PAGES_PER_SITE = 3;
 // The parts of a page that are the same on every page (menus, headers,
 // footers) or aren't words at all.
 const NOT_CONTENT =
-  /<(nav|header|footer|noscript|svg|template|form|select)\b[\s\S]*?<\/\1\s*>/gi;
+  /<(nav|header|footer|noscript|svg|template|select)\b[\s\S]*?<\/\1\s*>/gi;
+
+// Forms (a search box, a contact form) aren't content either; but some
+// sites put the whole page in one form (ASP.NET does), so a form with a
+// lot of words in it is kept.
+const FORM = /<form\b[\s\S]*?<\/form\s*>/gi;
+const FORM_WORDS = 400;
 
 // UK phone numbers written any of the usual ways, and email addresses.
 const PHONE = /(?:\+44\s?\(?0?\)?\s?|\b0)(?:\d[\s-]?){9,10}\b/g;
@@ -41,10 +47,12 @@ export function withoutContacts(text: string): string {
 // no contact details, cut to a size worth sending.
 export function pageWords(html: string): string {
   const body = /<body\b[^>]*>([\s\S]*)<\/body\s*>/i.exec(html)?.[1] ?? html;
-  return withoutContacts(plainText(body.replace(NOT_CONTENT, " "))).slice(
-    0,
-    MAX_PAGE_CHARS,
-  );
+  const content = body
+    .replace(NOT_CONTENT, " ")
+    .replace(FORM, (form) =>
+      plainText(form).length > FORM_WORDS ? form : " ",
+    );
+  return withoutContacts(plainText(content)).slice(0, MAX_PAGE_CHARS);
 }
 
 // A fingerprint of a page's words: the same words, the same fingerprint.

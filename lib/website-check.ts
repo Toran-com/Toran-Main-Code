@@ -16,7 +16,7 @@ import {
   type FoundDocument,
   type FoundEvent,
   hasEventsFeed,
-  mentionsDates,
+  writesEventsOut,
   patrikaLinks,
   type Platform,
   platformOf,
@@ -340,7 +340,7 @@ export async function checkWebsite(
   };
   found.push(...fromPage(first.text, first.url));
   const platform = platformOf(first.text);
-  let writtenOut = mentionsDates(first.text);
+  let writtenOut = writesEventsOut(first.text);
   // Pages that write dates out for people, to read with AI if nothing else
   // can be read.
   const dated: { url: string; html: string }[] = writtenOut
@@ -385,7 +385,7 @@ export async function checkWebsite(
     if (!result) continue;
     read.pages++;
     found.push(...fromPage(result.text, result.url));
-    if (mentionsDates(result.text)) {
+    if (writesEventsOut(result.text)) {
       writtenOut = true;
       dated.push({ url: result.url, html: result.text });
     }
