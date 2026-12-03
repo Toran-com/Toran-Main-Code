@@ -837,6 +837,19 @@ on a few of those websites: it reads them with each model and prints what
 each found and what it cost (under £2 for eight sites). Then set
 `PAGE_TEXT_MODEL` in Vercel to the cheapest model that got them all right.
 
+### Daily times from mandirs' websites
+
+Each night Toran looks at a dozen listed mandirs' websites, connected or
+not, for their opening and aarti times, and puts what passes its checks on
+the mandir's page by itself, with the aartis in What's on
+(`lib/daily-times.ts`, decision 0040). It only fills a page with no times,
+or times it took from the website before: once a person changes them,
+they're theirs. The job is `/api/cron/times` (vercel.json, 03:25 UTC); its
+runs show in `job_runs` as `times`, and what each read cost in `ai_spend`
+as `daily_times`, under the same monthly limit as page reading. It needs
+`ANTHROPIC_API_KEY`. Where each mandir's times came from is in
+`mandirs.times_from` and `times_url`.
+
 Under "For web developers" on the same card, a committee can make a key
 for its own system instead, with the instructions at
 `/for-mandirs/events-api`. Keys (hashes only) are in `mandir_api_keys`,

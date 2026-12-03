@@ -26,6 +26,7 @@ import {
   wixEventPages,
 } from "@/lib/website-events";
 import { PAGES_PER_SITE, pageWords } from "@/lib/page-text";
+import { timesExcerpt, timesLinks, timesText } from "@/lib/daily-times";
 import { siteUrl } from "@/lib/site";
 
 // Reads a mandir's own website for events it publishes in standard forms
@@ -451,6 +452,41 @@ export async function checkWebsite(
           .slice(0, PAGES_PER_SITE),
     notes: describe(platform, read, events.length, writtenOut, documents.size),
   };
+}
+
+// The words a mandir's website gives about its regular times (decision
+// 0040): its home page and up to two pages that look like they give them
+// ("Timings", "Darshan"), each cut to the parts around words like "aarti"
+// and "darshan". As polite and careful as a check: robots.txt, public
+// addresses only, a few seconds a page. Null when the site can't be read.
+export async function fetchTimesPages(
+  website: string,
+): Promise<{ url: string; words: string }[] | null> {
+  let home: URL;
+  try {
+    home = new URL(website);
+  } catch {
+    return null;
+  }
+  const deadline = Date.now() + SITE_BUDGET_MS;
+  const robots = await fetchText(`${home.origin}/robots.txt`);
+  const allowed = (url: string) =>
+    !robots || robotsAllows(robots.text, new URL(url).pathname, AGENT);
+  if (!allowed(home.toString())) return null;
+  const first = await fetchText(home.toString());
+  if (!first) return null;
+  const pages = [{ url: first.url, html: first.text }];
+  for (const link of timesLinks(first.text, first.url).filter(allowed)) {
+    if (Date.now() >= deadline) break;
+    const page = await fetchText(link);
+    // Two links can lead to one page.
+    if (page && !pages.some((p) => p.url === page.url)) {
+      pages.push({ url: page.url, html: page.text });
+    }
+  }
+  return pages
+    .map((p) => ({ url: p.url, words: timesExcerpt(timesText(p.html)) }))
+    .filter((p) => p.words.length > 0);
 }
 
 // Reads a mandir's own events calendar, at the address its committee gave

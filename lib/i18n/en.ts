@@ -343,6 +343,7 @@ export const en = {
   "hours.closed": "Closed",
   "hours.aartis": "Aarti times",
   "hours.festivals": "Times can be different on festival days.",
+  "hours.fromWebsite": "Taken from the mandir's own website.",
 
   "event.repeats": "Repeats",
   "event.whenAt": "{when} at {name}, {town}.",

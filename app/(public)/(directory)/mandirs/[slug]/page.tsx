@@ -220,6 +220,7 @@ export default async function MandirPage({
           <OpeningTimes
             hours={mandir.opening_hours}
             aartis={mandir.aarti_times}
+            fromWebsite={mandir.times_from === "website"}
           />
           <VisitingInfo
             facilities={mandir.facilities}
