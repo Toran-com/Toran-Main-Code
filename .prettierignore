@@ -9,3 +9,7 @@ lib/database.types.ts
 
 # Saved websites and answers for the accuracy test set, written by scripts.
 tests/fixtures/accuracy/
+
+# What the AI read, replayed on every change, and the decisions made from
+# it: written by the replay test (pnpm vitest run -u).
+tests/fixtures/page-reads/

@@ -1,0 +1,1340 @@
+{
+ "_about": "What Toran's page reader (Claude Opus 5.5) read from 54 pages of 31 mandir websites on 2 December 2026, in the model comparison (decision 0037): each event's name, date and time as it printed them. Replayed by tests/unit/page-read-replay.test.ts through Toran's own checks, with no AI call. Event data only: no names, contact details or page words.",
+ "read_on": "2026-12-02",
+ "model": "claude-opus-5-5",
+ "festivals": [
+  {
+   "name": "Navratri",
+   "starts_on": "2026-10-11",
+   "ends_on": "2026-10-19"
+  },
+  {
+   "name": "Dussehra",
+   "starts_on": "2026-10-20",
+   "ends_on": "2026-10-20"
+  },
+  {
+   "name": "Sharad Purnima",
+   "starts_on": "2026-10-25",
+   "ends_on": "2026-10-25"
+  },
+  {
+   "name": "Dhanteras",
+   "starts_on": "2026-11-06",
+   "ends_on": "2026-11-06"
+  },
+  {
+   "name": "Diwali",
+   "starts_on": "2026-11-08",
+   "ends_on": "2026-11-08"
+  },
+  {
+   "name": "Annakut and New Year",
+   "starts_on": "2026-11-10",
+   "ends_on": "2026-11-10"
+  },
+  {
+   "name": "Bhai Dooj",
+   "starts_on": "2026-11-10",
+   "ends_on": "2026-11-10"
+  },
+  {
+   "name": "Labh Pancham",
+   "starts_on": "2026-11-14",
+   "ends_on": "2026-11-14"
+  },
+  {
+   "name": "Dev Diwali",
+   "starts_on": "2026-11-24",
+   "ends_on": "2026-11-24"
+  },
+  {
+   "name": "Uttarayan (Makar Sankranti)",
+   "starts_on": "2027-01-14",
+   "ends_on": "2027-01-14"
+  },
+  {
+   "name": "Vasant Panchami",
+   "starts_on": "2027-02-11",
+   "ends_on": "2027-02-11"
+  },
+  {
+   "name": "Maha Shivaratri",
+   "starts_on": "2027-03-06",
+   "ends_on": "2027-03-06"
+  },
+  {
+   "name": "Holika Dahan",
+   "starts_on": "2027-03-21",
+   "ends_on": "2027-03-21"
+  },
+  {
+   "name": "Holi",
+   "starts_on": "2027-03-22",
+   "ends_on": "2027-03-22"
+  },
+  {
+   "name": "Ram Navami",
+   "starts_on": "2027-04-15",
+   "ends_on": "2027-04-15"
+  },
+  {
+   "name": "Hanuman Jayanti",
+   "starts_on": "2027-04-20",
+   "ends_on": "2027-04-20"
+  },
+  {
+   "name": "Guru Purnima",
+   "starts_on": "2027-07-18",
+   "ends_on": "2027-07-18"
+  },
+  {
+   "name": "Raksha Bandhan",
+   "starts_on": "2027-08-17",
+   "ends_on": "2027-08-17"
+  },
+  {
+   "name": "Janmashtami",
+   "starts_on": "2027-08-25",
+   "ends_on": "2027-08-25"
+  },
+  {
+   "name": "Ganesh Chaturthi",
+   "starts_on": "2027-09-03",
+   "ends_on": "2027-09-03"
+  },
+  {
+   "name": "Navratri",
+   "starts_on": "2027-09-30",
+   "ends_on": "2027-10-08"
+  },
+  {
+   "name": "Dussehra",
+   "starts_on": "2027-10-09",
+   "ends_on": "2027-10-09"
+  },
+  {
+   "name": "Sharad Purnima",
+   "starts_on": "2027-10-14",
+   "ends_on": "2027-10-14"
+  },
+  {
+   "name": "Dhanteras",
+   "starts_on": "2027-10-27",
+   "ends_on": "2027-10-27"
+  },
+  {
+   "name": "Diwali",
+   "starts_on": "2027-10-29",
+   "ends_on": "2027-10-29"
+  },
+  {
+   "name": "Annakut and New Year",
+   "starts_on": "2027-10-30",
+   "ends_on": "2027-10-30"
+  },
+  {
+   "name": "Bhai Dooj",
+   "starts_on": "2027-10-31",
+   "ends_on": "2027-10-31"
+  }
+ ],
+ "pages": [
+  {
+   "url": "https://www.salangpurdhamleicester.org.uk/",
+   "events": [
+    {
+     "title": "Gita Jayanti Utsav",
+     "date": "2026-12-20",
+     "time": ""
+    }
+   ]
+  },
+  {
+   "url": "https://www.salangpurdhamleicester.org.uk/events/",
+   "events": []
+  },
+  {
+   "url": "https://www.salangpurdhamleicester.org.uk/past-events/",
+   "events": []
+  },
+  {
+   "url": "https://www.shreehindutemple.net/",
+   "events": []
+  },
+  {
+   "url": "https://www.shreehindutemple.net/youth-activities/",
+   "events": []
+  },
+  {
+   "url": "https://www.shreehindutemple.net/hinduism/festivals-list-2026/",
+   "events": []
+  },
+  {
+   "url": "https://shreeshaktimandir.org.uk/",
+   "events": []
+  },
+  {
+   "url": "https://www.swaminarayan.faith/news-and-events",
+   "events": []
+  },
+  {
+   "url": "https://www.swaminarayan.faith/news-and-events/events",
+   "events": []
+  },
+  {
+   "url": "https://www.hindutemple.org.uk/",
+   "events": [
+    {
+     "title": "Tabla Classes",
+     "date": "2026-12-27",
+     "time": "09:30"
+    },
+    {
+     "title": "Yoga",
+     "date": "2027-01-01",
+     "time": "18:30"
+    },
+    {
+     "title": "Ekadashi",
+     "date": "2027-03-01",
+     "time": ""
+    },
+    {
+     "title": "Badminton Club",
+     "date": "2027-12-31",
+     "time": "18:30"
+    }
+   ]
+  },
+  {
+   "url": "https://www.hindutemple.org.uk/events-bookings",
+   "events": [
+    {
+     "title": "Tabla Classes (Every Sunday)",
+     "date": "2026-12-27",
+     "time": "09:30"
+    },
+    {
+     "title": "Yoga (Every Wednesday)",
+     "date": "2027-01-01",
+     "time": "18:30"
+    },
+    {
+     "title": "Ekadashi",
+     "date": "2027-03-01",
+     "time": ""
+    },
+    {
+     "title": "Badminton Club (Every Tuesday)",
+     "date": "2027-12-31",
+     "time": "18:30"
+    }
+   ]
+  },
+  {
+   "url": "https://www.hindutemple.org.uk/events-bookings/tabla-classes-every-sunday-morning-9-30-am",
+   "events": [
+    {
+     "title": "Tabla Classes",
+     "date": "2026-12-27",
+     "time": "09:30"
+    },
+    {
+     "title": "Tabla Classes",
+     "date": "2027-01-03",
+     "time": "09:30"
+    },
+    {
+     "title": "Tabla Classes",
+     "date": "2027-01-10",
+     "time": "09:30"
+    },
+    {
+     "title": "Tabla Classes",
+     "date": "2027-01-17",
+     "time": "09:30"
+    },
+    {
+     "title": "Tabla Classes",
+     "date": "2027-01-24",
+     "time": "09:30"
+    },
+    {
+     "title": "Tabla Classes",
+     "date": "2027-01-31",
+     "time": "09:30"
+    }
+   ]
+  },
+  {
+   "url": "https://wdha.co.uk/",
+   "events": []
+  },
+  {
+   "url": "https://wdha.co.uk/calendar/",
+   "events": []
+  },
+  {
+   "url": "https://chelmsfordhindusociety.org/events/",
+   "events": []
+  },
+  {
+   "url": "https://www.cspt.org.uk/",
+   "events": [
+    {
+     "title": "Utpanna Ekadashi",
+     "date": "2026-12-04",
+     "time": ""
+    },
+    {
+     "title": "Ravi Pradosham",
+     "date": "2026-12-06",
+     "time": ""
+    },
+    {
+     "title": "4th Karthika Somavaram",
+     "date": "2026-12-07",
+     "time": "18:00"
+    },
+    {
+     "title": "Masik Shivaratri",
+     "date": "2026-12-07",
+     "time": ""
+    },
+    {
+     "title": "Karthika Masam Ends (Karthika Amavasya)",
+     "date": "2026-12-08",
+     "time": "18:00"
+    },
+    {
+     "title": "Sashti",
+     "date": "2026-12-14",
+     "time": ""
+    },
+    {
+     "title": "Margazhi Month Begins",
+     "date": "2026-12-16",
+     "time": ""
+    },
+    {
+     "title": "Vaikunta Ekadashi – Sorgavasal Thirappu",
+     "date": "2026-12-20",
+     "time": ""
+    },
+    {
+     "title": "Soma Pradosham",
+     "date": "2026-12-21",
+     "time": ""
+    },
+    {
+     "title": "Karthigai",
+     "date": "2026-12-21",
+     "time": ""
+    },
+    {
+     "title": "Pournami",
+     "date": "2026-12-23",
+     "time": ""
+    },
+    {
+     "title": "Arudra Darshan",
+     "date": "2026-12-24",
+     "time": ""
+    },
+    {
+     "title": "Ramanuja Thirunakshatram",
+     "date": "2026-12-24",
+     "time": ""
+    },
+    {
+     "title": "Sri Ayyappa Irumudi Puja",
+     "date": "2026-12-26",
+     "time": "18:00"
+    },
+    {
+     "title": "Sangada Hara Chathurti",
+     "date": "2026-12-26",
+     "time": ""
+    }
+   ]
+  },
+  {
+   "url": "https://www.cspt.org.uk/festivals-sacred-celebrations/",
+   "events": []
+  },
+  {
+   "url": "https://www.cspt.org.uk/upcoming-events/",
+   "events": [
+    {
+     "title": "Utpanna Ekadashi",
+     "date": "2026-12-04",
+     "time": ""
+    },
+    {
+     "title": "Ravi Pradosham",
+     "date": "2026-12-06",
+     "time": ""
+    },
+    {
+     "title": "Masik Shivaratri",
+     "date": "2026-12-07",
+     "time": ""
+    },
+    {
+     "title": "Amavasai",
+     "date": "2026-12-08",
+     "time": ""
+    },
+    {
+     "title": "Sashti",
+     "date": "2026-12-14",
+     "time": ""
+    },
+    {
+     "title": "Margazhi Month Begins",
+     "date": "2026-12-16",
+     "time": ""
+    },
+    {
+     "title": "Vaikunta Ekadashi",
+     "date": "2026-12-20",
+     "time": ""
+    },
+    {
+     "title": "Sorgavasal Thirappu",
+     "date": "2026-12-20",
+     "time": ""
+    },
+    {
+     "title": "Soma Pradosham",
+     "date": "2026-12-21",
+     "time": ""
+    },
+    {
+     "title": "Karthigai",
+     "date": "2026-12-21",
+     "time": ""
+    },
+    {
+     "title": "Pournami",
+     "date": "2026-12-23",
+     "time": ""
+    },
+    {
+     "title": "Arudra Darshan",
+     "date": "2026-12-24",
+     "time": ""
+    },
+    {
+     "title": "Ramanuja Thirunakshatram",
+     "date": "2026-12-24",
+     "time": ""
+    },
+    {
+     "title": "Sangada Hara Chathurti",
+     "date": "2026-12-26",
+     "time": ""
+    },
+    {
+     "title": "Irumudi Puja",
+     "date": "2026-12-26",
+     "time": ""
+    }
+   ]
+  },
+  {
+   "url": "https://www.srimahalakshmitemple.net/",
+   "events": [
+    {
+     "title": "Krishna Ekadasi",
+     "date": "2026-12-04",
+     "time": ""
+    },
+    {
+     "title": "Swathi Nakshatram",
+     "date": "2026-12-05",
+     "time": ""
+    },
+    {
+     "title": "Sri Satyanarayana Pooja (Group)",
+     "date": "2026-12-06",
+     "time": "10:00"
+    },
+    {
+     "title": "Krishna Pradosham",
+     "date": "2026-12-06",
+     "time": "17:30"
+    },
+    {
+     "title": "Sri Rudra Homam & Abhisegam (Group)",
+     "date": "2026-12-07",
+     "time": "10:00"
+    },
+    {
+     "title": "Karthigai 3rd Somavaaram 108 Sangabhisegam",
+     "date": "2026-12-07",
+     "time": "18:00"
+    }
+   ]
+  },
+  {
+   "url": "https://www.srimahalakshmitemple.net/UpcomingEvents.cshtml",
+   "events": [
+    {
+     "title": "Krishna Ekadasi",
+     "date": "2026-12-04",
+     "time": ""
+    },
+    {
+     "title": "Swathi Nakshatram",
+     "date": "2026-12-05",
+     "time": ""
+    },
+    {
+     "title": "Sri Satyanarayana Pooja (Group)",
+     "date": "2026-12-06",
+     "time": "10:00"
+    },
+    {
+     "title": "Krishna Pradosham",
+     "date": "2026-12-06",
+     "time": "17:30"
+    },
+    {
+     "title": "Sri Rudra Homam & Abhisegam (Group)",
+     "date": "2026-12-07",
+     "time": "10:00"
+    },
+    {
+     "title": "Karthigai 3rd Somavaaram 108 Sangabhisegam",
+     "date": "2026-12-07",
+     "time": "18:00"
+    },
+    {
+     "title": "Amavasai",
+     "date": "2026-12-08",
+     "time": ""
+    },
+    {
+     "title": "Moolam",
+     "date": "2026-12-10",
+     "time": ""
+    },
+    {
+     "title": "Sukla Chaturthi",
+     "date": "2026-12-12",
+     "time": "08:30"
+    },
+    {
+     "title": "Viswaroopa Anjaneyar Abhisegam",
+     "date": "2026-12-12",
+     "time": "17:30"
+    },
+    {
+     "title": "Thiruvonam",
+     "date": "2026-12-13",
+     "time": ""
+    },
+    {
+     "title": "Sri Arupadai Murugan Abhisegam",
+     "date": "2026-12-13",
+     "time": "10:00"
+    },
+    {
+     "title": "Karthigai 4th Somavaaram 108 Sangabhisegam",
+     "date": "2026-12-14",
+     "time": "17:30"
+    },
+    {
+     "title": "Vinayagar Kadha Ends",
+     "date": "2026-12-15",
+     "time": ""
+    },
+    {
+     "title": "Thiruppavai Starts",
+     "date": "2026-12-15",
+     "time": ""
+    },
+    {
+     "title": "Dhanur Month Pooja Starts",
+     "date": "2026-12-16",
+     "time": ""
+    },
+    {
+     "title": "Vaikunta Ekadasi (Sukla Ekadasi)",
+     "date": "2026-12-20",
+     "time": ""
+    },
+    {
+     "title": "Sri Gayathri Homam & Abhisegam (Group)",
+     "date": "2026-12-20",
+     "time": "10:00"
+    },
+    {
+     "title": "Sukla Pradhosham",
+     "date": "2026-12-21",
+     "time": "17:30"
+    },
+    {
+     "title": "Pournami Sri Satyanarayana Pooja (Group)",
+     "date": "2026-12-23",
+     "time": "18:00"
+    },
+    {
+     "title": "Arudhra Dharisanam",
+     "date": "2026-12-24",
+     "time": "08:00"
+    },
+    {
+     "title": "Lakshmi Narayanar Maa Kappu",
+     "date": "2026-12-25",
+     "time": "18:00"
+    },
+    {
+     "title": "Lakshmi Narayanar Santhana Kappu",
+     "date": "2026-12-26",
+     "time": "18:00"
+    },
+    {
+     "title": "Vishnu Sahasranama Sri Suktha Homam & Annapaavaadai",
+     "date": "2026-12-27",
+     "time": "10:00"
+    },
+    {
+     "title": "Sankadahara Chathurthi",
+     "date": "2026-12-27",
+     "time": "17:30"
+    }
+   ]
+  },
+  {
+   "url": "https://jalarammandir.co.uk/",
+   "events": []
+  },
+  {
+   "url": "https://jalarammandir.co.uk/events/",
+   "events": []
+  },
+  {
+   "url": "https://sksst.org/",
+   "events": [
+    {
+     "title": "30th Patotsav celebrations",
+     "date": "2026-12-02",
+     "time": ""
+    },
+    {
+     "title": "Utpatti Ekadashi Vrat",
+     "date": "2026-12-04",
+     "time": ""
+    },
+    {
+     "title": "Mokshada Ekadashi Vrat",
+     "date": "2026-12-20",
+     "time": ""
+    },
+    {
+     "title": "Gita Jayanti",
+     "date": "2026-12-20",
+     "time": ""
+    }
+   ]
+  },
+  {
+   "url": "https://sksst.org/past-events",
+   "events": []
+  },
+  {
+   "url": "https://www.londonsrimurugan.org.uk/",
+   "events": []
+  },
+  {
+   "url": "https://www.londonsrimurugan.org.uk/events",
+   "events": []
+  },
+  {
+   "url": "https://londonmandir.baps.org/",
+   "events": []
+  },
+  {
+   "url": "https://iskcon.london/",
+   "events": [
+    {
+     "title": "Utpanna Ekadasi",
+     "date": "2026-12-04",
+     "time": ""
+    },
+    {
+     "title": "57th Anniversary of Sri Sri Radha-Londonisvara",
+     "date": "2026-12-15",
+     "time": "04:30"
+    },
+    {
+     "title": "Moksada Ekadasi",
+     "date": "2026-12-20",
+     "time": ""
+    },
+    {
+     "title": "Gita Jayanti",
+     "date": "2026-12-20",
+     "time": "04:30"
+    }
+   ]
+  },
+  {
+   "url": "https://stanmoretemple.com/events",
+   "events": []
+  },
+  {
+   "url": "https://stanmoretemple.com/events/mahamantra-dhun",
+   "events": []
+  },
+  {
+   "url": "https://stanmoretemple.com/events/grahan",
+   "events": [
+    {
+     "title": "Surya Grahan (Partial Solar Eclipse)",
+     "date": "2027-08-02",
+     "time": "09:03"
+    },
+    {
+     "title": "Chandra Grahan (Partial Lunar Eclipse)",
+     "date": "2028-01-12",
+     "time": "03:45"
+    },
+    {
+     "title": "Surya Grahan (Partial Solar Eclipse)",
+     "date": "2028-01-26",
+     "time": ""
+    },
+    {
+     "title": "Chandra Grahan (Total Lunar Eclipse)",
+     "date": "2028-12-31",
+     "time": ""
+    },
+    {
+     "title": "Chandra Grahan (Total Lunar Eclipse)",
+     "date": "2029-06-26",
+     "time": ""
+    },
+    {
+     "title": "Chandra Grahan (Total Lunar Eclipse)",
+     "date": "2029-12-20",
+     "time": ""
+    },
+    {
+     "title": "Surya Grahan (Partial Solar Eclipse)",
+     "date": "2030-06-01",
+     "time": "05:25"
+    }
+   ]
+  },
+  {
+   "url": "https://shreeghanapathy.co.uk/",
+   "events": [
+    {
+     "title": "Ekathasi",
+     "date": "2026-12-04",
+     "time": ""
+    },
+    {
+     "title": "Pirathosham",
+     "date": "2026-12-06",
+     "time": ""
+    },
+    {
+     "title": "Amavasai",
+     "date": "2026-12-08",
+     "time": ""
+    },
+    {
+     "title": "Chathurthi",
+     "date": "2026-12-12",
+     "time": "20:00"
+    },
+    {
+     "title": "Laksha Archanai Ends",
+     "date": "2026-12-14",
+     "time": ""
+    },
+    {
+     "title": "Vinayaka Shashti Viratham Ends",
+     "date": "2026-12-15",
+     "time": ""
+    },
+    {
+     "title": "Panchamuga Ghanapathy Festival",
+     "date": "2026-12-15",
+     "time": "10:00"
+    },
+    {
+     "title": "Thiruvembavai Starts",
+     "date": "2026-12-15",
+     "time": ""
+    },
+    {
+     "title": "Thiruvaasaga Muttrothal",
+     "date": "2026-12-19",
+     "time": ""
+    },
+    {
+     "title": "Sarva Vaikunda Eekathasi",
+     "date": "2026-12-20",
+     "time": "20:00"
+    },
+    {
+     "title": "Pancha Ganapati Festival: Day 1 – Yellow",
+     "date": "2026-12-21",
+     "time": ""
+    },
+    {
+     "title": "Karthigai",
+     "date": "2026-12-21",
+     "time": ""
+    },
+    {
+     "title": "Pirathosham",
+     "date": "2026-12-21",
+     "time": ""
+    },
+    {
+     "title": "Pancha Ganapati Festival: Day 2 – Blue",
+     "date": "2026-12-22",
+     "time": ""
+    },
+    {
+     "title": "Pooranai",
+     "date": "2026-12-23",
+     "time": ""
+    },
+    {
+     "title": "Pancha Ganapati Festival: Day 3 – Red",
+     "date": "2026-12-23",
+     "time": ""
+    },
+    {
+     "title": "Sathyanarayana Poojai",
+     "date": "2026-12-23",
+     "time": ""
+    },
+    {
+     "title": "Thiruvembavai Ends",
+     "date": "2026-12-24",
+     "time": ""
+    },
+    {
+     "title": "Pancha Ganapati Festival: Day 4 – Green",
+     "date": "2026-12-24",
+     "time": ""
+    },
+    {
+     "title": "Aarudra Tharshan",
+     "date": "2026-12-24",
+     "time": "07:00"
+    },
+    {
+     "title": "Pancha Ganapati Festival: Day 5 – Orange",
+     "date": "2026-12-25",
+     "time": ""
+    },
+    {
+     "title": "Sankadahara Chathurthi",
+     "date": "2026-12-26",
+     "time": ""
+    },
+    {
+     "title": "New Year's Eve",
+     "date": "2026-12-31",
+     "time": ""
+    }
+   ]
+  },
+  {
+   "url": "https://shreeghanapathy.co.uk/events/",
+   "events": [
+    {
+     "title": "Ekathasi",
+     "date": "2026-12-04",
+     "time": ""
+    },
+    {
+     "title": "Pirathosham",
+     "date": "2026-12-06",
+     "time": ""
+    },
+    {
+     "title": "Amavasai",
+     "date": "2026-12-08",
+     "time": ""
+    },
+    {
+     "title": "Chathurthi",
+     "date": "2026-12-12",
+     "time": "20:00"
+    },
+    {
+     "title": "Laksha Archanai Ends",
+     "date": "2026-12-14",
+     "time": ""
+    },
+    {
+     "title": "Vinayaka Shashti Viratham Ends",
+     "date": "2026-12-15",
+     "time": ""
+    },
+    {
+     "title": "Panchamuga Ghanapathy Festival",
+     "date": "2026-12-15",
+     "time": "10:00"
+    },
+    {
+     "title": "Thiruvembavai Starts",
+     "date": "2026-12-15",
+     "time": ""
+    },
+    {
+     "title": "Thiruvaasaga Muttrothal",
+     "date": "2026-12-19",
+     "time": ""
+    },
+    {
+     "title": "Sarva Vaikunda Eekathasi",
+     "date": "2026-12-20",
+     "time": "20:00"
+    },
+    {
+     "title": "Pancha Ganapati Festival: Day 1 – Yellow",
+     "date": "2026-12-21",
+     "time": ""
+    },
+    {
+     "title": "Karthigai",
+     "date": "2026-12-21",
+     "time": ""
+    },
+    {
+     "title": "Pirathosham",
+     "date": "2026-12-21",
+     "time": ""
+    },
+    {
+     "title": "Pancha Ganapati Festival: Day 2 – Blue",
+     "date": "2026-12-22",
+     "time": ""
+    },
+    {
+     "title": "Pooranai",
+     "date": "2026-12-23",
+     "time": ""
+    },
+    {
+     "title": "Pancha Ganapati Festival: Day 3 – Red",
+     "date": "2026-12-23",
+     "time": ""
+    },
+    {
+     "title": "Sathyanarayana Poojai",
+     "date": "2026-12-23",
+     "time": ""
+    },
+    {
+     "title": "Thiruvembavai Ends",
+     "date": "2026-12-24",
+     "time": ""
+    },
+    {
+     "title": "Pancha Ganapati Festival: Day 4 – Green",
+     "date": "2026-12-24",
+     "time": ""
+    },
+    {
+     "title": "Aarudra Tharshan",
+     "date": "2026-12-24",
+     "time": "07:00"
+    },
+    {
+     "title": "Pancha Ganapati Festival: Day 5 – Orange",
+     "date": "2026-12-25",
+     "time": ""
+    },
+    {
+     "title": "Sankadahara Chathurthi",
+     "date": "2026-12-26",
+     "time": ""
+    },
+    {
+     "title": "New Year's Eve",
+     "date": "2026-12-31",
+     "time": ""
+    }
+   ]
+  },
+  {
+   "url": "https://oldhammandir.faith/",
+   "events": [
+    {
+     "title": "Yuvak Mandal",
+     "date": "2026-12-03",
+     "time": "19:00"
+    },
+    {
+     "title": "Bal Mandal",
+     "date": "2026-12-03",
+     "time": "19:00"
+    },
+    {
+     "title": "Gujarati School",
+     "date": "2026-12-04",
+     "time": "18:30"
+    },
+    {
+     "title": "200 Pradakshinas Around the Mandir",
+     "date": "2026-12-05",
+     "time": ""
+    },
+    {
+     "title": "Vachnamrut Classes",
+     "date": "2026-12-07",
+     "time": "19:30"
+    }
+   ]
+  },
+  {
+   "url": "https://oldhammandir.faith/news-and-events/photo-gallery/",
+   "events": [
+    {
+     "title": "200 Pradakshinas Around the Mandir (40km)",
+     "date": "2026-12-05",
+     "time": ""
+    }
+   ]
+  },
+  {
+   "url": "https://www.iccbelfast.org/",
+   "events": [
+    {
+     "title": "Christmas",
+     "date": "2026-12-25",
+     "time": ""
+    },
+    {
+     "title": "Lohri",
+     "date": "2027-01-14",
+     "time": ""
+    },
+    {
+     "title": "Makar Sankranti / Pongal",
+     "date": "2027-01-15",
+     "time": ""
+    },
+    {
+     "title": "Republic Day",
+     "date": "2027-01-26",
+     "time": ""
+    },
+    {
+     "title": "Vasant Panchami",
+     "date": "2027-02-11",
+     "time": ""
+    }
+   ]
+  },
+  {
+   "url": "https://www.hindutempleofscotland.org/",
+   "events": []
+  },
+  {
+   "url": "https://www.crawleyhindu.com/",
+   "events": []
+  },
+  {
+   "url": "https://www.crawleyhindu.com/events/view/179",
+   "events": []
+  },
+  {
+   "url": "https://www.crawleyhindu.com/events/view/180",
+   "events": []
+  },
+  {
+   "url": "https://hindutemplegravesend.com/",
+   "events": []
+  },
+  {
+   "url": "https://hindutemplegravesend.com/events/",
+   "events": []
+  },
+  {
+   "url": "https://hindutemplegravesend.com/event/583/",
+   "events": []
+  },
+  {
+   "url": "https://srirajarajeswary.org.uk/",
+   "events": [
+    {
+     "title": "Chathurthi",
+     "date": "2026-12-12",
+     "time": ""
+    },
+    {
+     "title": "Vinayagar Shasti",
+     "date": "2026-12-15",
+     "time": ""
+    },
+    {
+     "title": "Thiruvembavai Starts",
+     "date": "2026-12-15",
+     "time": ""
+    },
+    {
+     "title": "Vaikunda Ekathasi",
+     "date": "2026-12-20",
+     "time": ""
+    },
+    {
+     "title": "Karthigai",
+     "date": "2026-12-21",
+     "time": ""
+    },
+    {
+     "title": "Full Moon",
+     "date": "2026-12-23",
+     "time": ""
+    },
+    {
+     "title": "Aarudra Tharisanam",
+     "date": "2026-12-24",
+     "time": ""
+    }
+   ]
+  },
+  {
+   "url": "https://swaminarayan.wales/",
+   "events": []
+  },
+  {
+   "url": "https://www.venkateswara.org.uk/",
+   "events": [
+    {
+     "title": "Samuha Sathyanarayana Pooja",
+     "date": "2027-01-17",
+     "time": ""
+    },
+    {
+     "title": "Swamy Ayyappan Mandalam Sampoornam",
+     "date": "2026-12-26",
+     "time": ""
+    },
+    {
+     "title": "Vaikunta Ekadasi",
+     "date": "2026-12-20",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2026-12-16",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2026-12-17",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2026-12-18",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2026-12-19",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2026-12-20",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2026-12-21",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2026-12-22",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2026-12-23",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2026-12-24",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2026-12-25",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2026-12-26",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2026-12-27",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2026-12-28",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2026-12-29",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2026-12-30",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2026-12-31",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2027-01-01",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2027-01-02",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2027-01-03",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2027-01-04",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2027-01-05",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2027-01-06",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2027-01-07",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2027-01-08",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2027-01-09",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2027-01-10",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2027-01-11",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2027-01-12",
+     "time": ""
+    },
+    {
+     "title": "Thirupaavai Sewa",
+     "date": "2027-01-13",
+     "time": ""
+    }
+   ]
+  },
+  {
+   "url": "https://www.venkateswara.org.uk/religious-events",
+   "events": [
+    {
+     "title": "Thiruppavai Seva",
+     "date": "2026-12-16",
+     "time": ""
+    },
+    {
+     "title": "Vaikunta Ekadasi",
+     "date": "2026-12-20",
+     "time": ""
+    },
+    {
+     "title": "Swamy Ayyappan Mandalam Sampoornam",
+     "date": "2026-12-26",
+     "time": ""
+    },
+    {
+     "title": "Samuha Sathyanarayana Pooja",
+     "date": "2027-01-17",
+     "time": ""
+    }
+   ]
+  },
+  {
+   "url": "https://www.venkateswara.org.uk/religious-events/samuha-sathyanarayana-pooja-2027",
+   "events": [
+    {
+     "title": "Samuha Sathyanarayana Pooja",
+     "date": "2027-01-17",
+     "time": "10:00"
+    }
+   ]
+  },
+  {
+   "url": "https://www.bradfordmandir.org/",
+   "events": []
+  },
+  {
+   "url": "https://www.iskconmanchester.com/",
+   "events": []
+  },
+  {
+   "url": "https://www.iskconmanchester.com/events/",
+   "events": []
+  },
+  {
+   "url": "https://sksswoolwich.org/events/year/2026",
+   "events": []
+  },
+  {
+   "url": "https://www.shree-ram-mandir-walsall.org.uk/event/navratri-mahotsav/",
+   "events": []
+  },
+  {
+   "url": "https://www.shree-ram-mandir-walsall.org.uk/event/lets-talk-about-it/",
+   "events": []
+  }
+ ]
+}

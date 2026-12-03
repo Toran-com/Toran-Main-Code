@@ -108,14 +108,26 @@ function festivalNames(name: string): Set<string>[] {
     .filter((words) => words.size > 0);
 }
 
+// "New Year" in English on its own is as often 1 January's ("New Year's
+// Eve"): it's only the Hindu New Year when the name says so another way.
+const ENGLISH_NEW_YEAR = /\bnew\s+year/i;
+const HINDU_NEW_YEAR =
+  /nutan|nootan|varsh|bestu|navu|vikram|samvat|gujarati|hindu|annak/i;
+
 // The festivals an event's name is about.
 export function festivalsNamed(
   title: string,
   festivals: FestivalDates[],
 ): FestivalDates[] {
   const words = titleWords(title);
+  const calendarNewYear =
+    ENGLISH_NEW_YEAR.test(title) && !HINDU_NEW_YEAR.test(title);
   return festivals.filter((f) =>
-    festivalNames(f.name).some((name) => [...name].every((w) => words.has(w))),
+    festivalNames(f.name).some(
+      (name) =>
+        [...name].every((w) => words.has(w)) &&
+        !(calendarNewYear && name.size === 1 && name.has("newyear")),
+    ),
   );
 }
 
