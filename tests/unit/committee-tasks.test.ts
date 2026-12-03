@@ -29,12 +29,37 @@ const settled: CommitteeFacts = {
   eventsEver: 4,
   members: 2,
   invites: 0,
+  websiteLinked: true,
   details: { postcode: "RG1 1AA", website: "https://example.org", phone: null },
 };
 
 const keys = (f: CommitteeFacts) => committeeTasks(f).map((t) => t.key);
 
 describe("setupSteps", () => {
+  it("starts with linking the website, when the mandir has one", () => {
+    const steps = setupSteps({ ...settled, websiteLinked: false });
+    expect(steps[0]).toMatchObject({
+      key: "website",
+      title: "Link your website",
+      href: "#connect-website",
+      done: false,
+    });
+    expect(setupDone({ ...settled, websiteLinked: false })).toBe(false);
+    // Linked: done.
+    expect(setupSteps(settled)[0]).toMatchObject({
+      key: "website",
+      done: true,
+    });
+    // No website: no step to link one (adding one is part of the details).
+    expect(
+      setupSteps({
+        ...settled,
+        websiteLinked: false,
+        details: { ...settled.details, website: null },
+      }).map((step) => step.key),
+    ).toEqual(["details", "event", "colleague"]);
+  });
+
   it("ticks off each step from what's already there", () => {
     expect(setupDone(settled)).toBe(true);
     const fresh = setupSteps({
@@ -49,9 +74,11 @@ describe("setupSteps", () => {
       ["colleague", false],
     ]);
     // An invite sent counts as inviting a colleague.
-    expect(setupSteps({ ...settled, members: 1, invites: 1 })[2].done).toBe(
-      true,
-    );
+    expect(
+      setupSteps({ ...settled, members: 1, invites: 1 }).find(
+        (step) => step.key === "colleague",
+      )!.done,
+    ).toBe(true);
   });
 });
 
@@ -156,6 +183,10 @@ describe("committeeTasks", () => {
     expect(keys(fresh)).toEqual([]);
     expect(committeeTodoCount(fresh)).toBe(2);
     // A colleague leaving brings back "Invite a colleague".
-    expect(setupSteps({ ...settled, members: 1 })[2].done).toBe(false);
+    expect(
+      setupSteps({ ...settled, members: 1 }).find(
+        (step) => step.key === "colleague",
+      )!.done,
+    ).toBe(false);
   });
 });

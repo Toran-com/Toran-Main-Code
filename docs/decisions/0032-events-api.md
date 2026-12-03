@@ -50,6 +50,19 @@ the system's own ids, checked by the same rules as the committee's form,
 published straight away, 300 requests per key in ten minutes. Instructions
 for the developer are at `/for-mandirs/events-api`.
 
+## Later: linking the website comes first (3 December 2026)
+
+Milan decided that linking the website is a committee's first step,
+because Toran then keeps their page up to date by itself. Until a mandir
+with a website on file has linked it, the first thing on its committee
+page is a "Start here: Link your website" card. It says plainly what
+Toran does and why that's safe: it reads only public pages, with no
+passwords, and changes nothing on the site; what it finds waits to be
+checked until trust is earned (decision 0033); posters it reads go on only
+when Toran's checks pass (decision 0038); and it can be stopped at any
+time. The card's button opens "Connect your website", and linking it is
+also the first setup step on the account page.
+
 ## Consequences
 
 - Connecting a website is one press for a committee. Toran's own work
