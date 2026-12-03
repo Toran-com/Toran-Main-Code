@@ -30,6 +30,9 @@ test("linking the website is a committee's first step", async ({ page }) => {
   await expect(first).toContainText(
     "It only reads the pages anyone can see. No passwords, and nothing on your website changes.",
   );
+  await expect(first).toContainText(
+    "The events it finds go straight on your page",
+  );
   await expect(first).toContainText("You can stop it at any time.");
   // Not said twice in the to-do list.
   await expect(

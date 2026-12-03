@@ -53,7 +53,13 @@ page's address; failing those, its name and date). On every read
   that's down, cancels nothing, and the committee's card says so. At most
   250 changes in one read.
 
-**Trust is earned.** A new connection checks first: the website's new
+**Straight away by default.** "Put the events your website lists on
+Toran straight away" starts ticked when a committee connects its
+website (December 2026): most committees want their events up with no
+more work, and each one they can fix or take down afterwards. A
+committee that unticks it gets the earned trust below.
+
+**Trust is earned.** A connection that checks first: the website's new
 events wait under "Posters waiting for you", with everything the website
 said (how they repeat, when they end, where, the price). Each one the committee
 publishes just as Toran read it counts; one they turn down or change

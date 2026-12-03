@@ -2143,7 +2143,7 @@ function LinkWebsiteFirst({
   const host = websiteLabel(website);
   const promises = [
     "It only reads the pages anyone can see. No passwords, and nothing on your website changes.",
-    `To start with, the events it finds wait here for you to check. Once Toran has read ${TRUST_TO_EARN} in a row just right, it adds them by itself.`,
+    "The events it finds go straight on your page, and you can fix or take down any of them. Rather check each one first? Untick the box when you link it.",
     ...(readsPosters
       ? [
           "Posters and patrikas on your website are read too. What passes Toran's checks goes straight on, listed here under “Posted by Toran” for you to fix or take down.",

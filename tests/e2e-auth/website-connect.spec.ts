@@ -33,6 +33,13 @@ test("a committee connects its website with one button", async ({ page }) => {
   await expect(
     sheet.getByRole("button", { name: "Connect my website" }),
   ).toBeVisible();
+  // A new connection puts the website's events on straight away, unless
+  // the committee unticks it.
+  await expect(
+    sheet.getByLabel(
+      /Put the events your website lists on Toran straight away/,
+    ),
+  ).toBeChecked();
 
   // A calendar's address belongs under "Your calendar".
   await sheet
