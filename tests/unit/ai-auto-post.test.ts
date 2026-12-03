@@ -113,6 +113,11 @@ describe("waitReasons", () => {
     expect(at("Navratri Garba", "2027-10-04")).toEqual([]);
     expect(at("Annakut darshan", "2027-10-31")).toEqual([]);
     expect(at("Nutan Varsh", "2027-11-10")).toEqual(["festival"]);
+    expect(at("Gujarati New Year", "2027-11-10")).toEqual(["festival"]);
+    // 1 January's New Year isn't the Hindu one (found replaying the page
+    // reader's reads of 2 December 2026).
+    expect(at("New Year's Eve", "2027-12-31")).toEqual([]);
+    expect(at("New Year Bhajans", "2028-01-01")).toEqual([]);
     // A festival with no known date near the event can't be checked.
     expect(at("Holi", "2028-03-11")).toEqual([]);
     // Not about a festival.

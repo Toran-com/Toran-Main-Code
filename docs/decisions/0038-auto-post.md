@@ -87,3 +87,23 @@ they were read. `AI_AUTO_POST=off` in Vercel turns posting off everywhere.
   no AI reads.
 - Lessons sent to Anthropic are event details only (names of events,
   times, places), as the posters themselves are.
+
+## Later: replaying real reads (3 December 2026)
+
+What the page reader (Opus 5.5) really read from 54 pages of mandir
+websites on 2 December 2026 is kept as a test
+(`tests/fixtures/page-reads/2026-12-02.json`, event data only: each event's
+name, date and time). `tests/unit/page-read-replay.test.ts` puts it through
+Toran's own handling of an AI read on every change, with no AI call and at
+no cost: the answer checked and tidied, day-by-day runs joined, and the
+checks deciding what goes on by itself and what waits. The decisions are
+kept next to it, so a change that alters any of them shows up for a person
+to look at. Milan chose this free replay over re-running the AI on every
+change. Only when the instructions given to the AI or the model change is
+a real read worth paying for again (about 70p for the same sites), and
+then only when Milan agrees.
+
+The first replay found a mistake: "New Year's Eve" on 31 December waited,
+taken for the Gujarati New Year. "New Year" in English on its own no
+longer counts as the Hindu New Year unless the name says so another way
+(Nutan Varsh, Bestu Varas, Gujarati New Year).
