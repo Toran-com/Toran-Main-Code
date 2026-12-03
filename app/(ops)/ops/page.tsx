@@ -7,6 +7,7 @@ import { OpsIcon } from "@/components/ops-icon";
 import { OpsPage } from "@/components/ops-page";
 import { attentionCount, readAttention } from "@/lib/attention";
 import { getCurrentUser } from "@/lib/auth";
+import { emailOnWebsite } from "@/lib/claim-check";
 import { formatEventStart } from "@/lib/format";
 import { londonDate } from "@/lib/london";
 import { OPS_GROUPS } from "@/lib/ops-tools";
@@ -142,52 +143,65 @@ async function Ops({ searchParams }: Pick<PageProps<"/ops">, "searchParams">) {
           <Notice tone="error">Couldn&apos;t load claims.</Notice>
         ) : claims?.length ? (
           <ul className="flex flex-col gap-3">
-            {claims.map((c) => (
-              <li key={c.id}>
-                <Card>
-                  <div className="flex flex-col gap-1">
-                    <p className="text-xl font-bold">
-                      {c.mandir_name}, {c.mandir_town}
-                    </p>
-                    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-                      <dt className="text-muted">Asked by</dt>
-                      <dd className="font-semibold break-all">
-                        {c.claimant_email ?? "(no email on their login)"}
-                      </dd>
-                      <dt className="text-muted">Their role</dt>
-                      <dd>{c.role_at_mandir}</dd>
-                      <dt className="text-muted">Asked</dt>
-                      <dd>{formatEventStart(c.created_at, false)}</dd>
-                    </dl>
-                    {c.message && <p className="text-muted">“{c.message}”</p>}
-                    <p className="text-muted text-base">
-                      Check with the mandir before approving
-                      {c.mandir_phone ? `: ${c.mandir_phone}` : ""}
-                      {c.mandir_website ? ` · ${c.mandir_website}` : ""}
-                    </p>
-                  </div>
-                  <form action={decideClaim} className="flex flex-wrap gap-2">
-                    <input type="hidden" name="claim" value={c.id} />
-                    <button
-                      type="submit"
-                      name="decision"
-                      value="approve"
-                      className={quietButtonClass}
-                    >
-                      Approve
-                    </button>
-                    <button
-                      type="submit"
-                      name="decision"
-                      value="reject"
-                      className={quietButtonClass}
-                    >
-                      Reject
-                    </button>
-                  </form>
-                </Card>
-              </li>
-            ))}
+            {claims.map((c) => {
+              // The mandir's web address their email is on, if it is.
+              const onSite = emailOnWebsite(c.claimant_email, c.mandir_website);
+              return (
+                <li key={c.id}>
+                  <Card>
+                    <div className="flex flex-col gap-1">
+                      <p className="text-xl font-bold">
+                        {c.mandir_name}, {c.mandir_town}
+                      </p>
+                      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                        <dt className="text-muted">Asked by</dt>
+                        <dd className="font-semibold break-all">
+                          {c.claimant_email ?? "(no email on their login)"}
+                        </dd>
+                        <dt className="text-muted">Their role</dt>
+                        <dd>{c.role_at_mandir}</dd>
+                        <dt className="text-muted">Asked</dt>
+                        <dd>{formatEventStart(c.created_at, false)}</dd>
+                      </dl>
+                      {c.message && <p className="text-muted">“{c.message}”</p>}
+                      {onSite ? (
+                        <p className="bg-leaf-tint text-leaf-ink rounded-2xl px-4 py-3 font-semibold">
+                          <span aria-hidden="true">✓ </span>
+                          Their email is on the mandir&apos;s own web address (
+                          {onSite}), so they very likely speak for it.
+                        </p>
+                      ) : (
+                        <p className="text-muted text-base">
+                          Their email isn&apos;t on the mandir&apos;s web
+                          address. Check with the mandir before approving
+                          {c.mandir_phone ? `: ${c.mandir_phone}` : ""}
+                          {c.mandir_website ? ` · ${c.mandir_website}` : ""}
+                        </p>
+                      )}
+                    </div>
+                    <form action={decideClaim} className="flex flex-wrap gap-2">
+                      <input type="hidden" name="claim" value={c.id} />
+                      <button
+                        type="submit"
+                        name="decision"
+                        value="approve"
+                        className={quietButtonClass}
+                      >
+                        Approve
+                      </button>
+                      <button
+                        type="submit"
+                        name="decision"
+                        value="reject"
+                        className={quietButtonClass}
+                      >
+                        Reject
+                      </button>
+                    </form>
+                  </Card>
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <p className="text-muted">No claims waiting.</p>
