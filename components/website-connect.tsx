@@ -25,7 +25,9 @@ const plural = (n: number, one: string, many: string) =>
 export function WebsiteConnectForm({
   slug,
   website,
-  autoPublish = false,
+  // A new connection puts the website's events on straight away unless
+  // the committee unticks it (decision 0033).
+  autoPublish = true,
   readPosters = true,
   readingOn,
   action,
@@ -183,9 +185,8 @@ export function WebsiteConnectForm({
               <span>
                 Put the events your website lists on Toran straight away
                 <span className="text-muted block text-base">
-                  Leave it unticked to check them first. Once Toran has been
-                  right {TRUST_TO_EARN} times in a row, it publishes them by
-                  itself.
+                  Untick it to check each one first. Once Toran has been right{" "}
+                  {TRUST_TO_EARN} times in a row, it publishes them by itself.
                 </span>
               </span>
             </label>
