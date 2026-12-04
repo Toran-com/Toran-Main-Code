@@ -18,6 +18,10 @@
       "schedule": "25 3 * * *"
     },
     {
+      "path": "/api/cron/autopilot",
+      "schedule": "40 4 * * *"
+    },
+    {
       "path": "/api/cron/weekly",
       "schedule": "35 6 * * 4"
     },
