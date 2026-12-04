@@ -62,6 +62,9 @@ test("a mandir's times come from its website, until the committee changes them",
   reset();
   const id = sql(`select id from public.mandirs where slug = '${SLUG}'`);
 
+  // No times kept as empty lists still counts as none.
+  sql(`update public.mandirs set opening_hours = '[]', aarti_times = '[]'
+    where slug = '${SLUG}'`);
   // A person gave the other mandir's times: Toran doesn't look at it.
   sql(`update public.mandirs set aarti_times = '[{"name": "Aarti", "time": "18:00"}]'
     where slug = '${OTHER}'`);

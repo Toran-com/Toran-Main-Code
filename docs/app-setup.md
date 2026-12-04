@@ -837,6 +837,16 @@ on a few of those websites: it reads them with each model and prints what
 each found and what it cost (under £2 for eight sites). Then set
 `PAGE_TEXT_MODEL` in Vercel to the cheapest model that got them all right.
 
+### Autopilot: Toran watching its own updates
+
+**/ops/autopilot** shows how each automatic job last went, what needs
+you, and every mandir whose website or calendar can't be read, with
+"Run now" buttons for the jobs that update pages (decision 0041). After
+the night's jobs, `/api/cron/autopilot` (vercel.json, 04:40 UTC) emails
+`ADMIN_ALERTS_TO` when something new needs you, and weekly while it lasts;
+nothing when all is well. It uses the same Resend settings as the claim
+alerts. Its looks show in `job_runs` as `autopilot`.
+
 ### Daily times from mandirs' websites
 
 Each night Toran looks at a dozen listed mandirs' websites, connected or

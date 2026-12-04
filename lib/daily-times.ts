@@ -3,6 +3,8 @@ import {
   AARTI_NAME_MAX,
   isClock,
   MAX_AARTIS,
+  readAartis,
+  readSessions,
   SESSIONS_PER_DAY,
   WEEKDAYS,
   type Aarti,
@@ -269,8 +271,8 @@ function shortName(name: string): string {
 }
 
 // Whether Toran may put times it read on a mandir's page: when the page
-// has none, or when the ones there are Toran's own from the website. A
-// person's times are never changed.
+// shows none (nothing kept, or empty lists), or when the ones there are
+// Toran's own from the website. A person's times are never changed.
 export function mayFillTimes(mandir: {
   times_from: string | null;
   opening_hours: unknown;
@@ -278,7 +280,8 @@ export function mayFillTimes(mandir: {
 }): boolean {
   return (
     mandir.times_from === "website" ||
-    (mandir.opening_hours === null && mandir.aarti_times === null)
+    (!readSessions(mandir.opening_hours).length &&
+      !readAartis(mandir.aarti_times).length)
   );
 }
 
