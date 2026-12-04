@@ -65,6 +65,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"autopilot_actions": {
+                  Row: {
+                    "at": string,"event_id": string | null,"id": number,"kind": string,"mandir_id": string,"title": string,"undone_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at"?: string,"event_id"?: string | null,"id"?: never,"kind": string,"mandir_id": string,"title": string,"undone_at"?: string | null
+                  }
+                  Update: {
+                    "at"?: string,"event_id"?: string | null,"id"?: never,"kind"?: string,"mandir_id"?: string,"title"?: string,"undone_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "autopilot_actions_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "autopilot_actions_mandir_id_fkey"
+      columns: ["mandir_id"]
+isOneToOne: false
+      referencedRelation: "mandirs"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"committee_emails_sent": {
                   Row: {
                     "mandir_id": string,"month": string,"recipients": number,"sent_at": string
@@ -367,14 +393,14 @@ isOneToOne: false
                   ]
                 },"mandir_calendars": {
                   Row: {
-                    "added_at": string,"last_added": number | null,"last_found": number | null,"last_outcome": string | null,"last_read_at": string | null,"mandir_id": string,"url": string
+                    "added_at": string,"failing_since": string | null,"last_added": number | null,"last_found": number | null,"last_outcome": string | null,"last_read_at": string | null,"mandir_id": string,"url": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "added_at"?: string,"last_added"?: number | null,"last_found"?: number | null,"last_outcome"?: string | null,"last_read_at"?: string | null,"mandir_id": string,"url": string
+                    "added_at"?: string,"failing_since"?: string | null,"last_added"?: number | null,"last_found"?: number | null,"last_outcome"?: string | null,"last_read_at"?: string | null,"mandir_id": string,"url": string
                   }
                   Update: {
-                    "added_at"?: string,"last_added"?: number | null,"last_found"?: number | null,"last_outcome"?: string | null,"last_read_at"?: string | null,"mandir_id"?: string,"url"?: string
+                    "added_at"?: string,"failing_since"?: string | null,"last_added"?: number | null,"last_found"?: number | null,"last_outcome"?: string | null,"last_read_at"?: string | null,"mandir_id"?: string,"url"?: string
                   }
                   Relationships: [
                     {
@@ -595,14 +621,14 @@ isOneToOne: false
                   ]
                 },"sources": {
                   Row: {
-                    "created_at": string,"id": string,"kind": string,"label": string | null,"last_checked_at": string | null,"last_documents": Json | null,"last_found": number | null,"last_notes": string | null,"last_outcome": string | null,"mandir_id": string,"url": string | null
+                    "created_at": string,"failing_since": string | null,"id": string,"kind": string,"label": string | null,"last_checked_at": string | null,"last_documents": Json | null,"last_found": number | null,"last_notes": string | null,"last_outcome": string | null,"mandir_id": string,"url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"kind": string,"label"?: string | null,"last_checked_at"?: string | null,"last_documents"?: Json | null,"last_found"?: number | null,"last_notes"?: string | null,"last_outcome"?: string | null,"mandir_id": string,"url"?: string | null
+                    "created_at"?: string,"failing_since"?: string | null,"id"?: string,"kind": string,"label"?: string | null,"last_checked_at"?: string | null,"last_documents"?: Json | null,"last_found"?: number | null,"last_notes"?: string | null,"last_outcome"?: string | null,"mandir_id": string,"url"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"kind"?: string,"label"?: string | null,"last_checked_at"?: string | null,"last_documents"?: Json | null,"last_found"?: number | null,"last_notes"?: string | null,"last_outcome"?: string | null,"mandir_id"?: string,"url"?: string | null
+                    "created_at"?: string,"failing_since"?: string | null,"id"?: string,"kind"?: string,"label"?: string | null,"last_checked_at"?: string | null,"last_documents"?: Json | null,"last_found"?: number | null,"last_notes"?: string | null,"last_outcome"?: string | null,"mandir_id"?: string,"url"?: string | null
                   }
                   Relationships: [
                     {
@@ -663,14 +689,14 @@ isOneToOne: false
                   ]
                 },"website_connections": {
                   Row: {
-                    "auto_publish": boolean,"auto_publish_chosen": boolean,"auto_publish_earned_at": string | null,"connected_at": string,"connected_by": string | null,"help_asked_at": string | null,"last_cancelled": number | null,"last_checked_at": string | null,"last_found": number | null,"last_outcome": string | null,"last_posters": number | null,"last_published": number | null,"last_queued": number | null,"last_suspicious_at": string | null,"last_updated": number | null,"mandir_id": string,"read_posters": boolean,"trust_streak": number,"website": string
+                    "auto_publish": boolean,"auto_publish_chosen": boolean,"auto_publish_earned_at": string | null,"connected_at": string,"connected_by": string | null,"failing_since": string | null,"help_asked_at": string | null,"last_cancelled": number | null,"last_checked_at": string | null,"last_found": number | null,"last_outcome": string | null,"last_posters": number | null,"last_published": number | null,"last_queued": number | null,"last_suspicious_at": string | null,"last_updated": number | null,"mandir_id": string,"read_posters": boolean,"trust_streak": number,"website": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "auto_publish"?: boolean,"auto_publish_chosen"?: boolean,"auto_publish_earned_at"?: string | null,"connected_at"?: string,"connected_by"?: string | null,"help_asked_at"?: string | null,"last_cancelled"?: number | null,"last_checked_at"?: string | null,"last_found"?: number | null,"last_outcome"?: string | null,"last_posters"?: number | null,"last_published"?: number | null,"last_queued"?: number | null,"last_suspicious_at"?: string | null,"last_updated"?: number | null,"mandir_id": string,"read_posters"?: boolean,"trust_streak"?: number,"website": string
+                    "auto_publish"?: boolean,"auto_publish_chosen"?: boolean,"auto_publish_earned_at"?: string | null,"connected_at"?: string,"connected_by"?: string | null,"failing_since"?: string | null,"help_asked_at"?: string | null,"last_cancelled"?: number | null,"last_checked_at"?: string | null,"last_found"?: number | null,"last_outcome"?: string | null,"last_posters"?: number | null,"last_published"?: number | null,"last_queued"?: number | null,"last_suspicious_at"?: string | null,"last_updated"?: number | null,"mandir_id": string,"read_posters"?: boolean,"trust_streak"?: number,"website": string
                   }
                   Update: {
-                    "auto_publish"?: boolean,"auto_publish_chosen"?: boolean,"auto_publish_earned_at"?: string | null,"connected_at"?: string,"connected_by"?: string | null,"help_asked_at"?: string | null,"last_cancelled"?: number | null,"last_checked_at"?: string | null,"last_found"?: number | null,"last_outcome"?: string | null,"last_posters"?: number | null,"last_published"?: number | null,"last_queued"?: number | null,"last_suspicious_at"?: string | null,"last_updated"?: number | null,"mandir_id"?: string,"read_posters"?: boolean,"trust_streak"?: number,"website"?: string
+                    "auto_publish"?: boolean,"auto_publish_chosen"?: boolean,"auto_publish_earned_at"?: string | null,"connected_at"?: string,"connected_by"?: string | null,"failing_since"?: string | null,"help_asked_at"?: string | null,"last_cancelled"?: number | null,"last_checked_at"?: string | null,"last_found"?: number | null,"last_outcome"?: string | null,"last_posters"?: number | null,"last_published"?: number | null,"last_queued"?: number | null,"last_suspicious_at"?: string | null,"last_updated"?: number | null,"mandir_id"?: string,"read_posters"?: boolean,"trust_streak"?: number,"website"?: string
                   }
                   Relationships: [
                     {

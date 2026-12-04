@@ -206,6 +206,18 @@ describe("planSync: following the website", () => {
     expect(actions[0]).toMatchObject({ type: "update", restore: true });
   });
 
+  it("doesn't add back one the committee took off, but does one Toran took off", () => {
+    const f = found();
+    const removed = (updatedAt: string) =>
+      plan({
+        found: [f],
+        mappings: [mapping(f)],
+        events: new Map([["e1", event({ status: "removed", updatedAt })]]),
+      });
+    expect(removed("2026-11-21T10:00:00Z")).toEqual(["committee"]);
+    expect(removed("2026-11-20T02:45:00Z")).toEqual(["create"]);
+  });
+
   it("doesn't bring back one the committee cancelled", () => {
     const f = found();
     expect(

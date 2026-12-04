@@ -15,7 +15,8 @@ export type OpsIconName =
   | "send"
   | "language"
   | "chart"
-  | "target";
+  | "target"
+  | "pulse";
 
 const ICONS: Record<OpsIconName, ReactNode> = {
   grid: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
@@ -59,6 +60,7 @@ const ICONS: Record<OpsIconName, ReactNode> = {
     <path d="M3.5 6h9M8 4v2c0 4-2 7-4.5 8.5M5.5 9.5c1 2.5 3.5 4.5 6 5.5M13 20l3.5-9 3.5 9M14.2 17h4.6" />
   ),
   chart: <path d="M4 20V10M10 20V4M16 20v-7M21 20H3" />,
+  pulse: <path d="M3 12h4l2.5-6 5 12 2.5-6H21" />,
   target: (
     <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 11.5v1" />
   ),

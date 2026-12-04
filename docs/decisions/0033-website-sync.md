@@ -85,3 +85,10 @@ cancellations of events already published always follow the website.
 - Toran keeps, per event it follows, the website's id for it, a hash of
   what the website said, when Toran last wrote it and how many reads it's
   been missing. No personal data.
+
+## Later: taken off stays off (4 December 2026)
+
+An event the committee took off their page was added again on the next
+read if the website still listed it. Now one the committee took off since
+Toran last wrote it stays off, like their other changes (decision 0041).
+One Toran itself took off, such as a merged copy, is still added again.

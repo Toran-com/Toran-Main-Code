@@ -237,6 +237,53 @@ const CHANGES = {
   remove: { status: "removed" },
 } as const;
 
+// Undoes something Toran did to the page by itself (decision 0041): takes
+// off an event it added from the website, puts back one it cancelled, or
+// takes off the times it took from the website. As the committee, so the
+// website sync then leaves the event as they made it, and the times stay
+// off (the database marks them declined).
+export async function undoAutopilot(formData: FormData) {
+  const slug = String(formData.get("slug") ?? "");
+  const id = Number(formData.get("action"));
+  const back = (query: string) =>
+    redirect(`/manage/${encodeURIComponent(slug)}?${query}`);
+  const supabase = await createSessionClient();
+  if (!supabase || !Number.isInteger(id)) back("error=failed");
+  const { data: done } = await supabase!
+    .from("autopilot_actions")
+    .select("id, kind, event_id, mandir_id, undone_at, mandir:mandirs (slug)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!done || done.undone_at) back("error=failed");
+  const action = done!;
+  if (action.kind === "times") {
+    const { error } = await supabase!
+      .from("mandirs")
+      .update({ opening_hours: null, aarti_times: null })
+      .eq("id", action.mandir_id);
+    if (error) back("error=failed");
+    await syncAartiEvents(supabase!, action.mandir_id, []);
+  } else if (
+    (action.kind === "added" || action.kind === "cancelled") &&
+    action.event_id
+  ) {
+    const { error } = await supabase!
+      .from("events")
+      .update({ status: action.kind === "added" ? "removed" : "published" })
+      .eq("id", action.event_id);
+    if (error) back("error=failed");
+  } else {
+    back("error=failed");
+  }
+  await supabase!
+    .from("autopilot_actions")
+    .update({ undone_at: new Date().toISOString() })
+    .eq("id", action.id);
+  if (action.mandir) updateTag(`mandir:${action.mandir.slug}`);
+  updateTag("events");
+  back("done=undone");
+}
+
 export async function changeEvent(formData: FormData) {
   const slug = String(formData.get("slug") ?? "");
   const eventId = String(formData.get("event") ?? "");

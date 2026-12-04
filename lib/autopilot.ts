@@ -1,0 +1,419 @@
+// The autopilot control room (decision 0041): Toran updates mandirs' pages
+// by itself every night, so it has to notice when that goes wrong and say
+// so, rather than leave a job that ran and did nothing to be found by
+// chance. From each job's latest run (job_runs), this works out how it
+// went in plain words and what needs an admin; the nightly look
+// (/api/cron/autopilot) emails them that, and /ops/autopilot shows it.
+// Pure, so every rule is tested on its own.
+
+export type JobName =
+  | "nightly"
+  | "websites"
+  | "times"
+  | "weekly"
+  | "committee-digest"
+  | "seva-roundup"
+  | "push";
+
+export type Job = {
+  name: JobName;
+  label: string;
+  does: string;
+  // How often it runs, and whether it keeps mandirs' pages up to date by
+  // itself (those are expected to have run; the rest may not be set up).
+  everyHours: number;
+  updatesPages: boolean;
+};
+
+export const JOBS: readonly Job[] = [
+  {
+    name: "nightly",
+    label: "Nightly check",
+    does: "Reads mandirs' own calendars, checks a dozen mandirs' websites for events, and tidies up.",
+    everyHours: 24,
+    updatesPages: true,
+  },
+  {
+    name: "websites",
+    label: "Connected websites",
+    does: "Reads every website a committee connected: new events, changes, cancellations and posters.",
+    everyHours: 24,
+    updatesPages: true,
+  },
+  {
+    name: "times",
+    label: "Daily times",
+    does: "Takes mandirs' opening and aarti times from their own websites.",
+    everyHours: 24,
+    updatesPages: true,
+  },
+  {
+    name: "weekly",
+    label: "Weekly email to families",
+    does: "Sends families what's on near them.",
+    everyHours: 24 * 7,
+    updatesPages: false,
+  },
+  {
+    name: "committee-digest",
+    label: "Weekly email to committees",
+    does: "Sends each committee its week on Toran.",
+    everyHours: 24 * 7,
+    updatesPages: false,
+  },
+  {
+    name: "seva-roundup",
+    label: "Seva round-up",
+    does: "Tells committees who has taken seva places.",
+    everyHours: 24,
+    updatesPages: false,
+  },
+  {
+    name: "push",
+    label: "Phone notifications",
+    does: "Tells families about new events at mandirs they follow.",
+    everyHours: 24,
+    updatesPages: false,
+  },
+];
+
+// The jobs an admin can start from /ops/autopilot.
+export const RUNNABLE: readonly JobName[] = ["nightly", "websites", "times"];
+
+// How late a job may be before it counts as stopped: a run is sometimes
+// started later in the hour, or takes a while.
+export const GRACE_HOURS = 12;
+
+export type Run = { ran_at: string; summary: unknown };
+
+export type Warning = { code: string; text: string };
+
+export type JobHealth = {
+  job: Job;
+  state: "ok" | "warning" | "late" | "never";
+  ranAt: string | null;
+  // What it did, in a sentence.
+  did: string;
+  warnings: Warning[];
+};
+
+// What the latest runs are judged against: how many websites are
+// connected, and how many mandirs have a website and no times.
+export type Context = { connections: number; mayFill: number };
+
+type Summary = Record<string, unknown>;
+const num = (s: Summary, key: string) =>
+  typeof s[key] === "number" ? (s[key] as number) : 0;
+const text = (s: Summary, key: string) =>
+  typeof s[key] === "string" ? (s[key] as string) : "";
+const plural = (n: number, one: string, many = `${one}s`) =>
+  `${n} ${n === 1 ? one : many}`;
+const BUDGET =
+  "This month's AI budget ran out before everything was read: raise it on /ops/websites, or it goes on next month.";
+
+function nightly(s: Summary): { did: string; warnings: Warning[] } {
+  const part = (key: string) => (s[key] ?? {}) as Summary;
+  const websites = part("websites");
+  const calendars = part("calendars");
+  const failed = num(websites, "failed") + num(calendars, "failed");
+  const warnings: Warning[] = [];
+  if (s.retention === null) {
+    warnings.push({
+      code: "cleanup",
+      text: "The clean-up of old records failed.",
+    });
+  }
+  if (failed) {
+    warnings.push({
+      code: "unsaved",
+      text: `${plural(failed, "calendar or website", "calendars or websites")} read couldn't be saved.`,
+    });
+  }
+  const did = [
+    `Read ${plural(num(calendars, "checked"), "calendar")} and checked ${plural(num(websites, "checked"), "website")}`,
+    `${plural(num(websites, "added") + num(calendars, "added"), "new event")} to check`,
+    ...(num(s, "aarti") ? [`${plural(num(s, "aarti"), "aarti")} renewed`] : []),
+  ].join(", ");
+  return { did: `${did}.`, warnings };
+}
+
+function websites(
+  s: Summary,
+  context: Context,
+): { did: string; warnings: Warning[] } {
+  const sites = num(s, "sites");
+  const warnings: Warning[] = [];
+  if (!sites && context.connections) {
+    warnings.push({
+      code: "none",
+      text: `Read no websites, though ${context.connections} ${context.connections === 1 ? "is" : "are"} connected.`,
+    });
+  }
+  if (num(s, "failed")) {
+    warnings.push({
+      code: "failed",
+      text: `${plural(num(s, "failed"), "connected website")} couldn't be read.`,
+    });
+  }
+  if (s.capped === true) warnings.push({ code: "budget", text: BUDGET });
+  const did = [
+    `Read ${plural(sites, "connected website")}`,
+    `${plural(num(s, "published"), "event")} added`,
+    `${num(s, "queued")} waiting to be checked`,
+    ...(num(s, "postersRead")
+      ? [`${plural(num(s, "postersRead"), "poster")} read`]
+      : []),
+    ...(num(s, "pagesRead")
+      ? [`${plural(num(s, "pagesRead"), "page")} read`]
+      : []),
+  ].join(", ");
+  return { did: `${did}.`, warnings };
+}
+
+function times(
+  s: Summary,
+  context: Context,
+): { did: string; warnings: Warning[] } {
+  const sites = num(s, "sites");
+  const failed = num(s, "failed");
+  const warnings: Warning[] = [];
+  if (text(s, "problem")) {
+    warnings.push({
+      code: "problem",
+      text: `Couldn't list the mandirs to look at: ${text(s, "problem")}`,
+    });
+  } else if (!sites && context.mayFill) {
+    warnings.push({
+      code: "none",
+      text: `Looked at no mandirs, though ${plural(context.mayFill, "mandir has", "mandirs have")} a website and no times.`,
+    });
+  }
+  if (failed >= 2 && failed * 2 >= sites) {
+    warnings.push({
+      code: "failed",
+      text: `The AI couldn't read ${failed} of the ${plural(sites, "website")} it looked at.`,
+    });
+  }
+  if (num(s, "capped")) warnings.push({ code: "budget", text: BUDGET });
+  const did = [
+    `Looked at ${plural(sites, "mandir's website", "mandirs' websites")}`,
+    `${num(s, "filled")} filled`,
+    `${num(s, "updated")} updated`,
+    ...(num(s, "none") ? [`${num(s, "none")} give no times`] : []),
+    ...(num(s, "unreachable")
+      ? [`${num(s, "unreachable")} couldn't be reached`]
+      : []),
+  ].join(", ");
+  return { did: `${did}.`, warnings };
+}
+
+// The emails and notifications: what they sent, and whether any failed.
+function sending(s: Summary): { did: string; warnings: Warning[] } {
+  const warnings: Warning[] = [];
+  if (text(s, "error"))
+    warnings.push({ code: "error", text: text(s, "error") });
+  if (num(s, "failed")) {
+    warnings.push({
+      code: "failed",
+      text: `${plural(num(s, "failed"), "message")} couldn't be sent.`,
+    });
+  }
+  return { did: `Sent ${plural(num(s, "sent"), "message")}.`, warnings };
+}
+
+export function jobHealth(
+  job: Job,
+  run: Run | null,
+  context: Context,
+  now: Date = new Date(),
+): JobHealth {
+  if (!run) {
+    return {
+      job,
+      state: "never",
+      ranAt: null,
+      did: "Hasn't run yet.",
+      warnings: [],
+    };
+  }
+  const s = (
+    run.summary && typeof run.summary === "object" ? run.summary : {}
+  ) as Summary;
+  const { did, warnings } =
+    job.name === "nightly"
+      ? nightly(s)
+      : job.name === "websites"
+        ? websites(s, context)
+        : job.name === "times"
+          ? times(s, context)
+          : sending(s);
+  const hours = (now.getTime() - Date.parse(run.ran_at)) / 3_600_000;
+  const state =
+    hours > job.everyHours + GRACE_HOURS
+      ? "late"
+      : warnings.length
+        ? "warning"
+        : "ok";
+  return { job, state, ranAt: run.ran_at, did, warnings };
+}
+
+// ---- Mandirs' sources ---------------------------------------------------------
+
+export type SourceKind = "website" | "connected" | "calendar";
+
+export const SOURCE_LABEL: Record<SourceKind, string> = {
+  website: "Website",
+  connected: "Connected website",
+  calendar: "Events calendar",
+};
+
+export type FailingSource = {
+  kind: SourceKind;
+  mandir: { id: string; slug: string; name: string; town: string };
+  failingSince: string;
+  lastOutcome: string | null;
+};
+
+// A source that has failed every night for this long needs a person: the
+// website has moved, closed or started blocking Toran.
+export const FAILING_DAYS = 7;
+
+export const daysSince = (since: string, now: Date) =>
+  Math.floor((now.getTime() - Date.parse(since)) / 86_400_000);
+
+// The sources failing long enough to need a person, longest first.
+export function longFailing(
+  sources: readonly FailingSource[],
+  now: Date = new Date(),
+): FailingSource[] {
+  return sources
+    .filter((s) => daysSince(s.failingSince, now) >= FAILING_DAYS)
+    .sort((a, b) => a.failingSince.localeCompare(b.failingSince));
+}
+
+// ---- What needs an admin --------------------------------------------------
+
+export type Alert = { key: string; text: string; link: string };
+
+// AI spending this close to the month's limit is worth knowing about.
+export const SPEND_WARN_SHARE = 0.8;
+
+const pounds = (pence: number) => `£${(pence / 100).toFixed(2)}`;
+
+export function alerts(
+  jobs: readonly JobHealth[],
+  failing: readonly FailingSource[],
+  spend: { spentPence: number; capPence: number },
+  now: Date = new Date(),
+): Alert[] {
+  const out: Alert[] = [];
+  for (const j of jobs) {
+    // A job that updates pages should have run; the others may simply
+    // not be set up yet.
+    if (j.state === "never" && j.job.updatesPages) {
+      out.push({
+        key: `never:${j.job.name}`,
+        text: `${j.job.label} hasn't run yet. Check Vercel's Cron Jobs page.`,
+        link: "/ops/autopilot#jobs",
+      });
+    } else if (j.state === "late") {
+      out.push({
+        key: `late:${j.job.name}`,
+        text: `${j.job.label} has stopped: it last ran ${plural(Math.max(1, daysSince(j.ranAt!, now)), "day")} ago.`,
+        link: "/ops/autopilot#jobs",
+      });
+    }
+    for (const w of j.warnings) {
+      out.push({
+        key: `${j.job.name}:${w.code}`,
+        text: `${j.job.label}: ${w.text}`,
+        link: "/ops/autopilot#jobs",
+      });
+    }
+  }
+  if (
+    spend.capPence > 0 &&
+    spend.spentPence >= spend.capPence * SPEND_WARN_SHARE
+  ) {
+    out.push({
+      key: "spend",
+      text: `AI reading has used ${pounds(spend.spentPence)} of its ${pounds(spend.capPence)} limit this month. When it's used up, reading stops until next month.`,
+      link: "/ops/websites",
+    });
+  }
+  for (const s of longFailing(failing, now)) {
+    out.push({
+      key: `source:${s.kind}:${s.mandir.id}`,
+      text: `${s.mandir.name}, ${s.mandir.town}: its ${SOURCE_LABEL[s.kind].toLowerCase()} hasn't been readable for ${daysSince(s.failingSince, now)} days${s.lastOutcome === "blocked" ? " (it blocks Toran)" : ""}. It may have moved.`,
+      link: `/ops/mandirs/${s.mandir.slug}`,
+    });
+  }
+  return out;
+}
+
+// ---- Emailing them --------------------------------------------------------
+
+// Something new is emailed the night it appears; what's still the same is
+// emailed again only after this long, so nobody is nagged every night.
+export const REMIND_DAYS = 7;
+
+export type LastLook = { keys: string[]; emailedAt: string | null } | null;
+
+export function shouldEmail(
+  current: readonly Alert[],
+  last: LastLook,
+  now: Date = new Date(),
+): boolean {
+  if (!current.length) return false;
+  const before = new Set(last?.keys ?? []);
+  if (current.some((a) => !before.has(a.key))) return true;
+  return !last?.emailedAt || daysSince(last.emailedAt, now) >= REMIND_DAYS;
+}
+
+// The last look's keys and when it last emailed, from its job_runs summary.
+export function readLastLook(summary: unknown): LastLook {
+  if (!summary || typeof summary !== "object") return null;
+  const s = summary as Summary;
+  const keys = Array.isArray(s.keys)
+    ? s.keys.filter((k): k is string => typeof k === "string")
+    : [];
+  return { keys, emailedAt: text(s, "emailed_at") || null };
+}
+
+const escape = (value: string) =>
+  value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+
+const FONT =
+  "font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1b1a2c";
+
+export function alertEmail(
+  list: readonly Alert[],
+  site: string,
+): { subject: string; text: string; html: string } {
+  const page = `${site}/ops/autopilot`;
+  const count = plural(list.length, "thing needs", "things need");
+  return {
+    subject: `Toran's autopilot: ${count} you`,
+    text: [
+      `Toran's automatic updates: ${count} you.`,
+      ...list.map((a) => `- ${a.text}\n  ${site}${a.link}`),
+      `Everything, and buttons to run a job again:\n${page}`,
+    ].join("\n\n"),
+    html: [
+      `<div style="${FONT}">`,
+      `<p>Toran's automatic updates: <strong>${escape(count)} you</strong>.</p>`,
+      "<ul>",
+      ...list.map(
+        (a) =>
+          `<li style="margin-bottom:8px">${escape(a.text)} <a href="${escape(site + a.link)}" style="color:#0b6b68">Open</a></li>`,
+      ),
+      "</ul>",
+      `<p><a href="${escape(page)}" style="color:#0b6b68;font-weight:bold">Open the autopilot page</a></p>`,
+      "</div>",
+    ].join("\n"),
+  };
+}

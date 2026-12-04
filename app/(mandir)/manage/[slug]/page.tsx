@@ -23,6 +23,7 @@ import { mandirKit } from "@/lib/season-kit";
 import { CopyText } from "@/components/copy-text";
 import { PosterPicture } from "@/components/poster-picture";
 import { CHANGES_DAYS, recentChanges } from "@/lib/committee-changes";
+import { DID_DAYS, whatToranDid } from "@/lib/what-toran-did";
 import { weekEvents, weekMessage } from "@/lib/committee-week";
 import {
   forwardingAddress,
@@ -77,6 +78,7 @@ import {
   addPickedEvents,
   cancelInvite,
   changeEvent,
+  undoAutopilot,
   askWebsiteHelp,
   connectWebsite,
   createApiKey,
@@ -103,7 +105,7 @@ import { ApiKeyMaker } from "@/components/api-keys";
 import { EVENTS_API_PATH } from "@/lib/events-api";
 
 // How long what Toran posted by itself stays listed to check (decision 0038).
-const POSTED_DAYS = 14;
+const POSTED_DAYS = DID_DAYS;
 
 export const metadata: Metadata = {
   title: pageTitle("Manage your mandir"),
@@ -165,6 +167,7 @@ const DONE: Record<string, string> = {
   cancel: "Marked as cancelled. Visitors will see that it's off.",
   restore: "Back on. Visitors will see it as happening.",
   remove: "Removed from your page.",
+  undone: "Undone. Toran will leave it as you've made it.",
   details: "Saved. Your public page shows the new details.",
   photo: "Saved. Your photo is at the top of your public page.",
   "photo-removed": "Photo removed from your page.",
@@ -303,16 +306,29 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
     .gte("auto_published_at", daysAgo(POSTED_DAYS))
     .order("auto_published_at", { ascending: false })
     .limit(10);
-  const postedByToran = (autoClaims ?? []).flatMap((c) =>
-    c.event && c.event.status !== "removed"
-      ? [
-          {
-            ...c.event,
-            // Two sources gave it the same (decision 0039).
-            agreed: c.confirmed_by ? agreedLine(c.from, c.confirmed_by) : null,
-          },
-        ]
-      : [],
+  // And what it did to follow the website, or the times it took from it
+  // (decision 0041): one list, each with a way to fix or undo it.
+  const { data: autoActions } = await supabase!
+    .from("autopilot_actions")
+    .select(
+      "id, at, kind, title, undone_at, event:events (id, title, starts_at, all_day, status)",
+    )
+    .eq("mandir_id", mandir.id)
+    .gte("at", daysAgo(POSTED_DAYS))
+    .order("at", { ascending: false })
+    .limit(60);
+  const postedByToran = whatToranDid(
+    (autoClaims ?? []).map((c) => ({
+      at: c.auto_published_at!,
+      event: c.event,
+      // Two sources gave it the same (decision 0039).
+      agreed: c.confirmed_by ? agreedLine(c.from, c.confirmed_by) : null,
+    })),
+    (autoActions ?? []).map((a) => ({
+      ...a,
+      kind: a.kind as "added" | "changed" | "cancelled" | "restored" | "times",
+    })),
+    { fromWebsite: mandir.times_from === "website" },
   );
 
   // Who runs the page, who has been invited, and what's changed lately.
@@ -1191,56 +1207,107 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
             >
               <div className="flex flex-col gap-1 px-5 pt-4 pb-1">
                 <h2 id="posted" className="scroll-mt-24 text-xl font-bold">
-                  Posted by Toran
+                  What Toran did for you
                   <span className="text-muted font-normal">
                     {" "}
                     · {postedByToran.length}
                   </span>
                 </h2>
                 <p className="text-muted text-base">
-                  Toran&apos;s checks passed (or two sources gave the same date
-                  and time), so these went straight on your page. Fix anything
-                  that&apos;s wrong, or take it down: Toran learns from what you
-                  change.
+                  Toran keeps your page up to date by itself. This is what it
+                  did in the last two weeks: fix anything that&apos;s wrong, or
+                  undo it. Toran learns from what you change, and leaves alone
+                  what you&apos;ve undone.
                 </p>
               </div>
               <ul className="divide-line flex flex-col divide-y px-5 pb-2">
-                {postedByToran.map((event) => (
+                {postedByToran.map((item) => (
                   <li
-                    key={event.id}
+                    key={item.key}
                     className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3"
                   >
                     <span className="flex min-w-0 flex-1 basis-44 flex-col">
-                      <span className="text-marigold-ink text-base font-semibold">
-                        {formatEventStart(event.starts_at, event.all_day)}
-                      </span>
-                      <span className="font-semibold">{event.title}</span>
-                      {event.agreed && (
-                        <span className="text-muted text-base">
-                          {event.agreed}
+                      {item.event && (
+                        <span className="text-marigold-ink text-base font-semibold">
+                          {formatEventStart(
+                            item.event.starts_at,
+                            item.event.all_day,
+                          )}
                         </span>
                       )}
+                      <span className="font-semibold">{item.title}</span>
+                      <span className="text-muted text-base">
+                        {item.what}, {formatEventStart(item.at, true)}
+                      </span>
                     </span>
-                    <span className="flex shrink-0 gap-2">
-                      <Link
-                        href={`/manage/${mandir.slug}/events/${event.id}`}
-                        className={pillButtonClass}
-                      >
-                        Fix<span className="sr-only">: {event.title}</span>
-                      </Link>
-                      <form action={changeEvent}>
-                        <input type="hidden" name="slug" value={mandir.slug} />
-                        <input type="hidden" name="event" value={event.id} />
-                        <ConfirmButton
-                          name="intent"
-                          value="remove"
-                          question={`Take "${event.title}" off your page?`}
-                          className={`${pillButtonClass} text-kumkum`}
+                    <span className="flex shrink-0 flex-wrap gap-2">
+                      {item.event ? (
+                        <Link
+                          href={`/manage/${mandir.slug}/events/${item.event.id}`}
+                          className={pillButtonClass}
                         >
-                          Take down
-                          <span className="sr-only">: {event.title}</span>
-                        </ConfirmButton>
-                      </form>
+                          Fix<span className="sr-only">: {item.title}</span>
+                        </Link>
+                      ) : (
+                        <a href="#details" className={pillButtonClass}>
+                          Check them
+                          <span className="sr-only">: {item.title}</span>
+                        </a>
+                      )}
+                      {item.posted && item.event && (
+                        <form action={changeEvent}>
+                          <input
+                            type="hidden"
+                            name="slug"
+                            value={mandir.slug}
+                          />
+                          <input
+                            type="hidden"
+                            name="event"
+                            value={item.event.id}
+                          />
+                          <ConfirmButton
+                            name="intent"
+                            value="remove"
+                            question={`Take "${item.title}" off your page?`}
+                            className={`${pillButtonClass} text-kumkum`}
+                          >
+                            Take down
+                            <span className="sr-only">: {item.title}</span>
+                          </ConfirmButton>
+                        </form>
+                      )}
+                      {item.undo && item.actionId !== null && (
+                        <form action={undoAutopilot}>
+                          <input
+                            type="hidden"
+                            name="slug"
+                            value={mandir.slug}
+                          />
+                          <input
+                            type="hidden"
+                            name="action"
+                            value={item.actionId}
+                          />
+                          <ConfirmButton
+                            question={
+                              item.undo === "remove"
+                                ? `Take "${item.title}" off your page? Toran won't add it again.`
+                                : item.undo === "restore"
+                                  ? `Put "${item.title}" back on your page?`
+                                  : "Take your opening and aarti times off your page? Toran won't fill them in again."
+                            }
+                            className={`${pillButtonClass} ${item.undo === "restore" ? "" : "text-kumkum"}`}
+                          >
+                            {item.undo === "remove"
+                              ? "Take it off"
+                              : item.undo === "restore"
+                                ? "Put it back"
+                                : "Take them off"}
+                            <span className="sr-only">: {item.title}</span>
+                          </ConfirmButton>
+                        </form>
+                      )}
                     </span>
                   </li>
                 ))}
@@ -2157,7 +2224,7 @@ function LinkWebsiteFirst({
     "The events it finds go straight on your page, and you can fix or take down any of them. Rather check each one first? Untick the box when you link it.",
     ...(readsPosters
       ? [
-          "Posters and patrikas on your website are read too. What passes Toran's checks goes straight on, listed here under “Posted by Toran” for you to fix or take down.",
+          "Posters and patrikas on your website are read too. What passes Toran's checks goes straight on, listed here under “What Toran did for you” to fix or take down.",
         ]
       : []),
     "You can stop it at any time.",

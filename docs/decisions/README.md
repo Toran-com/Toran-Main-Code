@@ -55,3 +55,4 @@ that replaces it and mark the old one Superseded.
 | 0038 | [Post what Toran's AI reads straight away when its checks pass, and learn from corrections](0038-auto-post.md)     | Proposed           |
 | 0039 | [When two sources give the same event, post it; when they differ, show both](0039-source-agreement.md)             | Proposed           |
 | 0040 | [Take a mandir's daily times from its own website, and put them on by itself](0040-daily-times.md)                 | Proposed           |
+| 0041 | [Toran watches its own automatic updates and tells its admins](0041-autopilot.md)                                  | Proposed           |
