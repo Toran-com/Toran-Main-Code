@@ -226,6 +226,8 @@ describe("mayFillTimes", () => {
     expect(
       mayFillTimes({ ...none, times_from: "website", aarti_times: [] }),
     ).toBe(true);
+    // Times a person took off stay off.
+    expect(mayFillTimes({ ...none, times_from: "declined" })).toBe(false);
     // Empty lists are no times either.
     expect(mayFillTimes({ ...none, opening_hours: [], aarti_times: [] })).toBe(
       true,

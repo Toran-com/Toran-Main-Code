@@ -65,6 +65,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"autopilot_actions": {
+                  Row: {
+                    "at": string,"event_id": string | null,"id": number,"kind": string,"mandir_id": string,"title": string,"undone_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at"?: string,"event_id"?: string | null,"id"?: never,"kind": string,"mandir_id": string,"title": string,"undone_at"?: string | null
+                  }
+                  Update: {
+                    "at"?: string,"event_id"?: string | null,"id"?: never,"kind"?: string,"mandir_id"?: string,"title"?: string,"undone_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "autopilot_actions_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "autopilot_actions_mandir_id_fkey"
+      columns: ["mandir_id"]
+isOneToOne: false
+      referencedRelation: "mandirs"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"committee_emails_sent": {
                   Row: {
                     "mandir_id": string,"month": string,"recipients": number,"sent_at": string

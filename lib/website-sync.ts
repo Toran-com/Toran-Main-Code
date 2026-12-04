@@ -23,7 +23,8 @@ import { groupSeries } from "@/lib/website-series";
 //   on Toran too, keeping its page and links;
 // - one the website stops listing is cancelled after two reads in a row
 //   (one bad night doesn't empty a page), and comes back if it returns;
-// - one the committee has changed on Toran since is left as they made it;
+// - one the committee has changed on Toran since is left as they made it,
+//   taken off included;
 // - an event the committee already added is taken over, not copied;
 // - a repeating event without an end is renewed before its year runs out.
 //
@@ -234,6 +235,18 @@ export function planSync({
     const key = sourceKey(f);
     const m = byKey.get(key);
     const event = m ? events.get(m.eventId) : undefined;
+    // Taken off by the committee since Toran last wrote it: it stays off,
+    // as their other changes stay (decision 0041). One Toran itself took
+    // off (a merged copy) is added again below.
+    if (
+      m &&
+      event &&
+      event.status === "removed" &&
+      committeeChanged(event, m)
+    ) {
+      actions.push({ type: "committee", key });
+      continue;
+    }
     if (m && event && event.status !== "removed") {
       if (committeeChanged(event, m)) {
         actions.push({ type: "committee", key });
@@ -517,6 +530,11 @@ export async function applySync(
           : null,
       seen_at: now.toISOString(),
     });
+  const done: {
+    kind: "added" | "changed" | "cancelled" | "restored";
+    event_id: string;
+    title: string;
+  }[] = [];
   for (const action of plan) {
     switch (action.type) {
       case "create": {
@@ -548,6 +566,11 @@ export async function applySync(
         await remember(db, mandirId, action.key, saved.id, action.found);
         result.created += 1;
         noteChange("added", action.found);
+        done.push({
+          kind: "added",
+          event_id: saved.id,
+          title: checked.event.title.slice(0, 200),
+        });
         break;
       }
       case "queue":
@@ -569,6 +592,11 @@ export async function applySync(
         await remember(db, mandirId, action.key, action.eventId, action.found);
         result.updated += 1;
         noteChange("changed", action.found);
+        done.push({
+          kind: action.restore ? "restored" : "changed",
+          event_id: action.eventId,
+          title: checked.event.title.slice(0, 200),
+        });
         break;
       }
       case "adopt": {
@@ -620,6 +648,11 @@ export async function applySync(
               await skipDates(db, action.eventId, action.found);
               result.updated += 1;
               noteChange("changed", action.found);
+              done.push({
+                kind: "changed",
+                event_id: action.eventId,
+                title: checked.event.title.slice(0, 200),
+              });
             }
           }
         }
@@ -665,7 +698,7 @@ export async function applySync(
           .from("events")
           .update({ status: "cancelled" })
           .eq("id", action.eventId)
-          .select("updated_at")
+          .select("updated_at, title")
           .maybeSingle();
         if (!event) break;
         await db
@@ -679,11 +712,25 @@ export async function applySync(
           .eq("source_key", action.key);
         result.cancelled += 1;
         noteChange("cancelled");
+        done.push({
+          kind: "cancelled",
+          event_id: action.eventId,
+          title: event.title.slice(0, 200),
+        });
         break;
       }
     }
   }
   if (changes.length) await db.from("website_changes").insert(changes);
+  // What Toran did to the page by itself, for the committee to see and
+  // undo (decision 0041).
+  if (done.length) {
+    await db
+      .from("autopilot_actions")
+      .insert(
+        done.map((d) => ({ ...d, mandir_id: mandirId, at: now.toISOString() })),
+      );
+  }
   return result;
 }
 

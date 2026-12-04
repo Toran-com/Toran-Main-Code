@@ -37,12 +37,25 @@ is emailed the night it appears; what's still the same is emailed again
 only weekly. Nothing is sent when all is well. Each look is kept in
 `job_runs` as `autopilot`.
 
+**What Toran did for you.** On each committee's page, one list shows
+every change Toran made to it by itself in the last two weeks: what its AI
+posted (decision 0038), events it added, changed or cancelled to follow
+the website, and times it took from the website (`autopilot_actions`,
+`lib/what-toran-did.ts`). Each can be fixed, and undone: an added event
+taken off, a cancelled one put back, the times taken off. What the
+committee undoes stays undone: the website sync leaves an event the
+committee took off as they made it, as it already did for their other
+changes, and times a person takes off are marked declined so Toran
+doesn't fill them in again.
+
 ## Consequences
 
 - A job that fails, or quietly does nothing, is known the next morning
   without anyone checking Supabase.
 - Websites that have moved or closed come up by themselves, a week after
   they stop working.
+- Committees can see, and reverse, everything Toran does to their page,
+  which is what makes it safe for Toran to do it by itself.
 - The emails name mandirs and jobs, never people (as decision 0006 and the
   claim alerts).
 - Jobs that only send messages (the weekly emails, the seva round-up,

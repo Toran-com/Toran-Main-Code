@@ -272,12 +272,15 @@ function shortName(name: string): string {
 
 // Whether Toran may put times it read on a mandir's page: when the page
 // shows none (nothing kept, or empty lists), or when the ones there are
-// Toran's own from the website. A person's times are never changed.
+// Toran's own from the website. A person's times are never changed, and
+// times a person took off aren't put back.
 export function mayFillTimes(mandir: {
   times_from: string | null;
   opening_hours: unknown;
   aarti_times: unknown;
 }): boolean {
+  // A person took them all off: they stay off (decision 0041).
+  if (mandir.times_from === "declined") return false;
   return (
     mandir.times_from === "website" ||
     (!readSessions(mandir.opening_hours).length &&
