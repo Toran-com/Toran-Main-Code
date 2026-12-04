@@ -226,7 +226,16 @@ describe("mayFillTimes", () => {
     expect(
       mayFillTimes({ ...none, times_from: "website", aarti_times: [] }),
     ).toBe(true);
-    expect(mayFillTimes({ ...none, aarti_times: [] })).toBe(false);
+    // Empty lists are no times either.
+    expect(mayFillTimes({ ...none, opening_hours: [], aarti_times: [] })).toBe(
+      true,
+    );
+    expect(
+      mayFillTimes({
+        ...none,
+        aarti_times: [{ name: "Aarti", time: "19:00" }],
+      }),
+    ).toBe(false);
   });
 });
 
