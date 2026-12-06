@@ -115,6 +115,7 @@ test("the admin area is accessible", async ({ page }) => {
   for (const path of [
     "/ops",
     "/ops/today",
+    "/ops/autopilot",
     "/ops/mandirs",
     "/ops/mandirs/new",
     "/ops/mandirs/geeta-bhavan-leicester",

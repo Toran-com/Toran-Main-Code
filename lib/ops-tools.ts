@@ -32,6 +32,13 @@ export const OPS_GROUPS: { label: string; tools: OpsTool[] }[] = [
         icon: "sun",
       },
       {
+        href: "/ops/autopilot",
+        label: "Autopilot",
+        about:
+          "How Toran's automatic updates went, what needs you, and Run now.",
+        icon: "pulse",
+      },
+      {
         href: "/ops/attention",
         label: "Needs attention",
         about: "Reports, stale details and checks to follow up.",
