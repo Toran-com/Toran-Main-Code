@@ -8,7 +8,7 @@ import { ranRecently } from "@/lib/autopilot-data";
 import { runDailyTimes } from "@/lib/daily-times-run";
 import { runNightly } from "@/lib/nightly";
 import { createRobotClient } from "@/lib/supabase/robot";
-import { runWebsiteSync } from "@/lib/website-connect";
+import { runWebsitesNight } from "@/lib/website-adopt";
 
 // "Run now" on /ops/autopilot (decision 0041): a Toran admin starts one of
 // the jobs that keep mandirs' pages up to date, as the nightly schedule
@@ -33,7 +33,7 @@ export async function runJobNow(formData: FormData) {
   if (job === "nightly") {
     await runNightly(db);
   } else if (job === "websites") {
-    await runWebsiteSync(db, { budgetMs: BUDGET_MS });
+    await runWebsitesNight(db, { budgetMs: BUDGET_MS });
   } else {
     const result = await runDailyTimes(db, { budgetMs: BUDGET_MS });
     for (const slug of result.changed) {

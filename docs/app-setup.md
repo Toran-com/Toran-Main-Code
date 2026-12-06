@@ -837,6 +837,15 @@ on a few of those websites: it reads them with each model and prints what
 each found and what it cost (under £2 for eight sites). Then set
 `PAGE_TEXT_MODEL` in Vercel to the cheapest model that got them all right.
 
+### Every listed mandir's website
+
+Toran links the website of every listed mandir with no committee yet, and
+reads it with the connected ones each night (decision 0042): what passes
+its checks goes on, marked "From the mandir's website". These links have
+`linked_by_toran` set in `website_connections`. The website job runs twice
+a night (`/api/cron/websites` at 02:45 and `/api/cron/websites-again` at
+05:10 UTC).
+
 ### Autopilot: Toran watching its own updates
 
 **/ops/autopilot** shows how each automatic job last went, what needs

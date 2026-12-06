@@ -1,0 +1,120 @@
+import { expect, test } from "@playwright/test";
+import { londonDate } from "../../lib/london";
+import { createRobotClient } from "../../lib/supabase/robot";
+import { adoptWebsites } from "../../lib/website-adopt";
+import type { CheckResult } from "../../lib/website-check";
+import { syncWebsite } from "../../lib/website-connect";
+import { eventsFromIcs } from "../../lib/website-events";
+import { sql } from "./helpers";
+
+// Toran reads every listed mandir's website (decision 0042): one with no
+// committee yet has its website linked by Toran, is read by the nightly
+// website job, and what it puts on says "From the mandir's website" (not
+// confirmed by the mandir, so it shows as "From the mandir's website",
+// lib/event-kinds.ts sourceLabel). The link follows the mandir's address, and
+// goes with it; a mandir with a committee is theirs to link. The
+// website's calendar is made up here (tests can't reach real websites).
+// Uses mandirs no other test looks at.
+
+const SLUG = "shri-krishan-mandir-wolverhampton";
+const CLAIMED = "shri-sithi-vinayagar-thevasthanam-harrow";
+const WEBSITE = "https://krishan-e2e.example/";
+
+const ymd = (days: number) =>
+  londonDate(new Date(Date.now() + days * 86_400_000)).replaceAll("-", "");
+
+const calendar: CheckResult = {
+  outcome: "found",
+  events: eventsFromIcs(
+    [
+      "BEGIN:VCALENDAR",
+      "BEGIN:VEVENT",
+      "UID:geeta@krishan-e2e",
+      "SUMMARY:E2E Linked Geeta Path",
+      `DTSTART;TZID=Europe/London:${ymd(9)}T180000`,
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n"),
+    `${WEBSITE}feed.ics`,
+  ),
+  documents: [],
+  pagesRead: 1,
+  texts: [],
+  notes: [],
+};
+
+test("Toran links and reads the website of a mandir with no committee", async () => {
+  test.setTimeout(90_000);
+  const db = createRobotClient();
+  expect(db, "needs SUPABASE_SECRET_KEY").not.toBeNull();
+  const id = sql(`select id from public.mandirs where slug = '${SLUG}'`);
+  const claimed = sql(
+    `select id from public.mandirs where slug = '${CLAIMED}'`,
+  );
+  const clear = () =>
+    sql(`delete from public.events where mandir_id = '${id}' and title like 'E2E Linked%';
+      delete from public.website_connections where linked_by_toran or mandir_id in ('${id}', '${claimed}');
+      update public.mandirs set status = 'listed' where id in ('${id}', '${claimed}')`);
+  clear();
+  sql(`update public.mandirs set website = '${WEBSITE}' where id = '${id}';
+    update public.mandirs set status = 'claimed', website = 'https://vinayagar-e2e.example/'
+      where id = '${claimed}'`);
+
+  // Linked by Toran, the claimed one left to its committee.
+  await adoptWebsites(db!);
+  expect(
+    sql(`select website || '|' || linked_by_toran || '|' || auto_publish || '|' || read_posters
+           from public.website_connections where mandir_id = '${id}'`),
+  ).toBe(`${WEBSITE}|true|true|true`);
+  expect(
+    sql(
+      `select count(*) from public.website_connections where mandir_id = '${claimed}'`,
+    ),
+  ).toBe("0");
+  // And it's among the websites the nightly job reads.
+  const { data: due } = await db!.rpc("website_connections_due", {
+    max_sites: 1000,
+  });
+  expect(
+    (due as { slug: string; linked_by_toran: boolean }[]).find(
+      (d) => d.slug === SLUG,
+    ),
+  ).toMatchObject({ linked_by_toran: true });
+
+  // Read: its event goes on, not as confirmed by the mandir.
+  await syncWebsite(
+    db!,
+    { id, slug: SLUG, name: "Shri Krishan Mandir", town: "Wolverhampton" },
+    {
+      mandir_id: id,
+      website: WEBSITE,
+      auto_publish: true,
+      read_posters: true,
+      linked_by_toran: true,
+    },
+    { check: async () => calendar },
+  );
+  expect(
+    sql(`select status || '|' || origin || '|' || (confirmed_at is null)
+           from public.events where mandir_id = '${id}' and title = 'E2E Linked Geeta Path'`),
+  ).toBe("published|website|true");
+  // The link follows a new address, and goes when there's none.
+  sql(
+    `update public.mandirs set website = 'https://krishan-new-e2e.example/' where id = '${id}'`,
+  );
+  await adoptWebsites(db!);
+  expect(
+    sql(
+      `select website from public.website_connections where mandir_id = '${id}'`,
+    ),
+  ).toBe("https://krishan-new-e2e.example/");
+  sql(`update public.mandirs set website = null where id = '${id}'`);
+  await adoptWebsites(db!);
+  expect(
+    sql(
+      `select count(*) from public.website_connections where mandir_id = '${id}'`,
+    ),
+  ).toBe("0");
+
+  clear();
+});

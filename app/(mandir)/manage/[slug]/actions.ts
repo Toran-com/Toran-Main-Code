@@ -510,6 +510,8 @@ export async function connectWebsite(
   const { error } = await supabase.from("website_connections").upsert({
     ...connection,
     connected_by: user.id,
+    // Theirs now, if Toran had linked it (decision 0042).
+    linked_by_toran: false,
     ...(again ? {} : { auto_publish_chosen: autoPublish }),
   });
   if (error) return { error: "failed" };

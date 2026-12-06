@@ -117,7 +117,10 @@ describe("toEventInputs: an event held every week", () => {
       repeat: "weekly",
       until: "",
     });
-    expect(checkEvent(e as EventInput).ok).toBe(true);
+    // Checked as on the day it was read, not whenever the tests run.
+    expect(
+      checkEvent(e as EventInput, new Date("2026-12-03T12:00:00Z")).ok,
+    ).toBe(true);
   });
 
   it("is a one-off when the AI says it doesn't repeat", () => {
