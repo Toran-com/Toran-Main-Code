@@ -846,6 +846,13 @@ its checks goes on, marked "From the mandir's website". These links have
 a night (`/api/cron/websites` at 02:45 and `/api/cron/websites-again` at
 05:10 UTC).
 
+### Outreach kit
+
+**/ops/outreach** lists the mandirs with no committee yet, those Toran
+already does most for first, each with a WhatsApp message and an email
+ready to copy, and a one-page sheet to print with a QR code to join
+(decision 0043). Toran sends nothing itself.
+
 ### Autopilot: Toran watching its own updates
 
 **/ops/autopilot** shows how each automatic job last went, what needs

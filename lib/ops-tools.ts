@@ -64,6 +64,13 @@ export const OPS_GROUPS: { label: string; tools: OpsTool[] }[] = [
         count: "review",
       },
       {
+        href: "/ops/outreach",
+        label: "Outreach",
+        about:
+          "Mandirs to invite, with what Toran already does for each and a message ready to send.",
+        icon: "megaphone",
+      },
+      {
         href: "/ops/mandirs",
         label: "Mandirs",
         about: "Add, edit and hide mandirs, or import a list.",
