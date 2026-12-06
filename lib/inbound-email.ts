@@ -381,7 +381,7 @@ export function inboundReply(content: ReplyContent): Email {
         posted.length === 1
           ? "Toran put 1 event on your page"
           : `Toran put ${posted.length} events on your page`;
-      lead = `Everything Toran checks looked right, so ${posted.length === 1 ? "it's" : "they're"} live on ${mandir.name}'s page now. If anything's wrong, fix it or take it down under "Posted by Toran" on your committee page.`;
+      lead = `Everything Toran checks looked right, so ${posted.length === 1 ? "it's" : "they're"} live on ${mandir.name}'s page now. If anything's wrong, fix it or take it down under "What Toran did for you" on your committee page.`;
       list(posted);
       blocks.push(
         `<p style="margin:8px 0 20px">${emailButton(`${manage}#posted`, "Check what Toran posted")}</p>`,

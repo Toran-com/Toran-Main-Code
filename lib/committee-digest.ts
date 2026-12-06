@@ -338,7 +338,7 @@ export function committeeDigest(content: DigestContent): Email {
           ),
         posted.length > SHOWN
           ? emailParagraph(
-              `And ${posted.length - SHOWN} more under ${emailLink(`${manage}#posted`, "Posted by Toran")}.`,
+              `And ${posted.length - SHOWN} more under ${emailLink(`${manage}#posted`, "What Toran did for you")}.`,
               { muted: true, size: 16 },
             )
           : "",

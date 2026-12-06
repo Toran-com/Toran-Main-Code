@@ -158,7 +158,16 @@ export async function checkDailyTimes(
           times_url: withTimes[0].url.slice(0, 1000),
         }),
   });
-  if (!same) await syncAartiEvents(db, mandir.id, aartis, now);
+  if (!same) {
+    await syncAartiEvents(db, mandir.id, aartis, now);
+    // For the committee to see, and undo (decision 0041).
+    await db.from("autopilot_actions").insert({
+      mandir_id: mandir.id,
+      kind: "times",
+      title: "Opening and aarti times",
+      at: now.toISOString(),
+    });
+  }
   return outcome;
 }
 
