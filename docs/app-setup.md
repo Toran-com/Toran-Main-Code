@@ -851,7 +851,9 @@ a night (`/api/cron/websites` at 02:45 and `/api/cron/websites-again` at
 **/ops/outreach** lists the mandirs with no committee yet, those Toran
 already does most for first, each with a WhatsApp message and an email
 ready to copy, and a one-page sheet to print with a QR code to join
-(decision 0043). Toran sends nothing itself.
+(decision 0043). Toran sends nothing itself. **/ops/growth** ("How Toran
+is doing") shows the week's figures against the week before, the mandirs
+to approach next, and the same as text to copy.
 
 ### Autopilot: Toran watching its own updates
 

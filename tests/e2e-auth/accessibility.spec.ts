@@ -117,6 +117,7 @@ test("the admin area is accessible", async ({ page }) => {
     "/ops/today",
     "/ops/autopilot",
     "/ops/outreach",
+    "/ops/growth",
     "/ops/outreach/geeta-bhavan-leicester",
     "/ops/outreach/geeta-bhavan-leicester/print",
     "/ops/mandirs",
