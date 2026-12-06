@@ -29,6 +29,9 @@ import { aiBudgetLeft } from "@/lib/website-connect";
 type Db = SupabaseClient<Database>;
 
 export const TIMES_PER_RUN = 12;
+// Every mandir with a website is looked at for whether it may be filled
+// (mayFillTimes): there are only a few hundred.
+const CANDIDATES = 1000;
 // The most of a website's words sent in one read (its pages together).
 export const MAX_SENT_CHARS = 9000;
 
@@ -177,7 +180,11 @@ export async function runDailyTimes(
     env?: Record<string, string | undefined>;
   } = {},
 ) {
-  const tally: Record<TimesOutcome, number> & { sites: number } = {
+  const tally: Record<TimesOutcome, number> & {
+    sites: number;
+    // Why no mandirs could be looked at, when the list couldn't be read.
+    problem?: string;
+  } = {
     sites: 0,
     unreachable: 0,
     none: 0,
@@ -194,20 +201,27 @@ export async function runDailyTimes(
   // Off without the AI key: nothing can be read.
   if (!posterReadingOn(env)) return { ...tally, changed };
   const started = Date.now();
-  const { data } = await db
+  // Which may be filled is decided here, not in the query, so that times
+  // kept as empty lists count as none.
+  const { data, error } = await db
     .from("mandirs")
     .select(
       "id, slug, name, town, website, opening_hours, aarti_times, times_from, times_hash",
     )
     .not("website", "is", null)
     .neq("status", "hidden")
-    .or("times_from.eq.website,and(opening_hours.is.null,aarti_times.is.null)")
     .order("times_checked_at", { ascending: true, nullsFirst: true })
-    .limit(max);
+    .limit(CANDIDATES);
+  if (error) {
+    console.error("Listing mandirs for their daily times failed", error);
+    tally.problem = error.message.slice(0, 200);
+  }
+  const due = ((data ?? []) as TimesMandir[])
+    .filter((m) => m.website.trim() && mayFillTimes(m))
+    .slice(0, max);
   const budget = { left: await aiBudgetLeft(db, now) };
-  for (const mandir of (data ?? []) as TimesMandir[]) {
+  for (const mandir of due) {
     if (Date.now() - started >= budgetMs) break;
-    if (!mayFillTimes(mandir)) continue;
     try {
       const outcome = await checkDailyTimes(db, mandir, budget, {
         fetchPages,
