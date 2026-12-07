@@ -57,3 +57,4 @@ that replaces it and mark the old one Superseded.
 | 0040 | [Take a mandir's daily times from its own website, and put them on by itself](0040-daily-times.md)                 | Proposed           |
 | 0041 | [Toran watches its own automatic updates and tells its admins](0041-autopilot.md)                                  | Proposed           |
 | 0042 | [Toran reads every listed mandir's website and puts its events on](0042-read-every-website.md)                     | Proposed           |
+| 0043 | [An outreach kit: each mandir's numbers, and a message ready to send](0043-outreach-kit.md)                        | Proposed           |
