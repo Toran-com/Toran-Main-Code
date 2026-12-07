@@ -31,6 +31,15 @@ already chosen. Every sentence is only said when it's true
 (`lib/outreach.ts`): a mandir with no events is told its page is ready for
 them, never "0 events".
 
+**How Toran is doing** (`/ops/growth`, `lib/growth.ts`): the last seven
+days against the seven before, for Toran's team and to quote to mandirs
+and partners: families' views, calendar adds and shares; mandirs on
+Toran, run by their committee, with their website read, with events coming
+up and with their times shown; events coming up, and added that week by
+Toran from websites and posters against by people; the autopilot's changes
+and the month's AI spending; the five mandirs to approach next; and the
+same as text to copy.
+
 ## Consequences
 
 - Inviting a mandir takes a minute, with its own numbers.
