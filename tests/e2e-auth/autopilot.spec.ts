@@ -5,7 +5,7 @@ import { logInAsAdmin, sql } from "./helpers";
 
 // The autopilot control room (decision 0041): a job that ran and did
 // nothing, and a website failing for days, are shown on /ops/autopilot
-// and emailed to Toran's admins once (not every night); a job can be run
+// and in the morning report emailed to Toran's admins; a job can be run
 // again from the page, but not twice in a row. Uses a mandir no other test
 // looks at, and only the jobs no other test reads.
 
@@ -16,7 +16,7 @@ function clear(id: string) {
     delete from public.sources where mandir_id = '${id}' and kind = 'crawler'`);
 }
 
-test("the autopilot says what needs an admin, once, and runs a job again", async ({
+test("the autopilot says what needs an admin each morning, and runs a job again", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -59,19 +59,22 @@ test("the autopilot says what needs an admin, once, and runs a job again", async
   expect(first.keys).toContain("times:none");
   expect(first.keys).toContain(`source:website:${id}`);
   expect(sent).toHaveLength(1);
-  expect(sent[0].subject).toMatch(/^Toran's autopilot: \d+ things need you$/);
+  expect(sent[0].subject).toMatch(
+    /^Toran last night: \d+ events? added, \d+ things need you$/,
+  );
+  expect(sent[0].text).toContain("Read 0 mandir websites.");
   expect(sent[0].text).toContain("Daily times: Looked at no mandirs");
   expect(sent[0].text).toContain(
     `${mandir}: its website hasn't been readable for 10 days`,
   );
-  // The same the next night isn't emailed again.
+  // The report goes every morning, so a quiet night is seen as quiet.
   const second = await runAutopilot(db!, {
     env,
     send,
     site: "https://toran.example",
   });
-  expect(second.emailed).toBe(false);
-  expect(sent).toHaveLength(1);
+  expect(second.emailed).toBe(true);
+  expect(sent).toHaveLength(2);
 
   // The admin sees it all on the page.
   await logInAsAdmin(page, `autopilot-${Date.now()}@example.com`);

@@ -17,7 +17,6 @@ import {
   SOURCE_LABEL,
 } from "@/lib/autopilot";
 import { latestRun, loadAutopilot } from "@/lib/autopilot-data";
-import { readLastLook } from "@/lib/autopilot";
 import { formatEventStart } from "@/lib/format";
 import { pageTitle } from "@/lib/site";
 import { createSessionClient } from "@/lib/supabase/session";
@@ -87,7 +86,10 @@ async function Autopilot({ searchParams }: PageProps<"/ops/autopilot">) {
     loadAutopilot(supabase, now),
     latestRun(supabase, "autopilot"),
   ]);
-  const lastLook = readLastLook(look?.summary);
+  const lookEmailed =
+    !!look?.summary &&
+    typeof look.summary === "object" &&
+    (look.summary as { emailed?: unknown }).emailed === true;
   const recipients = alertRecipients().length;
   const pounds = (pence: number) => `£${(pence / 100).toFixed(2)}`;
 
@@ -120,10 +122,10 @@ async function Autopilot({ searchParams }: PageProps<"/ops/autopilot">) {
         )}
         <p className="text-muted text-base">
           {recipients
-            ? `When something new needs you, Toran emails ${recipients === 1 ? "the admin address" : `the ${recipients} admin addresses`} after the night's jobs, and reminds you weekly while it lasts.`
-            : "These aren't emailed: set ADMIN_ALERTS_TO in Vercel to be told."}
+            ? `Every morning after the night's jobs, Toran emails ${recipients === 1 ? "the admin address" : `the ${recipients} admin addresses`} what it did by itself and anything that needs you.`
+            : "Nothing is emailed: set ADMIN_ALERTS_TO in Vercel to get a report every morning."}
           {look &&
-            ` Last looked ${formatEventStart(look.ran_at, false)}${lastLook?.emailedAt ? `; last emailed ${formatEventStart(lastLook.emailedAt, false)}` : ""}.`}
+            ` Last looked ${formatEventStart(look.ran_at, false)}${lookEmailed ? ", and emailed" : ""}.`}
         </p>
       </section>
 

@@ -2,7 +2,7 @@
 // by itself every night, so it has to notice when that goes wrong and say
 // so, rather than leave a job that ran and did nothing to be found by
 // chance. From each job's latest run (job_runs), this works out how it
-// went in plain words and what needs an admin; the nightly look
+// went in plain words and what needs an admin; the morning look
 // (/api/cron/autopilot) emails them that, and /ops/autopilot shows it.
 // Pure, so every rule is tested on its own.
 
@@ -351,33 +351,51 @@ export function alerts(
   return out;
 }
 
-// ---- Emailing them --------------------------------------------------------
+// ---- The morning report ---------------------------------------------------
 
-// Something new is emailed the night it appears; what's still the same is
-// emailed again only after this long, so nobody is nagged every night.
-export const REMIND_DAYS = 7;
+// What the night's jobs did over the last day, added up: the website job
+// runs twice a night, so both runs count.
+export type Night = {
+  sites: number;
+  linked: number;
+  added: number;
+  changed: number;
+  cancelled: number;
+  times: number;
+  queued: number;
+  byPeople: number;
+  failed: number;
+};
 
-export type LastLook = { keys: string[]; emailedAt: string | null } | null;
+const count = (s: Summary, key: string) => num(s, key);
 
-export function shouldEmail(
-  current: readonly Alert[],
-  last: LastLook,
-  now: Date = new Date(),
-): boolean {
-  if (!current.length) return false;
-  const before = new Set(last?.keys ?? []);
-  if (current.some((a) => !before.has(a.key))) return true;
-  return !last?.emailedAt || daysSince(last.emailedAt, now) >= REMIND_DAYS;
-}
-
-// The last look's keys and when it last emailed, from its job_runs summary.
-export function readLastLook(summary: unknown): LastLook {
-  if (!summary || typeof summary !== "object") return null;
-  const s = summary as Summary;
-  const keys = Array.isArray(s.keys)
-    ? s.keys.filter((k): k is string => typeof k === "string")
-    : [];
-  return { keys, emailedAt: text(s, "emailed_at") || null };
+// The website job's runs over the last day, and what the autopilot logged
+// (autopilot_actions), into one night's figures.
+export function readNight(
+  websiteRuns: readonly Run[],
+  actions: Record<string, number>,
+  byPeople: number,
+): Night {
+  const runs = websiteRuns.map(
+    (r) =>
+      (r.summary && typeof r.summary === "object" ? r.summary : {}) as Summary,
+  );
+  // The latest run says what's still waiting; the others were before it.
+  const latest = runs[0] ?? {};
+  return {
+    sites: runs.reduce((n, s) => n + count(s, "sites"), 0),
+    linked: runs.reduce(
+      (n, s) => n + count((s.linked ?? {}) as Summary, "added"),
+      0,
+    ),
+    added: actions.added ?? 0,
+    changed: actions.changed ?? 0,
+    cancelled: actions.cancelled ?? 0,
+    times: actions.times ?? 0,
+    queued: count(latest, "queued"),
+    byPeople,
+    failed: runs.reduce((n, s) => n + count(s, "failed"), 0),
+  };
 }
 
 const escape = (value: string) =>
@@ -390,28 +408,96 @@ const escape = (value: string) =>
 const FONT =
   "font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1b1a2c";
 
-export function alertEmail(
-  list: readonly Alert[],
+const STATE_WORD: Record<JobHealth["state"], string> = {
+  ok: "Ran",
+  warning: "Ran, with a problem",
+  late: "Stopped",
+  never: "Hasn't run",
+};
+
+// Every morning, after the night's jobs: what Toran did by itself, how
+// each job that updates pages went, and what needs a person. Sent every
+// day, so a quiet night is seen to be quiet rather than guessed at.
+export function morningEmail(
+  {
+    night,
+    jobs,
+    list,
+    spend,
+  }: {
+    night: Night;
+    jobs: readonly JobHealth[];
+    list: readonly Alert[];
+    spend: { spentPence: number; capPence: number };
+  },
   site: string,
 ): { subject: string; text: string; html: string } {
   const page = `${site}/ops/autopilot`;
-  const count = plural(list.length, "thing needs", "things need");
+  const needs = list.length
+    ? `${plural(list.length, "thing needs", "things need")} you`
+    : "nothing needs you";
+  const subject = `Toran last night: ${plural(night.added, "event")} added, ${needs}`;
+  const did = [
+    `Read ${plural(night.sites, "mandir website")}${night.linked ? ` (${plural(night.linked, "new one")} linked)` : ""}.`,
+    `Added ${plural(night.added, "event")}, changed ${night.changed} and cancelled ${night.cancelled}, to follow mandirs' websites.`,
+    ...(night.times
+      ? [
+          `Took daily times from ${plural(night.times, "mandir's website", "mandirs' websites")}.`,
+        ]
+      : []),
+    ...(night.queued
+      ? [`${plural(night.queued, "event")} found but waiting to be checked.`]
+      : []),
+    ...(night.byPeople
+      ? [`People added ${plural(night.byPeople, "event")} themselves.`]
+      : []),
+  ];
+  const shown = jobs.filter((j) => j.job.updatesPages);
+  const jobLines = shown.map(
+    (j) => `${j.job.label}: ${STATE_WORD[j.state]}. ${j.did}`,
+  );
+  const money = `AI reading this month: ${pounds(spend.spentPence)} of ${pounds(spend.capPence)}.`;
   return {
-    subject: `Toran's autopilot: ${count} you`,
+    subject,
     text: [
-      `Toran's automatic updates: ${count} you.`,
-      ...list.map((a) => `- ${a.text}\n  ${site}${a.link}`),
+      "What Toran did by itself in the last day:",
+      did.map((d) => `- ${d}`).join("\n"),
+      "The night's jobs:",
+      jobLines.map((d) => `- ${d}`).join("\n"),
+      list.length ? "Needs you:" : "Nothing needs you.",
+      ...(list.length
+        ? [list.map((a) => `- ${a.text}\n  ${site}${a.link}`).join("\n")]
+        : []),
+      money,
       `Everything, and buttons to run a job again:\n${page}`,
     ].join("\n\n"),
     html: [
       `<div style="${FONT}">`,
-      `<p>Toran's automatic updates: <strong>${escape(count)} you</strong>.</p>`,
+      "<p><strong>What Toran did by itself in the last day</strong></p>",
       "<ul>",
-      ...list.map(
-        (a) =>
-          `<li style="margin-bottom:8px">${escape(a.text)} <a href="${escape(site + a.link)}" style="color:#0b6b68">Open</a></li>`,
+      ...did.map((d) => `<li>${escape(d)}</li>`),
+      "</ul>",
+      "<p><strong>The night's jobs</strong></p>",
+      "<ul>",
+      ...shown.map(
+        (j) =>
+          `<li><strong>${escape(j.job.label)}</strong>: ${escape(STATE_WORD[j.state])}. ${escape(j.did)}</li>`,
       ),
       "</ul>",
+      list.length
+        ? `<p><strong>${escape(plural(list.length, "thing needs", "things need"))} you</strong></p>`
+        : "<p>Nothing needs you.</p>",
+      ...(list.length
+        ? [
+            "<ul>",
+            ...list.map(
+              (a) =>
+                `<li style="margin-bottom:8px">${escape(a.text)} <a href="${escape(site + a.link)}" style="color:#0b6b68">Open</a></li>`,
+            ),
+            "</ul>",
+          ]
+        : []),
+      `<p>${escape(money)}</p>`,
       `<p><a href="${escape(page)}" style="color:#0b6b68;font-weight:bold">Open the autopilot page</a></p>`,
       "</div>",
     ].join("\n"),
