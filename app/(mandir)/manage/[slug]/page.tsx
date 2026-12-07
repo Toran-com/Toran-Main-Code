@@ -243,7 +243,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
   const { data: connection } = await supabase!
     .from("website_connections")
     .select(
-      "website, auto_publish, auto_publish_chosen, auto_publish_earned_at, trust_streak, read_posters, last_checked_at, last_outcome, last_found, last_published, last_updated, last_cancelled, last_queued, last_posters, last_suspicious_at, help_asked_at",
+      "website, auto_publish, auto_publish_chosen, auto_publish_earned_at, trust_streak, read_posters, linked_by_toran, last_checked_at, last_outcome, last_found, last_published, last_updated, last_cancelled, last_queued, last_posters, last_suspicious_at, help_asked_at",
     )
     .eq("mandir_id", mandir.id)
     .maybeSingle();
@@ -1838,6 +1838,7 @@ function ConnectWebsite({
     auto_publish_earned_at: string | null;
     trust_streak: number;
     help_asked_at: string | null;
+    linked_by_toran?: boolean;
   } | null;
   forwardTo: string | null;
   apiKeys: Parameters<typeof ApiFields>[0]["keys"];
@@ -1890,6 +1891,13 @@ function ConnectWebsite({
         data-testid="website-connected"
       >
         <p className="font-semibold break-words">Connected to {host}</p>
+        {connection.linked_by_toran && (
+          <p>
+            Toran linked your website before you joined, so your page already
+            has its events. They say &ldquo;From the mandir&apos;s
+            website&rdquo; until you check them.
+          </p>
+        )}
         {connection.last_checked_at ? (
           <p className="text-muted">
             Last read {formatEventStart(connection.last_checked_at, false)}:{" "}

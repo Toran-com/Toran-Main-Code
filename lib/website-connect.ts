@@ -47,6 +47,9 @@ export type Connection = {
   website: string;
   auto_publish: boolean;
   read_posters: boolean;
+  // Toran linked it itself, for a mandir with no committee yet (decision
+  // 0042): what it puts on isn't confirmed by the mandir.
+  linked_by_toran?: boolean;
 };
 
 export type ConnectedMandir = {
@@ -152,6 +155,7 @@ export async function syncWebsite(
   );
   const synced = await applySync(db, mandir.id, result.events, {
     autoPublish: connection.auto_publish,
+    confirmed: !connection.linked_by_toran,
     suspicious,
     now,
     lastRead: before?.last_checked_at ?? null,

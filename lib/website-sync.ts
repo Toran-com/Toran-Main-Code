@@ -435,9 +435,14 @@ export async function applySync(
     suspicious,
     now = new Date(),
     lastRead = null,
+    confirmed = true,
   }: {
     autoPublish: boolean;
     suspicious: boolean;
+    // Whether what it adds counts as confirmed by the mandir: yes for a
+    // website its committee linked; no for one Toran linked itself
+    // (decision 0042), which says "From the mandir's website".
+    confirmed?: boolean;
     now?: Date;
     // When Toran last read this website: a change there since then is
     // one it was waiting for, and how soon it followed is measured.
@@ -544,7 +549,7 @@ export async function applySync(
           break;
         }
         const saved = await saveEvent(db, mandirId, checked.event, {
-          confirmed: true,
+          confirmed,
           link: linkOf(action.found),
           origin: "website",
         });
