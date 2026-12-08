@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { adoptionPlan } from "@/lib/website-adopt";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/database.types";
+import { adoptionPlan, adoptWebsites } from "@/lib/website-adopt";
 
 // Toran reads every listed mandir's website (decision 0042): which it links
 // itself, which links follow a new address, and which go.
@@ -71,5 +73,55 @@ describe("adoptionPlan", () => {
         ],
       ),
     ).toEqual({ add: [], update: [], remove: [] });
+  });
+});
+
+describe("adoptWebsites", () => {
+  // A database whose mandirs can't be read, as on the live project before
+  // the night jobs were granted it; it records every write it's asked for.
+  function refusingDb() {
+    const writes: string[] = [];
+    const db = {
+      from(table: string) {
+        return {
+          select: async () =>
+            table === "mandirs"
+              ? {
+                  data: null,
+                  error: { message: "permission denied for table mandirs" },
+                }
+              : {
+                  data: [
+                    {
+                      mandir_id: "a",
+                      website: "https://a.example/",
+                      linked_by_toran: true,
+                    },
+                  ],
+                  error: null,
+                },
+          insert: async () => writes.push(`insert ${table}`),
+          update: () => ({
+            eq: async () => writes.push(`update ${table}`),
+          }),
+          delete: () => ({
+            in: () => ({ eq: async () => writes.push(`delete ${table}`) }),
+          }),
+        };
+      },
+    };
+    return { db: db as unknown as SupabaseClient<Database>, writes };
+  }
+
+  it("changes nothing when the mandirs can't be read, and says why", async () => {
+    const { db, writes } = refusingDb();
+    expect(await adoptWebsites(db)).toEqual({
+      added: 0,
+      updated: 0,
+      removed: 0,
+      problem: "permission denied for table mandirs",
+    });
+    // The website Toran linked stays linked.
+    expect(writes).toEqual([]);
   });
 });

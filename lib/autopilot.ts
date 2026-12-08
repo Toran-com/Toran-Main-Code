@@ -155,6 +155,13 @@ function websites(
       text: `${plural(num(s, "failed"), "connected website")} couldn't be read.`,
     });
   }
+  const linked = (s.linked ?? {}) as Summary;
+  if (text(linked, "problem")) {
+    warnings.push({
+      code: "linking",
+      text: `Couldn't link mandirs' websites: ${text(linked, "problem")}`,
+    });
+  }
   if (s.capped === true) warnings.push({ code: "budget", text: BUDGET });
   const did = [
     `Read ${plural(sites, "connected website")}`,

@@ -207,6 +207,19 @@ describe("alerts", () => {
   });
 });
 
+describe("linking websites", () => {
+  it("warns when mandirs' websites couldn't be linked", () => {
+    expect(
+      health("websites", {
+        sites: 3,
+        linked: { added: 0, problem: "permission denied for table mandirs" },
+      }).warnings.map((w) => w.text),
+    ).toEqual([
+      "Couldn't link mandirs' websites: permission denied for table mandirs",
+    ]);
+  });
+});
+
 describe("readNight", () => {
   it("adds up both of the night's website runs and what was logged", () => {
     const night = readNight(

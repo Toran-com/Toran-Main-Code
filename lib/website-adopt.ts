@@ -47,16 +47,30 @@ export function adoptionPlan(
 
 // Links, updates and unlinks the websites Toran reads by itself; how many
 // of each.
-export async function adoptWebsites(
-  db: SupabaseClient<Database>,
-): Promise<{ added: number; updated: number; removed: number }> {
-  const [{ data: mandirs }, { data: links }] = await Promise.all([
+export async function adoptWebsites(db: SupabaseClient<Database>): Promise<{
+  added: number;
+  updated: number;
+  removed: number;
+  problem?: string;
+}> {
+  const [mandirs, links] = await Promise.all([
     db.from("mandirs").select("id, website, status"),
     db
       .from("website_connections")
       .select("mandir_id, website, linked_by_toran"),
   ]);
-  const plan = adoptionPlan(mandirs ?? [], links ?? []);
+  // Without both lists, an empty one would look like every mandir gone and
+  // unlink every website Toran linked: change nothing, and say why.
+  const failed = mandirs.error ?? links.error;
+  if (failed || !mandirs.data || !links.data) {
+    return {
+      added: 0,
+      updated: 0,
+      removed: 0,
+      problem: failed?.message ?? "no list came back",
+    };
+  }
+  const plan = adoptionPlan(mandirs.data, links.data);
   if (plan.add.length) {
     await db.from("website_connections").insert(
       plan.add.map((a) => ({
