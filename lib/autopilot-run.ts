@@ -1,22 +1,25 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { alertAdmins, alertRecipients } from "@/lib/admin-alerts";
-import { alertEmail, readLastLook, shouldEmail } from "@/lib/autopilot";
-import { latestRun, loadAutopilot } from "@/lib/autopilot-data";
+import { morningEmail, readNight } from "@/lib/autopilot";
+import { loadAutopilot } from "@/lib/autopilot-data";
 import type { Database } from "@/lib/database.types";
 import { siteUrl } from "@/lib/site";
 
-// The autopilot's nightly look (/api/cron/autopilot, decision 0041), after
-// the night's jobs: what needs an admin, emailed to ADMIN_ALERTS_TO when
-// something is new, or as a weekly reminder while it lasts. Nothing is
-// sent when all is well. Each look is kept in job_runs ("autopilot").
+// The autopilot's morning look (/api/cron/autopilot, decision 0041), after
+// the night's jobs: what Toran did by itself in the last day, how each job
+// went and what needs an admin, emailed to ADMIN_ALERTS_TO every morning.
+// Each look is kept in job_runs ("autopilot").
 
 export type LookSummary = {
   alerts: number;
   keys: string[];
   emailed: boolean;
-  // When an email last went, carried from look to look.
-  emailed_at: string | null;
+  added: number;
 };
+
+const DAY_MS = 24 * 3_600_000;
+// Events people put on themselves, as against those Toran found.
+const BY_PEOPLE = ["mandir", "visitor"];
 
 export async function runAutopilot(
   db: SupabaseClient<Database>,
@@ -32,21 +35,42 @@ export async function runAutopilot(
     site?: string;
   } = {},
 ): Promise<LookSummary> {
-  const [state, last] = await Promise.all([
+  const since = new Date(now.getTime() - DAY_MS).toISOString();
+  const [state, websiteRuns, actions, people] = await Promise.all([
     loadAutopilot(db, now),
-    latestRun(db, "autopilot"),
+    db
+      .from("job_runs")
+      .select("ran_at, summary")
+      .eq("job", "websites")
+      .gte("ran_at", since)
+      .order("ran_at", { ascending: false })
+      .limit(10),
+    db.from("autopilot_actions").select("kind").gte("at", since).limit(5000),
+    db
+      .from("events")
+      .select("id", { count: "exact", head: true })
+      .gte("created_at", since)
+      .in("origin", BY_PEOPLE)
+      .neq("status", "removed"),
   ]);
-  const lastLook = readLastLook(last?.summary);
+  const kinds = (actions.data ?? []).reduce<Record<string, number>>(
+    (t, r) => ({ ...t, [r.kind]: (t[r.kind] ?? 0) + 1 }),
+    {},
+  );
+  const night = readNight(websiteRuns.data ?? [], kinds, people.count ?? 0);
   let emailed = false;
-  if (alertRecipients(env).length && shouldEmail(state.alerts, lastLook, now)) {
-    emailed =
-      (await alertAdmins(alertEmail(state.alerts, site), env, send)) > 0;
+  if (alertRecipients(env).length) {
+    const email = morningEmail(
+      { night, jobs: state.jobs, list: state.alerts, spend: state.spend },
+      site,
+    );
+    emailed = (await alertAdmins(email, env, send)) > 0;
   }
   const summary: LookSummary = {
     alerts: state.alerts.length,
     keys: state.alerts.map((a) => a.key),
     emailed,
-    emailed_at: emailed ? now.toISOString() : (lastLook?.emailedAt ?? null),
+    added: night.added,
   };
   await db.from("job_runs").insert({ job: "autopilot", summary });
   return summary;

@@ -860,9 +860,10 @@ to approach next, and the same as text to copy.
 **/ops/autopilot** shows how each automatic job last went, what needs
 you, and every mandir whose website or calendar can't be read, with
 "Run now" buttons for the jobs that update pages (decision 0041). After
-the night's jobs, `/api/cron/autopilot` (vercel.json, 04:40 UTC) emails
-`ADMIN_ALERTS_TO` when something new needs you, and weekly while it lasts;
-nothing when all is well. It uses the same Resend settings as the claim
+the night's jobs, `/api/cron/autopilot` (vercel.json, 05:40 UTC) emails
+`ADMIN_ALERTS_TO` a morning report every day: what Toran added, changed
+and cancelled by itself in the last day, how each job went, and anything
+that needs you. It uses the same Resend settings as the claim
 alerts. Its looks show in `job_runs` as `autopilot`.
 
 ### Daily times from mandirs' websites

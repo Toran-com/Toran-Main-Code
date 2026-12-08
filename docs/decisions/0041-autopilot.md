@@ -29,12 +29,17 @@ whenever a read's outcome is saved). The three jobs that update pages can
 be run again from the page ("Run now"), but not within ten minutes of
 their last run.
 
-**The nightly look** (`/api/cron/autopilot`, 04:40 UTC, after the night's
-jobs) emails `ADMIN_ALERTS_TO` what needs a person: a job that updates pages
-and has stopped or never run, every warning, AI spending at 80% of the
-month's limit, and a source failing for seven days or more. Something new
-is emailed the night it appears; what's still the same is emailed again
-only weekly. Nothing is sent when all is well. Each look is kept in
+**The morning look** (`/api/cron/autopilot`, 05:40 UTC, after the night's
+jobs, the second website run included) emails `ADMIN_ALERTS_TO` a report
+every day: what Toran did by itself in the last day (websites read and
+linked, events added, changed and cancelled, times taken, events still
+waiting to be checked), how each job that updates pages went, this month's
+AI spending, and what needs a person: a job that updates pages and has
+stopped or never run, every warning, AI spending at 80% of the month's
+limit, and a source failing for seven days or more. It used to be sent
+only when something new needed a person; since Toran fills mandirs' pages
+by itself (decision 0042), a quiet night is worth seeing as quiet, so it
+goes every morning. Each look is kept in
 `job_runs` as `autopilot`.
 
 **What Toran did for you.** On each committee's page, one list shows

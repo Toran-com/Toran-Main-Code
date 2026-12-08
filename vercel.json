@@ -23,7 +23,7 @@
     },
     {
       "path": "/api/cron/autopilot",
-      "schedule": "40 4 * * *"
+      "schedule": "40 5 * * *"
     },
     {
       "path": "/api/cron/weekly",

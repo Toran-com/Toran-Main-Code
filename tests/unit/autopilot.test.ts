@@ -1,18 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
-  alertEmail,
   alerts,
   type FailingSource,
   JOBS,
   jobHealth,
   type JobName,
   longFailing,
-  readLastLook,
-  shouldEmail,
+  morningEmail,
+  readNight,
 } from "@/lib/autopilot";
 
 // The autopilot control room (decision 0041): how each job's latest run is
-// judged, what needs an admin, and when that's emailed.
+// judged, what needs an admin, and the morning report.
 
 const now = new Date("2026-12-04T09:00:00Z");
 const job = (name: JobName) => JOBS.find((j) => j.name === name)!;
@@ -208,58 +207,96 @@ describe("alerts", () => {
   });
 });
 
-describe("shouldEmail", () => {
-  const a = { key: "times:none", text: "x", link: "/ops/autopilot" };
-  const b = { key: "spend", text: "y", link: "/ops/websites" };
-
-  it("emails something new, once", () => {
-    expect(shouldEmail([a], null, now)).toBe(true);
-    expect(
-      shouldEmail([a], { keys: ["times:none"], emailedAt: hoursAgo(20) }, now),
-    ).toBe(false);
-    expect(
-      shouldEmail(
-        [a, b],
-        { keys: ["times:none"], emailedAt: hoursAgo(20) },
-        now,
-      ),
-    ).toBe(true);
+describe("readNight", () => {
+  it("adds up both of the night's website runs and what was logged", () => {
+    const night = readNight(
+      [
+        {
+          ran_at: hoursAgo(4),
+          summary: { sites: 30, queued: 2, failed: 1, linked: { added: 0 } },
+        },
+        {
+          ran_at: hoursAgo(6),
+          summary: { sites: 40, queued: 5, linked: { added: 12 } },
+        },
+      ],
+      { added: 9, changed: 2, cancelled: 1, times: 4 },
+      3,
+    );
+    expect(night).toEqual({
+      sites: 70,
+      linked: 12,
+      added: 9,
+      changed: 2,
+      cancelled: 1,
+      times: 4,
+      // What's still waiting is the latest run's.
+      queued: 2,
+      byPeople: 3,
+      failed: 1,
+    });
   });
 
-  it("reminds weekly while something lasts, and never when all is well", () => {
-    expect(
-      shouldEmail(
-        [a],
-        { keys: ["times:none"], emailedAt: hoursAgo(24 * 7) },
-        now,
-      ),
-    ).toBe(true);
-    expect(shouldEmail([], { keys: [], emailedAt: null }, now)).toBe(false);
-  });
-
-  it("reads the last look safely", () => {
-    expect(readLastLook(null)).toBeNull();
-    expect(
-      readLastLook({ keys: ["spend", 3], emailed_at: "2026-12-01T05:00:00Z" }),
-    ).toEqual({ keys: ["spend"], emailedAt: "2026-12-01T05:00:00Z" });
+  it("is all noughts on a night nothing ran", () => {
+    expect(readNight([], {}, 0)).toMatchObject({ sites: 0, added: 0 });
   });
 });
 
-describe("alertEmail", () => {
-  it("lists what needs an admin, with links, and escapes names", () => {
-    const email = alertEmail(
-      [
-        {
-          key: "source:website:x",
-          text: "Shree <Ram> Mandir, Leicester: its website hasn't been readable for 9 days.",
-          link: "/ops/mandirs/shree-ram",
-        },
-      ],
+describe("morningEmail", () => {
+  const night = readNight(
+    [{ ran_at: hoursAgo(4), summary: { sites: 70, linked: { added: 12 } } }],
+    { added: 9, changed: 2, cancelled: 1, times: 4 },
+    0,
+  );
+  const jobs = [
+    health("websites", { sites: 70, published: 9 }),
+    health("push", { sent: 3 }),
+  ];
+  const spend = { spentPence: 320, capPence: 1000 };
+
+  it("says what Toran did, how each page job went, and that all is well", () => {
+    const email = morningEmail(
+      { night, jobs, list: [], spend },
       "https://toran.org.uk",
     );
-    expect(email.subject).toBe("Toran's autopilot: 1 thing needs you");
-    expect(email.text).toContain("https://toran.org.uk/ops/mandirs/shree-ram");
+    expect(email.subject).toBe(
+      "Toran last night: 9 events added, nothing needs you",
+    );
+    expect(email.text).toContain(
+      "Read 70 mandir websites (12 new ones linked).",
+    );
+    expect(email.text).toContain(
+      "Added 9 events, changed 2 and cancelled 1, to follow mandirs' websites.",
+    );
+    expect(email.text).toContain("Took daily times from 4 mandirs' websites.");
+    expect(email.text).toContain("Connected websites: Ran.");
+    // Only the jobs that update pages.
+    expect(email.text).not.toContain("Phone notifications");
+    expect(email.text).toContain("Nothing needs you.");
+    expect(email.text).toContain("AI reading this month: £3.20 of £10.00.");
     expect(email.text).toContain("https://toran.org.uk/ops/autopilot");
+  });
+
+  it("lists what needs an admin, with links, and escapes names", () => {
+    const email = morningEmail(
+      {
+        night,
+        jobs,
+        list: [
+          {
+            key: "source:website:x",
+            text: "Shree <Ram> Mandir, Leicester: its website hasn't been readable for 9 days.",
+            link: "/ops/mandirs/shree-ram",
+          },
+        ],
+        spend,
+      },
+      "https://toran.org.uk",
+    );
+    expect(email.subject).toBe(
+      "Toran last night: 9 events added, 1 thing needs you",
+    );
+    expect(email.text).toContain("https://toran.org.uk/ops/mandirs/shree-ram");
     expect(email.html).toContain("Shree &lt;Ram&gt; Mandir");
     expect(email.html).not.toContain("<Ram>");
   });
