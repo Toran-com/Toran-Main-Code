@@ -65,6 +65,33 @@ describe("planSync: new events", () => {
     expect(plan({ found: [found()], autoPublish: false })).toEqual(["queue"]);
   });
 
+  it("puts on what an earlier website check left waiting, rather than skip it", () => {
+    const f = found();
+    const waiting = (fromWebsite: boolean) => () => ({
+      id: "claim-1",
+      kind: "queue" as const,
+      fromWebsite,
+    });
+    const actions = planSync({
+      found: [f],
+      mappings: [],
+      events: new Map(),
+      match: waiting(true),
+      autoPublish: true,
+      suspicious: false,
+      today: TODAY,
+    });
+    expect(actions).toEqual([
+      { type: "take", key: sourceKey(f), found: f, claimId: "claim-1" },
+    ]);
+    // A poster or message waiting for a person stays theirs to decide,
+    expect(plan({ found: [f], match: waiting(false) })).toEqual([]);
+    // and nothing is put on for a committee checking each one first.
+    expect(
+      plan({ found: [f], match: waiting(true), autoPublish: false }),
+    ).toEqual([]);
+  });
+
   it("takes over the committee's own copy instead of adding another", () => {
     const f = found();
     const actions = planSync({
