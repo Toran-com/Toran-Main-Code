@@ -368,6 +368,8 @@ export type Night = {
   added: number;
   changed: number;
   cancelled: number;
+  // Events read off posters and pages by Toran's AI (decision 0038).
+  fromPosters: number;
   times: number;
   queued: number;
   byPeople: number;
@@ -398,6 +400,10 @@ export function readNight(
     added: actions.added ?? 0,
     changed: actions.changed ?? 0,
     cancelled: actions.cancelled ?? 0,
+    fromPosters: runs.reduce(
+      (n, s) => n + count(s, "postersAdded") + count(s, "pagesAdded"),
+      0,
+    ),
     times: actions.times ?? 0,
     queued: count(latest, "queued"),
     byPeople,
@@ -447,6 +453,11 @@ export function morningEmail(
   const did = [
     `Read ${plural(night.sites, "mandir website")}${night.linked ? ` (${plural(night.linked, "new one")} linked)` : ""}.`,
     `Added ${plural(night.added, "event")}, changed ${night.changed} and cancelled ${night.cancelled}, to follow mandirs' websites.`,
+    ...(night.fromPosters
+      ? [
+          `Read ${plural(night.fromPosters, "event")} off mandirs' posters and pages; each goes on once it passes Toran's checks.`,
+        ]
+      : []),
     ...(night.times
       ? [
           `Took daily times from ${plural(night.times, "mandir's website", "mandirs' websites")}.`,

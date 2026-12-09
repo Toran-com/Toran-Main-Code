@@ -434,6 +434,7 @@ export async function runWebsiteSync(
     readText = readPage,
     now = new Date(),
     env = process.env,
+    also = {},
   }: {
     budgetMs?: number;
     check?: typeof checkWebsite;
@@ -442,6 +443,9 @@ export async function runWebsiteSync(
     readText?: typeof readPage;
     now?: Date;
     env?: Record<string, string | undefined>;
+    // More to keep with the run in job_runs: the websites Toran linked
+    // first (lib/website-adopt.ts), for the autopilot to report.
+    also?: Record<string, unknown>;
   } = {},
 ) {
   const started = Date.now();
@@ -528,6 +532,8 @@ export async function runWebsiteSync(
       tally.failed += 1;
     }
   }
-  await db.from("job_runs").insert({ job: "websites", summary: tally });
+  await db
+    .from("job_runs")
+    .insert({ job: "websites", summary: { ...also, ...tally } });
   return tally;
 }

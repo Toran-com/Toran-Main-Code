@@ -110,5 +110,9 @@ export async function runWebsitesNight(
   options: Parameters<typeof runWebsiteSync>[1] = {},
 ) {
   const linked = await adoptWebsites(db);
-  return { linked, ...(await runWebsiteSync(db, options)) };
+  // Kept with the run, so the autopilot can say what was linked.
+  return {
+    linked,
+    ...(await runWebsiteSync(db, { ...options, also: { linked } })),
+  };
 }
