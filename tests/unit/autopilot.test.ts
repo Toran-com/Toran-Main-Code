@@ -207,6 +207,19 @@ describe("alerts", () => {
   });
 });
 
+describe("linking websites", () => {
+  it("warns when mandirs' websites couldn't be linked", () => {
+    expect(
+      health("websites", {
+        sites: 3,
+        linked: { added: 0, problem: "permission denied for table mandirs" },
+      }).warnings.map((w) => w.text),
+    ).toEqual([
+      "Couldn't link mandirs' websites: permission denied for table mandirs",
+    ]);
+  });
+});
+
 describe("readNight", () => {
   it("adds up both of the night's website runs and what was logged", () => {
     const night = readNight(
@@ -217,7 +230,13 @@ describe("readNight", () => {
         },
         {
           ran_at: hoursAgo(6),
-          summary: { sites: 40, queued: 5, linked: { added: 12 } },
+          summary: {
+            sites: 40,
+            queued: 5,
+            linked: { added: 12 },
+            postersAdded: 3,
+            pagesAdded: 2,
+          },
         },
       ],
       { added: 9, changed: 2, cancelled: 1, times: 4 },
@@ -229,6 +248,7 @@ describe("readNight", () => {
       added: 9,
       changed: 2,
       cancelled: 1,
+      fromPosters: 5,
       times: 4,
       // What's still waiting is the latest run's.
       queued: 2,
@@ -269,6 +289,7 @@ describe("morningEmail", () => {
       "Added 9 events, changed 2 and cancelled 1, to follow mandirs' websites.",
     );
     expect(email.text).toContain("Took daily times from 4 mandirs' websites.");
+    expect(email.text).not.toContain("posters and pages");
     expect(email.text).toContain("Connected websites: Ran.");
     // Only the jobs that update pages.
     expect(email.text).not.toContain("Phone notifications");
