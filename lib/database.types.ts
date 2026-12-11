@@ -707,6 +707,26 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"website_declines": {
+                  Row: {
+                    "declined_at": string,"mandir_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "declined_at"?: string,"mandir_id": string
+                  }
+                  Update: {
+                    "declined_at"?: string,"mandir_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "website_declines_mandir_id_fkey"
+      columns: ["mandir_id"]
+isOneToOne: true
+      referencedRelation: "mandirs"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"website_events": {
                   Row: {
                     "applied_at": string,"cancelled_by_sync": boolean,"event_id": string,"fingerprint": string,"mandir_id": string,"missing": number,"source_key": string

@@ -1,7 +1,7 @@
 # 0042. Toran reads every listed mandir's website and puts its events on
 
 Date: 2026-12-06
-Status: Proposed
+Status: Accepted (committees: see 0045)
 
 ## Context
 
