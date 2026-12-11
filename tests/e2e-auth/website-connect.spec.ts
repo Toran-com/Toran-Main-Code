@@ -26,7 +26,8 @@ test("a committee connects its website with one button", async ({ page }) => {
   );
   sql(`update public.mandirs set status = 'claimed' where slug = '${SLUG}'`);
   sql(
-    `delete from public.website_connections where mandir_id = (select id from public.mandirs where slug = '${SLUG}')`,
+    `delete from public.website_connections where mandir_id = (select id from public.mandirs where slug = '${SLUG}');
+     delete from public.website_declines where mandir_id = (select id from public.mandirs where slug = '${SLUG}')`,
   );
 
   let sheet = await openConnect(page);
@@ -109,4 +110,13 @@ test("a committee connects its website with one button", async ({ page }) => {
       `select count(*) from public.website_connections where mandir_id = (select id from public.mandirs where slug = '${SLUG}')`,
     ),
   ).toBe("0");
+  // Remembered, so Toran doesn't link it again by itself (decision 0045).
+  expect(
+    sql(
+      `select count(*) from public.website_declines where mandir_id = (select id from public.mandirs where slug = '${SLUG}')`,
+    ),
+  ).toBe("1");
+  sql(
+    `delete from public.website_declines where mandir_id = (select id from public.mandirs where slug = '${SLUG}')`,
+  );
 });

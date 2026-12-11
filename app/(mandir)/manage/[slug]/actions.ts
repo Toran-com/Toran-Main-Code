@@ -515,6 +515,8 @@ export async function connectWebsite(
     ...(again ? {} : { auto_publish_chosen: autoPublish }),
   });
   if (error) return { error: "failed" };
+  // Linked again: any earlier "stop" no longer stands.
+  await supabase.from("website_declines").delete().eq("mandir_id", mandir.id);
 
   // Toran's own access publishes and queues, as the nightly job does.
   const robot = createRobotClient();
@@ -613,7 +615,12 @@ export async function disconnectWebsite(formData: FormData) {
     .from("website_connections")
     .delete()
     .eq("mandir_id", mandir.id);
-  back(error ? "error=website-failed" : "done=website-off");
+  if (error) back("error=website-failed");
+  // Remembered, so Toran doesn't link it again by itself (decision 0045).
+  const { error: kept } = await supabase
+    .from("website_declines")
+    .upsert({ mandir_id: mandir.id, declined_at: new Date().toISOString() });
+  back(kept ? "error=website-failed" : "done=website-off");
 }
 
 // "Ask Toran to help": Toran's admins are emailed which mandir (not who)

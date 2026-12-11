@@ -3,7 +3,25 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "ai_budget": {
                   Row: {
@@ -707,6 +725,26 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"website_declines": {
+                  Row: {
+                    "declined_at": string,"mandir_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "declined_at"?: string,"mandir_id": string
+                  }
+                  Update: {
+                    "declined_at"?: string,"mandir_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "website_declines_mandir_id_fkey"
+      columns: ["mandir_id"]
+isOneToOne: true
+      referencedRelation: "mandirs"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"website_events": {
                   Row: {
                     "applied_at": string,"cancelled_by_sync": boolean,"event_id": string,"fingerprint": string,"mandir_id": string,"missing": number,"source_key": string
@@ -1066,7 +1104,11 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
           Enums: {
             "calendar_tradition": ["gujarati", "north_indian", "tamil", "bengali", "other"]
           }

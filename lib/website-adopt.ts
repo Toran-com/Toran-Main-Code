@@ -2,12 +2,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 import { runWebsiteSync, websiteAddress } from "@/lib/website-connect";
 
-// Toran reads every listed mandir's website (decision 0042): a mandir with
-// no committee yet has its website linked by Toran itself, so the nightly
-// website job keeps its page in step with it. Such a link follows the
-// mandir's website address as Toran's admins change it, and goes when
-// the address does. Once a committee runs the page, the link is theirs to
-// keep or stop, and Toran doesn't link it again.
+// Toran reads every mandir's website (decisions 0042 and 0045): a mandir
+// whose website nobody has linked has it linked by Toran itself, with or
+// without a committee, so the nightly website job keeps its page in step
+// with it. Such a link follows the mandir's website address as Toran's
+// admins change it, and goes when the address does. A committee can link
+// it themselves (it's theirs then) or stop it, and once stopped Toran
+// doesn't link it again (website_declines).
 
 type Mandir = { id: string; website: string | null; status: string };
 type Link = { mandir_id: string; website: string; linked_by_toran: boolean };
@@ -22,6 +23,8 @@ export type AdoptionPlan = {
 export function adoptionPlan(
   mandirs: readonly Mandir[],
   links: readonly Link[],
+  // Mandirs whose committee stopped Toran reading their website.
+  declined: ReadonlySet<string> = new Set(),
 ): AdoptionPlan {
   const byMandir = new Map(links.map((l) => [l.mandir_id, l]));
   const plan: AdoptionPlan = { add: [], update: [], remove: [] };
@@ -30,8 +33,12 @@ export function adoptionPlan(
       m.status !== "hidden" && m.website ? websiteAddress(m.website) : null;
     const link = byMandir.get(m.id);
     if (!link) {
-      // A committee decides for a page it runs.
-      if (address && m.status === "listed") {
+      // Listed or claimed alike, unless the committee said no.
+      if (
+        address &&
+        (m.status === "listed" || m.status === "claimed") &&
+        !declined.has(m.id)
+      ) {
         plan.add.push({ mandir_id: m.id, website: address });
       }
       continue;
@@ -53,16 +60,18 @@ export async function adoptWebsites(db: SupabaseClient<Database>): Promise<{
   removed: number;
   problem?: string;
 }> {
-  const [mandirs, links] = await Promise.all([
+  const [mandirs, links, declines] = await Promise.all([
     db.from("mandirs").select("id, website, status"),
     db
       .from("website_connections")
       .select("mandir_id, website, linked_by_toran"),
+    db.from("website_declines").select("mandir_id"),
   ]);
-  // Without both lists, an empty one would look like every mandir gone and
-  // unlink every website Toran linked: change nothing, and say why.
-  const failed = mandirs.error ?? links.error;
-  if (failed || !mandirs.data || !links.data) {
+  // Without every list, an empty one would look like every mandir gone (and
+  // unlink every website Toran linked) or no committee saying no: change
+  // nothing, and say why.
+  const failed = mandirs.error ?? links.error ?? declines.error;
+  if (failed || !mandirs.data || !links.data || !declines.data) {
     return {
       added: 0,
       updated: 0,
@@ -70,7 +79,11 @@ export async function adoptWebsites(db: SupabaseClient<Database>): Promise<{
       problem: failed?.message ?? "no list came back",
     };
   }
-  const plan = adoptionPlan(mandirs.data, links.data);
+  const plan = adoptionPlan(
+    mandirs.data,
+    links.data,
+    new Set(declines.data.map((d) => d.mandir_id)),
+  );
   if (plan.add.length) {
     await db.from("website_connections").insert(
       plan.add.map((a) => ({

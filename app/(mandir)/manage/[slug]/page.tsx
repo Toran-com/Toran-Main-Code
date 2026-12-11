@@ -1893,9 +1893,9 @@ function ConnectWebsite({
         <p className="font-semibold break-words">Connected to {host}</p>
         {connection.linked_by_toran && (
           <p>
-            Toran linked your website before you joined, so your page already
-            has its events. They say &ldquo;From the mandir&apos;s
-            website&rdquo; until you check them.
+            Toran linked your website itself, so your page already has its
+            events. They say &ldquo;From the mandir&apos;s website&rdquo; until
+            you check them.
           </p>
         )}
         {connection.last_checked_at ? (

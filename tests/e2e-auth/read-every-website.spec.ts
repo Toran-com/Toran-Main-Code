@@ -10,10 +10,11 @@ import { sql } from "./helpers";
 
 // Toran reads every listed mandir's website (decision 0042): one with no
 // committee yet has its website linked by Toran, is read by the nightly
-// website job, and what it puts on says "From the mandir's website" (not
+// website job (as is a mandir with a committee, until it says stop:
+// decision 0045), and what it puts on says "From the mandir's website" (not
 // confirmed by the mandir, so it shows as "From the mandir's website",
 // lib/event-kinds.ts sourceLabel). The link follows the mandir's address, and
-// goes with it; a mandir with a committee is theirs to link. The
+// goes with it; a committee can stop it. The
 // website's calendar is made up here (tests can't reach real websites).
 // Uses mandirs no other test looks at.
 
@@ -55,18 +56,29 @@ test("Toran links and reads the website of a mandir with no committee", async ()
   const clear = () =>
     sql(`delete from public.events where mandir_id = '${id}' and title like 'E2E Linked%';
       delete from public.website_connections where linked_by_toran or mandir_id in ('${id}', '${claimed}');
+      delete from public.website_declines where mandir_id in ('${id}', '${claimed}');
       update public.mandirs set status = 'listed' where id in ('${id}', '${claimed}')`);
   clear();
   sql(`update public.mandirs set website = '${WEBSITE}' where id = '${id}';
     update public.mandirs set status = 'claimed', website = 'https://vinayagar-e2e.example/'
       where id = '${claimed}'`);
 
-  // Linked by Toran, the claimed one left to its committee.
+  // Linked by Toran, the claimed one too (decision 0045)...
   await adoptWebsites(db!);
   expect(
     sql(`select website || '|' || linked_by_toran || '|' || auto_publish || '|' || read_posters
            from public.website_connections where mandir_id = '${id}'`),
   ).toBe(`${WEBSITE}|true|true|true`);
+  expect(
+    sql(
+      `select linked_by_toran from public.website_connections where mandir_id = '${claimed}'`,
+    ),
+  ).toBe("t");
+  // ...but once its committee stops Toran reading it, it isn't linked again
+  // (app/(mandir)/manage/[slug]/actions.ts disconnectWebsite).
+  sql(`delete from public.website_connections where mandir_id = '${claimed}';
+    insert into public.website_declines (mandir_id) values ('${claimed}')`);
+  await adoptWebsites(db!);
   expect(
     sql(
       `select count(*) from public.website_connections where mandir_id = '${claimed}'`,

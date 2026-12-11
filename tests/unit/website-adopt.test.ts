@@ -26,11 +26,27 @@ describe("adoptionPlan", () => {
     });
   });
 
-  it("leaves a mandir with a committee, a hidden one, and one with no website", () => {
+  it("links a committee's website too, unless they stopped it (decision 0045)", () => {
     expect(
       adoptionPlan(
         [
           mandir("a", "https://a.example/", "claimed"),
+          mandir("b", "https://b.example/", "claimed"),
+        ],
+        [],
+        new Set(["b"]),
+      ),
+    ).toEqual({
+      add: [{ mandir_id: "a", website: "https://a.example/" }],
+      update: [],
+      remove: [],
+    });
+  });
+
+  it("leaves a hidden mandir, and one with no website", () => {
+    expect(
+      adoptionPlan(
+        [
           mandir("b", "https://b.example/", "hidden"),
           mandir("c", null),
           mandir("d", "not a website"),
