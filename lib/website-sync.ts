@@ -9,6 +9,7 @@ import {
 } from "@/lib/duplicate-check";
 import { checkEvent, type EventInput } from "@/lib/event-form";
 import { saveEvent, updateEvent } from "@/lib/event-store";
+import { reviewPoster } from "@/lib/poster-review";
 import { londonDate, londonToUtc } from "@/lib/format";
 import { compareEvents } from "@/lib/duplicates";
 import { fillFrom, type FoundEvent } from "@/lib/website-events";
@@ -68,6 +69,9 @@ export type SyncedEvent = {
 export type Action =
   | { type: "create"; key: string; found: FoundEvent }
   | { type: "queue"; key: string; found: FoundEvent }
+  // Already waiting in the review queue from an earlier website check:
+  // put that one on, rather than leave it for a person (decision 0044).
+  | { type: "take"; key: string; found: FoundEvent; claimId: string }
   | {
       type: "update";
       key: string;
@@ -207,7 +211,11 @@ export function planSync({
   events: ReadonlyMap<string, SyncedEvent>;
   // An event already on the page (or waiting to be checked) that's the
   // same as this one, if any.
-  match: (found: FoundEvent) => { id: string; kind: "event" | "queue" } | null;
+  // `fromWebsite`: a queue item an earlier check of a website put there,
+  // with nothing holding it for a person.
+  match: (
+    found: FoundEvent,
+  ) => { id: string; kind: "event" | "queue"; fromWebsite?: boolean } | null;
   autoPublish: boolean;
   suspicious: boolean;
   today: string;
@@ -342,6 +350,10 @@ export function planSync({
       mappedEvents.add(same.id);
       continue;
     }
+    if (same?.kind === "queue" && same.fromWebsite && autoPublish) {
+      actions.push({ type: "take", key, found: f, claimId: same.id });
+      continue;
+    }
     if (same) continue; // waiting to be checked, or already followed
     actions.push({ type: autoPublish ? "create" : "queue", key, found: f });
   }
@@ -362,7 +374,7 @@ export function planSync({
 
   // At most maxWrites changes, the most urgent first: cancellations, then
   // changes, then new events soonest first.
-  const order = { cancel: 0, update: 1, create: 2, queue: 3 } as const;
+  const order = { cancel: 0, update: 1, create: 2, take: 2, queue: 3 } as const;
   const writes = actions
     .filter(
       (a): a is Extract<Action, { type: keyof typeof order }> =>
@@ -478,7 +490,17 @@ export async function applySync(
       { title: f.title, date: f.date, time: f.time },
       known,
     ).find((m) => m.verdict === "same");
-    return same ? { id: same.id, kind: same.kind } : null;
+    return same
+      ? {
+          id: same.id,
+          kind: same.kind,
+          fromWebsite:
+            same.kind === "queue" &&
+            same.pending === true &&
+            same.from === "website" &&
+            !(same.reasons ?? []).length,
+        }
+      : null;
   };
   const ids = [
     ...new Set([
@@ -581,6 +603,32 @@ export async function applySync(
       case "queue":
         result.queued.push(action.found);
         break;
+      case "take": {
+        // Published as Toran (not as confirmed by the mandir), with the
+        // same checks as a person's "Publish", so a copy is never listed
+        // twice and a doubtful one stays waiting.
+        const taken = await reviewPoster(db, action.claimId, "publish", "auto");
+        if (!taken.ok || !taken.published) break;
+        await db
+          .from("event_claims")
+          .update({ auto_published_at: now.toISOString() })
+          .eq("id", action.claimId);
+        await remember(
+          db,
+          mandirId,
+          action.key,
+          taken.published.id,
+          action.found,
+        );
+        result.created += 1;
+        noteChange("added", action.found);
+        done.push({
+          kind: "added",
+          event_id: taken.published.id,
+          title: taken.published.title.slice(0, 200),
+        });
+        break;
+      }
       case "update": {
         const checked = checkEvent(inputFrom(action.found, place), now);
         if (!checked.ok) break;

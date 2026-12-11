@@ -5,6 +5,7 @@ import { adoptWebsites } from "../../lib/website-adopt";
 import type { CheckResult } from "../../lib/website-check";
 import { syncWebsite } from "../../lib/website-connect";
 import { eventsFromIcs } from "../../lib/website-events";
+import { inputFrom } from "../../lib/website-sync";
 import { sql } from "./helpers";
 
 // Toran reads every listed mandir's website (decision 0042): one with no
@@ -117,4 +118,64 @@ test("Toran links and reads the website of a mandir with no committee", async ()
   ).toBe("0");
 
   clear();
+});
+
+test("an event an earlier website check left waiting is put on, not left for a person", async () => {
+  test.setTimeout(90_000);
+  const db = createRobotClient();
+  expect(db, "needs SUPABASE_SECRET_KEY").not.toBeNull();
+  const id = sql(`select id from public.mandirs where slug = '${SLUG}'`);
+  const clear = () =>
+    sql(`delete from public.events where mandir_id = '${id}' and title like 'E2E Linked%';
+      delete from public.event_claims where mandir_id = '${id}' and proposed ->> 'title' like 'E2E Linked%';
+      delete from public.autopilot_actions where mandir_id = '${id}' and title like 'E2E Linked%';
+      delete from public.website_events where mandir_id = '${id}';
+      delete from public.website_connections where mandir_id = '${id}'`);
+  clear();
+  sql(
+    `update public.mandirs set website = '${WEBSITE}', status = 'listed' where id = '${id}'`,
+  );
+  // The nightly website check queued it for a person, before Toran linked
+  // the website (lib/website-claims.ts).
+  const proposed = JSON.stringify({
+    ...inputFrom(calendar.events[0]),
+    from: "website",
+    link: WEBSITE,
+  }).replaceAll("'", "''");
+  const claim =
+    sql(`insert into public.event_claims (mandir_id, proposed, confidence)
+    values ('${id}', '${proposed}'::jsonb, 0.8) returning id`);
+
+  await adoptWebsites(db!);
+  await syncWebsite(
+    db!,
+    { id, slug: SLUG, name: "Shri Krishan Mandir", town: "Wolverhampton" },
+    {
+      mandir_id: id,
+      website: WEBSITE,
+      auto_publish: true,
+      read_posters: true,
+      linked_by_toran: true,
+    },
+    { check: async () => calendar },
+  );
+  expect(
+    sql(`select status || '|' || (auto_published_at is not null)
+           from public.event_claims where id = '${claim}'`),
+  ).toBe("accepted|true");
+  expect(
+    sql(`select count(*) || '|' || min(status)
+           from public.events where mandir_id = '${id}' and title = 'E2E Linked Geeta Path'`),
+  ).toBe("1|published");
+  // Shown to the committee as something Toran did, and followed from now on.
+  expect(
+    sql(`select count(*) from public.autopilot_actions
+           where mandir_id = '${id}' and kind = 'added' and title = 'E2E Linked Geeta Path'`),
+  ).toBe("1");
+  expect(
+    sql(`select count(*) from public.website_events where mandir_id = '${id}'`),
+  ).toBe("1");
+
+  clear();
+  sql(`update public.mandirs set website = null where id = '${id}'`);
 });
