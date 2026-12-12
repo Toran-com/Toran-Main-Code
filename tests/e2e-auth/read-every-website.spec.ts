@@ -6,6 +6,7 @@ import type { CheckResult } from "../../lib/website-check";
 import { syncWebsite } from "../../lib/website-connect";
 import { eventsFromIcs } from "../../lib/website-events";
 import { inputFrom } from "../../lib/website-sync";
+import { publishWaitingWebsiteEvents } from "../../lib/website-queue";
 import { sql } from "./helpers";
 
 // Toran reads every listed mandir's website (decision 0042): one with no
@@ -190,4 +191,63 @@ test("an event an earlier website check left waiting is put on, not left for a p
 
   clear();
   sql(`update public.mandirs set website = null where id = '${id}'`);
+});
+
+test("upcoming website events waiting in the queue go on by themselves", async () => {
+  test.setTimeout(90_000);
+  const db = createRobotClient();
+  expect(db, "needs SUPABASE_SECRET_KEY").not.toBeNull();
+  const id = sql(`select id from public.mandirs where slug = '${SLUG}'`);
+  const clear = () =>
+    sql(`delete from public.events where mandir_id = '${id}' and title like 'E2E Queue%';
+      delete from public.event_claims where mandir_id = '${id}' and proposed ->> 'title' like 'E2E Queue%';
+      delete from public.autopilot_actions where mandir_id = '${id}' and title like 'E2E Queue%';
+      delete from public.website_connections where mandir_id = '${id}'`);
+  clear();
+  sql(`insert into public.website_connections (mandir_id, website, linked_by_toran, auto_publish)
+    values ('${id}', '${WEBSITE}', true, true)`);
+  const day = (days: number) =>
+    londonDate(new Date(Date.now() + days * 86_400_000));
+  const queue = (title: string, date: string, extra = "", reasons = "{}") =>
+    sql(`insert into public.event_claims (mandir_id, proposed, confidence, wait_reasons)
+      values ('${id}', jsonb_build_object('title', '${title}', 'date', '${date}', 'time', '18:00',
+        'end_time', '', 'summary', '', 'repeat', 'none', 'until', '', 'kind', 'bhajan',
+        'cost_note', '', 'tickets_url', '', 'location_note', '', 'from', 'website',
+        'link', '${WEBSITE}'${extra}), 0.8, '${reasons}') returning id`);
+  const upcoming = queue("E2E Queue Bhajan", day(6));
+  const past = queue("E2E Queue Past", day(-3));
+  const held = queue("E2E Queue Held", day(8), "", "{far}");
+  const read = queue("E2E Queue Read", day(9), ", 'read', 'machine'");
+
+  const result = await publishWaitingWebsiteEvents(db!);
+  expect(result.published).toBeGreaterThanOrEqual(1);
+  expect(
+    sql(`select status || '|' || (auto_published_at is not null)
+           from public.event_claims where id = '${upcoming}'`),
+  ).toBe("accepted|true");
+  expect(
+    sql(`select status || '|' || origin || '|' || (confirmed_at is null)
+           from public.events where mandir_id = '${id}' and title = 'E2E Queue Bhajan'`),
+  ).toBe("published|website|true");
+  expect(
+    sql(`select count(*) from public.autopilot_actions
+           where mandir_id = '${id}' and kind = 'added' and title = 'E2E Queue Bhajan'`),
+  ).toBe("1");
+  // The past one, the held one and the AI read wait as before.
+  for (const left of [past, held, read]) {
+    expect(
+      sql(`select status from public.event_claims where id = '${left}'`),
+    ).toBe("pending");
+  }
+  // With "Put events straight away" off, nothing goes on.
+  sql(
+    `update public.website_connections set auto_publish = false where mandir_id = '${id}'`,
+  );
+  const later = queue("E2E Queue Later", day(10));
+  await publishWaitingWebsiteEvents(db!);
+  expect(
+    sql(`select status from public.event_claims where id = '${later}'`),
+  ).toBe("pending");
+
+  clear();
 });
