@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 import { runWebsiteSync, websiteAddress } from "@/lib/website-connect";
+import { publishWaitingWebsiteEvents } from "@/lib/website-queue";
 
 // Toran reads every mandir's website (decisions 0042 and 0045): a mandir
 // whose website nobody has linked has it linked by Toran itself, with or
@@ -123,9 +124,14 @@ export async function runWebsitesNight(
   options: Parameters<typeof runWebsiteSync>[1] = {},
 ) {
   const linked = await adoptWebsites(db);
-  // Kept with the run, so the autopilot can say what was linked.
+  // What earlier website checks left waiting goes on (decision 0046).
+  const fromQueue = await publishWaitingWebsiteEvents(db, {
+    now: options.now,
+  });
+  // Kept with the run, so the autopilot can say what was linked and taken.
   return {
     linked,
-    ...(await runWebsiteSync(db, { ...options, also: { linked } })),
+    fromQueue,
+    ...(await runWebsiteSync(db, { ...options, also: { linked, fromQueue } })),
   };
 }

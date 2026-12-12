@@ -226,7 +226,13 @@ describe("readNight", () => {
       [
         {
           ran_at: hoursAgo(4),
-          summary: { sites: 30, queued: 2, failed: 1, linked: { added: 0 } },
+          summary: {
+            sites: 30,
+            queued: 2,
+            failed: 1,
+            linked: { added: 0 },
+            fromQueue: { published: 7, merged: 1, left: 2 },
+          },
         },
         {
           ran_at: hoursAgo(6),
@@ -248,6 +254,7 @@ describe("readNight", () => {
       added: 9,
       changed: 2,
       cancelled: 1,
+      fromQueue: 7,
       fromPosters: 5,
       times: 4,
       // What's still waiting is the latest run's.
