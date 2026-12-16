@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { isCalendarDay } from "@/lib/calendar-days";
 import { upcomingFilter, withNextStart } from "@/lib/events";
 import { londonDate } from "@/lib/format";
 import { lookupPostcode, type Position } from "@/lib/geo";
@@ -77,7 +78,9 @@ export async function listUpcomingEvents(): Promise<Loaded<ListedEvent[]>> {
   }
   cacheLife("hours");
   const events = withNextStart(data, from)
-    .filter((e) => e.next_starts_at <= to)
+    // Ekadashi, Purnima and the like aren't events to go to: they stay on
+    // the mandir's own page (decision 0049).
+    .filter((e) => e.next_starts_at <= to && !isCalendarDay(e))
     .map(({ event_occurrences, starts_at, ends_at, ...e }) => {
       const length = ends_at ? Date.parse(ends_at) - Date.parse(starts_at) : 0;
       const then = e.recurrence

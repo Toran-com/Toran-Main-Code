@@ -25,7 +25,12 @@ import {
   type ListedEvent,
 } from "@/lib/whats-on";
 import { eventPath } from "@/lib/share";
-import { nearestFirstEachDay, nearTo, radiusFrom } from "@/lib/whats-on-view";
+import {
+  nearestFirstEachDay,
+  nearTo,
+  radiusFrom,
+  specialFirstEachDay,
+} from "@/lib/whats-on-view";
 import { siteUrl } from "@/lib/site";
 import { siteData } from "@/lib/structured-data";
 import {
@@ -330,10 +335,15 @@ async function ComingUp({
     near ? positionForSearch(near) : Promise.resolve(null),
   ]);
   if (result.state !== "ok" || result.data.length === 0) return null;
-  const published = result.data.filter((e) => e.status === "published");
+  // Each day's special events before every mandir's daily aarti.
+  const published = specialFirstEachDay(
+    result.data.filter((e) => e.status === "published"),
+  );
   const position = origin && origin !== "unavailable" ? origin : null;
   const nearby = position
-    ? nearestFirstEachDay(nearTo(published, position, within)).slice(0, 5)
+    ? specialFirstEachDay(
+        nearestFirstEachDay(nearTo(published, position, within)),
+      ).slice(0, 5)
     : [];
   const place = near.toUpperCase();
   const params = new URLSearchParams({ near });

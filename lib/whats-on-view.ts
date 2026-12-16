@@ -83,6 +83,38 @@ export function nearestFirstEachDay(events: readonly EventNear[]): EventNear[] {
     .map(({ e }) => e);
 }
 
+// An event on every day (a mandir's daily aarti): on each day's list
+// after that day's other events, so a festival or a katha isn't pushed off
+// the first few by every mandir's morning aarti (decision 0049).
+export function everyDay(e: {
+  recurrence: string | null;
+  origin?: string | null;
+}): boolean {
+  return e.origin === "aarti" || /FREQ=DAILY/.test(e.recurrence ?? "");
+}
+
+// Each day's events with the everyday ones last, otherwise in the order
+// they came (by time, or nearest first).
+export function specialFirstEachDay<
+  T extends {
+    next_starts_at: string;
+    recurrence: string | null;
+    origin?: string | null;
+  },
+>(events: readonly T[]): T[] {
+  return events
+    .map((e, i) => ({
+      e,
+      i,
+      day: londonDate(new Date(e.next_starts_at)),
+      daily: everyDay(e) ? 1 : 0,
+    }))
+    .sort(
+      (a, b) => a.day.localeCompare(b.day) || a.daily - b.daily || a.i - b.i,
+    )
+    .map(({ e }) => e);
+}
+
 // "Today", "Tomorrow", or "Saturday 17 October". Static pages pass null
 // for "now", so they never say "Today" on a page saved yesterday.
 export function dayHeading(iso: string, now: Date | null): string {
