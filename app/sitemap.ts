@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { isCalendarDay } from "@/lib/calendar-days";
 import {
   getMandir,
   listFestivalDates,
@@ -50,10 +51,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       mandirList.map(async ({ slug }) => {
         const result = await getMandir(slug);
         return result.state === "ok" && result.data
-          ? result.data.events.map((e) => ({
-              url: `${base}${eventPath(slug, e.id)}`,
-              changeFrequency: "weekly" as const,
-            }))
+          ? result.data.events
+              .filter((e) => !isCalendarDay(e))
+              .map((e) => ({
+                url: `${base}${eventPath(slug, e.id)}`,
+                changeFrequency: "weekly" as const,
+              }))
           : [];
       }),
     )

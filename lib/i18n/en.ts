@@ -258,6 +258,9 @@ export const en = {
   "mandir.tellUs": "Know about an event here? Tell us →",
   "mandir.festivalDates": "Festival dates for the UK →",
   "mandir.print": "Print for a noticeboard →",
+  "mandir.calendarDays": "Calendar days ({count})",
+  "mandir.calendarDaysNote":
+    "Days this mandir's calendar marks, like Ekadashi and Purnima. Open one for anything the mandir holds that day.",
   "mandir.kit": "Share {period}: a picture and a noticeboard sheet →",
   "mandir.calendarTitle": "Get these events in your calendar",
   "mandir.calendarBody":

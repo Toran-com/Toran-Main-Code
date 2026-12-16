@@ -37,6 +37,7 @@ import {
   websiteLabel,
 } from "@/lib/format";
 import { readingText } from "@/lib/read-aloud";
+import { isCalendarDay } from "@/lib/calendar-days";
 import { describeRule } from "@/lib/recurrence";
 import { eventPath } from "@/lib/share";
 import { pageMetadata, pageTitle, siteUrl } from "@/lib/site";
@@ -91,7 +92,14 @@ export default async function MandirPage({
     return <LoadProblem state="unavailable" what={t("load.mandirPage")} />;
   }
   if (!result.data) notFound();
-  const mandir = result.data;
+  // Ekadashi, Purnima and the like the mandir's calendar marks aren't
+  // events to go to: folded away under its events, and left out of
+  // everything else on the page (decision 0049).
+  const days = result.data.events.filter(isCalendarDay);
+  const mandir = {
+    ...result.data,
+    events: result.data.events.filter((e) => !isCalendarDay(e)),
+  };
 
   return (
     <div className="page-wide flex flex-col gap-10 sm:gap-14">
@@ -184,6 +192,28 @@ export default async function MandirPage({
                 />
               }
             />
+          )}
+          {days.length > 0 && (
+            <details className="border-line mt-4 rounded-2xl border px-4 py-3">
+              <summary className="cursor-pointer text-lg font-semibold">
+                {t("mandir.calendarDays", { count: days.length })}
+              </summary>
+              <p className="text-muted mt-2 text-base">
+                {t("mandir.calendarDaysNote")}
+              </p>
+              <ul className="mt-2 flex flex-col gap-1">
+                {days.map((d) => (
+                  <li key={d.id}>
+                    <Link
+                      href={localePath(eventPath(mandir.slug, d.id))}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      {formatEventStart(d.next_starts_at, true)} · {d.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
           )}
           <More
             links={[

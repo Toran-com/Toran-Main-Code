@@ -195,6 +195,9 @@ export const ta: Record<MessageKey, string> = {
   "mandir.tellUs": "இங்கே ஒரு நிகழ்வைப் பற்றித் தெரியுமா? எங்களிடம் சொல்லுங்கள் →",
   "mandir.festivalDates": "UK க்கான பண்டிகைத் தேதிகள் →",
   "mandir.print": "அறிவிப்புப் பலகைக்காக அச்சிடு →",
+  "mandir.calendarDays": "பஞ்சாங்க நாட்கள் ({count})",
+  "mandir.calendarDaysNote":
+    "ஏகாதசி, பௌர்ணமி போன்று இந்தக் கோவிலின் பஞ்சாங்கத்தில் உள்ள நாட்கள். அன்று கோவிலில் என்ன நடக்கிறது என்று பார்க்க ஒன்றைத் திறக்கவும்.",
   "mandir.kit": "{period} பகிருங்கள்: ஒரு படமும் அறிவிப்புப் பலகைத் தாளும் →",
   "mandir.calendarTitle": "இந்த நிகழ்வுகளை உங்கள் நாட்காட்டியில் பெறுங்கள்",
   "mandir.calendarBody":
