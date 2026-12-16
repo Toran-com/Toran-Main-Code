@@ -32,7 +32,7 @@ export const gu: Record<MessageKey, string> = {
   "shell.accessibility": "સુલભતા",
   "page.somethingWrong": "અહીં કંઈ ખોટું છે? અમને જણાવો",
   "page.privacyNotice": "ગોપનીયતા નોંધ",
-  "shell.footer": "Toranનું મંદિર સમિતિઓ સાથે પરીક્ષણ ચાલી રહ્યું છે અને તે 2027માં શરૂ થશે.",
+  "shell.footer": "Toran નવું છે, અને દરરોજ રાત્રે વધુ મંદિરોના કાર્યક્રમો ઉમેરાય છે.",
 
   "home.tagline": "તમારી નજીકના મંદિરોમાં શું થઈ રહ્યું છે",
   "home.findNear": "મારી નજીકના કાર્યક્રમો શોધો",

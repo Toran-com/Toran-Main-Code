@@ -159,8 +159,9 @@ In **Vercel → Project → Settings → Environment Variables**, for
 
 ## 6. Opening to search engines (only when you and your partner decide)
 
-- [ ] docs/app-setup.md, "Ready for Google": `launched: true` in
-      `lib/site.ts`, then Google Search Console and the sitemap.
+- [x] docs/app-setup.md, "Ready for Google": `launched: true` in
+      `lib/site.ts` (16 December 2026, decision 0050).
+- [ ] Google Search Console and the sitemap (docs/app-setup.md).
 
 ## After going live
 
