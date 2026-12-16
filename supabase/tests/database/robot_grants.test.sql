@@ -3,7 +3,36 @@
 -- times job had stopped at "permission denied for table mandirs".
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(4);
+select plan(8);
+
+-- And every function, as on the live project after
+-- 20261216100000_robot_function_grants.sql: adding an event fires a trigger
+-- that calls is_mandir_admin, so without it every night job's event was
+-- refused.
+select is(
+  (select count(*)::int from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.prokind = 'f'
+      and not has_function_privilege('service_role', p.oid, 'EXECUTE')),
+  0,
+  'the service_role can run every function'
+);
+select ok(
+  has_function_privilege('service_role', 'public.is_mandir_admin(uuid)', 'EXECUTE'),
+  'the service_role can run is_mandir_admin (the events trigger calls it)'
+);
+select ok(
+  exists (select 1 from pg_proc where proname = 'edit_event'
+    and pronamespace = 'public'::regnamespace
+    and has_function_privilege('service_role', oid, 'EXECUTE')),
+  'the service_role can change an event (website sync follows changes)'
+);
+create function public.robot_grants_probe_fn() returns int language sql as $$ select 1 $$;
+select ok(
+  has_function_privilege('service_role', 'public.robot_grants_probe_fn()', 'EXECUTE'),
+  'a function made later is the service_role''s too'
+);
 
 select is(
   (select count(*)::int from pg_class c

@@ -36,6 +36,9 @@ export type ReviewResult =
         | "maybe"
         // It's an event the mandir has cancelled.
         | "cancelled";
+      // What the database said, when it refused: for the night jobs to
+      // report (decision 0047).
+      problem?: string;
     };
 
 // What the reviewer said about look-alikes already listed: it's the same
@@ -150,7 +153,7 @@ export async function reviewPoster(
           poster,
           edited,
         )
-      : { ok: false, error: "failed" };
+      : { ok: false, error: "failed", problem: saved.problem };
   }
   const eventId = saved.id;
   // The reviewer said it's different from these: don't ask again.

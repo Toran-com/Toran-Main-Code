@@ -41,6 +41,11 @@ type Db = SupabaseClient<Database>;
 // Writes are quick (60 in about a second), so a whole calendar can go on in
 // one read; the limit only stops a runaway.
 export const MAX_WRITES = 250;
+// Why publishing a waiting event can stop that isn't a failure: a doubt
+// for a person (a possible copy, a cancelled one) or someone got there
+// first. Anything else is the database refusing, and is reported.
+const DOUBTS = new Set(["maybe", "cancelled", "done", "claimed"]);
+
 // Reads in a row an event must be missing before it's cancelled.
 export const MISSING_TO_CANCEL = 2;
 // A repeating event with no end is renewed when it has this many days left.
@@ -71,7 +76,17 @@ export type Action =
   | { type: "queue"; key: string; found: FoundEvent }
   // Already waiting in the review queue from an earlier website check:
   // put that one on, rather than leave it for a person (decision 0044).
-  | { type: "take"; key: string; found: FoundEvent; claimId: string }
+  // Waiting as Toran's AI read it off the website's pages (`machine`), it's
+  // put on as the website gives it, and the AI's copy is closed: the
+  // website's own listing settles what the AI wasn't sure of (decision
+  // 0047).
+  | {
+      type: "take";
+      key: string;
+      found: FoundEvent;
+      claimId: string;
+      machine?: boolean;
+    }
   | {
       type: "update";
       key: string;
@@ -212,10 +227,14 @@ export function planSync({
   // An event already on the page (or waiting to be checked) that's the
   // same as this one, if any.
   // `fromWebsite`: a queue item an earlier check of a website put there,
-  // with nothing holding it for a person.
-  match: (
-    found: FoundEvent,
-  ) => { id: string; kind: "event" | "queue"; fromWebsite?: boolean } | null;
+  // with nothing holding it for a person, or one Toran's AI read off the
+  // website's pages (`machine`), whatever held it.
+  match: (found: FoundEvent) => {
+    id: string;
+    kind: "event" | "queue";
+    fromWebsite?: boolean;
+    machine?: boolean;
+  } | null;
   autoPublish: boolean;
   suspicious: boolean;
   today: string;
@@ -351,7 +370,13 @@ export function planSync({
       continue;
     }
     if (same?.kind === "queue" && same.fromWebsite && autoPublish) {
-      actions.push({ type: "take", key, found: f, claimId: same.id });
+      actions.push({
+        type: "take",
+        key,
+        found: f,
+        claimId: same.id,
+        ...(same.machine ? { machine: true } : {}),
+      });
       continue;
     }
     if (same) continue; // waiting to be checked, or already followed
@@ -434,6 +459,10 @@ export type SyncResult = {
   keptForCommittee: number;
   // Listings followed on their own, now one repeating event.
   merged: number;
+  // Adds and changes the database refused, and what it said first: never
+  // quiet, so a night that saves nothing says why (decision 0047).
+  failedWrites: number;
+  problem?: string;
 };
 
 // Carries out the plan for one mandir. What's to be queued is returned for
@@ -494,11 +523,15 @@ export async function applySync(
       ? {
           id: same.id,
           kind: same.kind,
+          // Waiting from this website with nothing holding it; or read
+          // off its pages by the AI, whatever held that read: the website
+          // listing it settles it.
           fromWebsite:
             same.kind === "queue" &&
             same.pending === true &&
             same.from === "website" &&
-            !(same.reasons ?? []).length,
+            (same.machine === true || !(same.reasons ?? []).length),
+          machine: same.kind === "queue" && same.machine === true,
         }
       : null;
   };
@@ -531,6 +564,11 @@ export async function applySync(
     clean: 0,
     keptForCommittee: 0,
     merged: 0,
+    failedWrites: 0,
+  };
+  const refused = (problem: string | undefined) => {
+    result.failedWrites += 1;
+    result.problem ??= problem ?? "the database refused it";
   };
   const byKey = new Map(mappings.map((m) => [m.key, m]));
   // What Toran changed to follow the website, and when the website changed
@@ -562,53 +600,84 @@ export async function applySync(
     event_id: string;
     title: string;
   }[] = [];
+  // Puts a website's event on the page and remembers it: its new id;
+  // "queue" when it doesn't pass the form's checks (a person looks); null
+  // when it isn't added (already listed, which is then followed, or the
+  // database refused it, which is counted and said).
+  const create = async (
+    key: string,
+    found: FoundEvent,
+  ): Promise<string | "queue" | null> => {
+    const checked = checkEvent(inputFrom(found, place), now);
+    if (!checked.ok) return "queue";
+    const saved = await saveEvent(db, mandirId, checked.event, {
+      confirmed,
+      link: linkOf(found),
+      origin: "website",
+    });
+    if (!saved.ok) {
+      // Already on the page after all (added since this read began):
+      // follow that one.
+      if (saved.duplicate) {
+        if (!(await followed(db, saved.duplicate))) {
+          await remember(db, mandirId, key, saved.duplicate, found);
+        }
+      } else {
+        refused(saved.problem);
+      }
+      return null;
+    }
+    await skipDates(db, saved.id, found);
+    await remember(db, mandirId, key, saved.id, found);
+    result.created += 1;
+    noteChange("added", found);
+    done.push({
+      kind: "added",
+      event_id: saved.id,
+      title: checked.event.title.slice(0, 200),
+    });
+    return saved.id;
+  };
+
   for (const action of plan) {
     switch (action.type) {
       case "create": {
-        const checked = checkEvent(inputFrom(action.found, place), now);
-        if (!checked.ok) {
-          result.queued.push(action.found);
-          break;
-        }
-        const saved = await saveEvent(db, mandirId, checked.event, {
-          confirmed,
-          link: linkOf(action.found),
-          origin: "website",
-        });
-        if (!saved.ok) {
-          // Already on the page after all (added since this read began):
-          // follow that one.
-          if (saved.duplicate && !(await followed(db, saved.duplicate))) {
-            await remember(
-              db,
-              mandirId,
-              action.key,
-              saved.duplicate,
-              action.found,
-            );
-          }
-          break;
-        }
-        await skipDates(db, saved.id, action.found);
-        await remember(db, mandirId, action.key, saved.id, action.found);
-        result.created += 1;
-        noteChange("added", action.found);
-        done.push({
-          kind: "added",
-          event_id: saved.id,
-          title: checked.event.title.slice(0, 200),
-        });
+        const made = await create(action.key, action.found);
+        if (made === "queue") result.queued.push(action.found);
         break;
       }
       case "queue":
         result.queued.push(action.found);
         break;
       case "take": {
+        if (action.machine) {
+          // Toran's AI read it off the website's pages and held it; the
+          // website lists it as data too, so it goes on as the website
+          // gives it, and the AI's copy is closed as that event.
+          const made = await create(action.key, action.found);
+          if (typeof made !== "string") break;
+          await db
+            .from("event_claims")
+            .update({
+              status: "accepted",
+              event_id: made,
+              auto_published_at: now.toISOString(),
+              confirmed_by: "website",
+              reviewed_at: now.toISOString(),
+            })
+            .eq("id", action.claimId)
+            .eq("status", "pending");
+          break;
+        }
         // Published as Toran (not as confirmed by the mandir), with the
         // same checks as a person's "Publish", so a copy is never listed
         // twice and a doubtful one stays waiting.
         const taken = await reviewPoster(db, action.claimId, "publish", "auto");
-        if (!taken.ok || !taken.published) break;
+        if (!taken.ok) {
+          if (!DOUBTS.has(taken.error)) refused(taken.problem ?? taken.error);
+          break;
+        }
+        if (!taken.published) break;
         await db
           .from("event_claims")
           .update({ auto_published_at: now.toISOString() })
@@ -633,7 +702,10 @@ export async function applySync(
         const checked = checkEvent(inputFrom(action.found, place), now);
         if (!checked.ok) break;
         const saved = await updateEvent(db, action.eventId, checked.event);
-        if (!saved.ok) break;
+        if (!saved.ok) {
+          if (!saved.duplicate) refused(saved.problem);
+          break;
+        }
         await db
           .from("events")
           .update({

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
+import { autoPostingOn, autoPostPaused } from "@/lib/ai-trust";
 import { londonDate } from "@/lib/format";
 import { reviewPoster } from "@/lib/poster-review";
 
@@ -12,6 +13,13 @@ import { reviewPoster } from "@/lib/poster-review";
 // into it, a possible copy stays for a person, and so does anything the
 // checks hold. Posters and messages people sent, and AI reads, aren't
 // touched: they wait, or post, by their own rules (decision 0038).
+//
+// Until 16 December 2026 none of this could work on the live project: the
+// database refused every event the night jobs added (decision 0047), and an
+// AI read whose checks passed but couldn't be posted was marked "may
+// already be on your page". So the AI's reads of mandirs' websites held
+// only for that are tried again too, after the website's own events, with
+// the same checks: a possible copy of something listed still waits.
 
 type Db = SupabaseClient<Database>;
 
@@ -23,10 +31,14 @@ export const QUEUE_BUDGET_MS = 90_000;
 
 export type QueueResult = {
   // Published as new events; folded into an event already listed; left
-  // waiting (a possible copy, a failed check, or someone else got there).
+  // waiting for a person (a possible copy, a failed check, or someone else
+  // got there); refused by the database, and what it said first: reported
+  // every morning, never counted as "left" (decision 0047).
   published: number;
   merged: number;
   left: number;
+  failed: number;
+  problem?: string;
 };
 
 // The waiting items that may go on: from a website check (not an AI read),
@@ -46,16 +58,42 @@ export function takeable(
   );
 }
 
+// The AI's reads of a mandir's website pages and posters that wait for
+// nothing but "may already be on your page", or for nothing at all: tried
+// again, as they'd have been posted if the database had let them.
+export function retryable(
+  claim: { proposed: unknown; wait_reasons: string[] | null },
+  today: string,
+): boolean {
+  const p = (claim.proposed ?? {}) as Record<string, unknown>;
+  const reasons = claim.wait_reasons ?? [];
+  return (
+    p.from === "website" &&
+    p.read === "machine" &&
+    typeof p.date === "string" &&
+    p.date >= today &&
+    reasons.every((r) => r === "lookAlike")
+  );
+}
+
+const DOUBTS = new Set(["maybe", "cancelled", "done", "claimed"]);
+
 export async function publishWaitingWebsiteEvents(
   db: Db,
   {
     now = new Date(),
     max = QUEUE_PER_RUN,
     budgetMs = QUEUE_BUDGET_MS,
-  }: { now?: Date; max?: number; budgetMs?: number } = {},
+    env = process.env,
+  }: {
+    now?: Date;
+    max?: number;
+    budgetMs?: number;
+    env?: Record<string, string | undefined>;
+  } = {},
 ): Promise<QueueResult> {
   const started = Date.now();
-  const result: QueueResult = { published: 0, merged: 0, left: 0 };
+  const result: QueueResult = { published: 0, merged: 0, left: 0, failed: 0 };
   const today = londonDate(now);
   const { data: connections } = await db
     .from("website_connections")
@@ -71,13 +109,36 @@ export async function publishWaitingWebsiteEvents(
     .filter("proposed->>from", "eq", "website")
     .filter("proposed->>date", "gte", today)
     .order("created_at", { ascending: true })
-    .limit(max * 2);
-  const due = (claims ?? []).filter((c) => takeable(c, today)).slice(0, max);
+    .limit(max * 4);
+  // The website's own events first, then the AI's reads, so an AI copy of
+  // a website's event finds it listed (and is folded in, or waits).
+  const all = claims ?? [];
+  const aiOn = autoPostingOn(env);
+  const paused = new Map<string, boolean>();
+  const isPaused = async (mandirId: string) => {
+    if (!paused.has(mandirId)) {
+      paused.set(mandirId, await autoPostPaused(db, mandirId));
+    }
+    return paused.get(mandirId)!;
+  };
+  const due = [
+    ...all.filter((c) => takeable(c, today)),
+    ...(aiOn ? all.filter((c) => retryable(c, today)) : []),
+  ].slice(0, max);
   for (const claim of due) {
     if (Date.now() - started > budgetMs) break;
+    if (retryable(claim, today) && (await isPaused(claim.mandir_id))) {
+      result.left += 1;
+      continue;
+    }
     const taken = await reviewPoster(db, claim.id, "publish", "auto");
     if (!taken.ok) {
-      result.left += 1;
+      if (DOUBTS.has(taken.error)) {
+        result.left += 1;
+      } else {
+        result.failed += 1;
+        result.problem ??= taken.problem ?? taken.error;
+      }
       continue;
     }
     if (!taken.published) {

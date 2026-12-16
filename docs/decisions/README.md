@@ -58,3 +58,7 @@ that replaces it and mark the old one Superseded.
 | 0041 | [Toran watches its own automatic updates and tells its admins](0041-autopilot.md)                                  | Proposed           |
 | 0042 | [Toran reads every listed mandir's website and puts its events on](0042-read-every-website.md)                     | Proposed           |
 | 0043 | [An outreach kit: each mandir's numbers, and a message ready to send](0043-outreach-kit.md)                        | Proposed           |
+| 0044 | [Website events already waiting go on by themselves](0044-take-waiting-website-events.md)                          | Accepted           |
+| 0045 | [Toran links committees' websites too, unless they say stop](0045-link-claimed-websites.md)                        | Accepted           |
+| 0046 | [Upcoming website events in the queue are published each night](0046-publish-website-queue.md)                     | Accepted           |
+| 0047 | [The night jobs can publish events, and say when they can't](0047-night-jobs-can-publish.md)                       | Accepted           |
