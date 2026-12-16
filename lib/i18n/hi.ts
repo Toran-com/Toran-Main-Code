@@ -32,8 +32,7 @@ export const hi: Record<MessageKey, string> = {
   "shell.accessibility": "सुलभता",
   "page.somethingWrong": "यहाँ कुछ ग़लत है? हमें बताएँ",
   "page.privacyNotice": "निजता सूचना",
-  "shell.footer":
-    "Toran का मंदिर समितियों के साथ परीक्षण चल रहा है और यह 2027 में शुरू होगा।",
+  "shell.footer": "Toran नया है, और हर रात और मंदिरों के कार्यक्रम जोड़े जाते हैं।",
 
   "home.tagline": "आपके पास के मंदिरों में क्या हो रहा है",
   "home.findNear": "मेरे पास कार्यक्रम खोजें",

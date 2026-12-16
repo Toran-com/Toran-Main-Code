@@ -31,7 +31,7 @@ export const en = {
   "page.somethingWrong": "Something wrong here? Tell us",
   "page.privacyNotice": "Privacy notice",
   "shell.footer":
-    "Toran is being tested with mandir committees and opens in 2027.",
+    "Toran is new, and more mandirs' events are added each night.",
 
   "home.tagline": "What's on at mandirs near you",
   "home.findNear": "Find events near me",
