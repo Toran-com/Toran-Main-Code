@@ -16,7 +16,7 @@ import {
   RUNNABLE,
   SOURCE_LABEL,
 } from "@/lib/autopilot";
-import { latestRun, loadAutopilot } from "@/lib/autopilot-data";
+import { latestRun, loadAutopilot, loadStanding } from "@/lib/autopilot-data";
 import { formatEventStart } from "@/lib/format";
 import { pageTitle } from "@/lib/site";
 import { createSessionClient } from "@/lib/supabase/session";
@@ -82,10 +82,13 @@ async function Autopilot({ searchParams }: PageProps<"/ops/autopilot">) {
     return <Notice tone="error">Couldn&apos;t load the autopilot.</Notice>;
   }
   const now = new Date();
-  const [state, look] = await Promise.all([
+  const [state, look, standing] = await Promise.all([
     loadAutopilot(supabase, now),
     latestRun(supabase, "autopilot"),
+    loadStanding(supabase, now),
   ]);
+  const waiting =
+    standing.waiting.website + standing.waiting.ai + standing.waiting.people;
   const lookEmailed =
     !!look?.summary &&
     typeof look.summary === "object" &&
@@ -96,6 +99,31 @@ async function Autopilot({ searchParams }: PageProps<"/ops/autopilot">) {
   return (
     <>
       {ran && <Notice tone={ran.tone}>{ran.text}</Notice>}
+
+      {/* What families find, read from the events and the queue
+          themselves (decision 0048). */}
+      <section aria-labelledby="stands" className="flex flex-col gap-3">
+        <h2 id="stands" className="text-2xl font-bold">
+          Where Toran stands
+        </h2>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <FigureTile
+            label="Mandirs with events"
+            value={`${standing.withEvents} of ${standing.mandirs}`}
+          />
+          <FigureTile label="Upcoming events" value={standing.events} />
+          <FigureTile
+            label="Went live in the last day"
+            value={standing.found + standing.byPeople}
+            note={`${standing.found} found by Toran, ${standing.byPeople} by people`}
+          />
+          <FigureTile
+            label="Waiting for a person"
+            value={waiting}
+            note={`${standing.waiting.website} from websites, ${standing.waiting.ai} read by AI, ${standing.waiting.people} sent in`}
+          />
+        </div>
+      </section>
 
       <section aria-labelledby="needs-you" className="flex flex-col gap-3">
         <h2 id="needs-you" className="text-2xl font-bold">

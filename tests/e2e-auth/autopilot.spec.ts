@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { loadStanding } from "../../lib/autopilot-data";
 import { runAutopilot } from "../../lib/autopilot-run";
 import { createRobotClient } from "../../lib/supabase/robot";
 import { logInAsAdmin, sql } from "./helpers";
@@ -60,7 +61,7 @@ test("the autopilot says what needs an admin each morning, and runs a job again"
   expect(first.keys).toContain(`source:website:${id}`);
   expect(sent).toHaveLength(1);
   expect(sent[0].subject).toMatch(
-    /^Toran last night: \d+ events? added, \d+ things need you$/,
+    /^Toran: \d+ events? went live, \d+ of \d+ mandirs have events, \d+ things need you$/,
   );
   expect(sent[0].text).toContain("Read 0 mandir websites.");
   expect(sent[0].text).toContain("Daily times: Looked at no mandirs");
@@ -113,4 +114,42 @@ test("the autopilot says what needs an admin each morning, and runs a job again"
   ).toBeVisible();
 
   clear(id);
+});
+
+test("where Toran stands is read from the events and the queue themselves", async () => {
+  const db = createRobotClient();
+  expect(db, "needs SUPABASE_SECRET_KEY").not.toBeNull();
+  const id = sql(`select id from public.mandirs where slug = '${SLUG}'`);
+  const clear = () =>
+    sql(`delete from public.events where mandir_id = '${id}' and title like 'E2E Stands%';
+      delete from public.event_claims where mandir_id = '${id}' and proposed ->> 'title' like 'E2E Stands%'`);
+  clear();
+  const before = await loadStanding(db!);
+  // A one-off and a weekly event coming up, one that's been, and one
+  // taken down: two more upcoming, one found by Toran in the last day.
+  sql(`insert into public.events (mandir_id, title, starts_at, status, origin)
+    values ('${id}', 'E2E Stands Bhajan', now() + interval '3 days', 'published', 'website'),
+           ('${id}', 'E2E Stands Gone', now() - interval '3 days', 'published', 'mandir'),
+           ('${id}', 'E2E Stands Removed', now() + interval '4 days', 'removed', 'website')`);
+  const weekly =
+    sql(`insert into public.events (mandir_id, title, starts_at, status, origin, recurrence)
+    values ('${id}', 'E2E Stands Weekly', now() - interval '6 days', 'published', 'mandir', 'RRULE:FREQ=WEEKLY')
+    returning id`);
+  sql(`insert into public.event_occurrences (event_id, starts_at)
+    values ('${weekly}', now() - interval '6 days'), ('${weekly}', now() + interval '1 day')`);
+  // Two waiting: one from a website's data, one the AI read.
+  sql(`insert into public.event_claims (mandir_id, proposed)
+    values ('${id}', '{"title": "E2E Stands Site", "from": "website"}'),
+           ('${id}', '{"title": "E2E Stands AI", "from": "website", "read": "machine"}')`);
+
+  const after = await loadStanding(db!);
+  expect(after.events - before.events).toBe(2);
+  expect(after.found - before.found).toBe(1);
+  expect(after.byPeople - before.byPeople).toBe(2);
+  expect(after.waiting.website - before.waiting.website).toBe(1);
+  expect(after.waiting.ai - before.waiting.ai).toBe(1);
+  expect(after.mandirs).toBe(before.mandirs);
+  expect(after.withEvents).toBeGreaterThanOrEqual(before.withEvents);
+  expect(after.withEvents).toBeLessThanOrEqual(after.mandirs);
+  clear();
 });

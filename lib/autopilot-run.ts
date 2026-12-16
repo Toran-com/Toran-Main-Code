@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { alertAdmins, alertRecipients } from "@/lib/admin-alerts";
-import { morningEmail, readNight } from "@/lib/autopilot";
-import { loadAutopilot } from "@/lib/autopilot-data";
+import { morningEmail, readNight, type Standing } from "@/lib/autopilot";
+import { loadAutopilot, loadStanding } from "@/lib/autopilot-data";
 import type { Database } from "@/lib/database.types";
 import { siteUrl } from "@/lib/site";
 
@@ -15,6 +15,9 @@ export type LookSummary = {
   keys: string[];
   emailed: boolean;
   added: number;
+  // Where Toran stands (decision 0048): kept each morning, so it can be
+  // followed over time.
+  standing?: Standing;
 };
 
 const DAY_MS = 24 * 3_600_000;
@@ -36,7 +39,7 @@ export async function runAutopilot(
   } = {},
 ): Promise<LookSummary> {
   const since = new Date(now.getTime() - DAY_MS).toISOString();
-  const [state, websiteRuns, actions, people] = await Promise.all([
+  const [state, websiteRuns, actions, people, standing] = await Promise.all([
     loadAutopilot(db, now),
     db
       .from("job_runs")
@@ -52,6 +55,7 @@ export async function runAutopilot(
       .gte("created_at", since)
       .in("origin", BY_PEOPLE)
       .neq("status", "removed"),
+    loadStanding(db, now),
   ]);
   const kinds = (actions.data ?? []).reduce<Record<string, number>>(
     (t, r) => ({ ...t, [r.kind]: (t[r.kind] ?? 0) + 1 }),
@@ -61,7 +65,13 @@ export async function runAutopilot(
   let emailed = false;
   if (alertRecipients(env).length) {
     const email = morningEmail(
-      { night, jobs: state.jobs, list: state.alerts, spend: state.spend },
+      {
+        night,
+        jobs: state.jobs,
+        list: state.alerts,
+        spend: state.spend,
+        standing,
+      },
       site,
     );
     emailed = (await alertAdmins(email, env, send)) > 0;
@@ -71,6 +81,7 @@ export async function runAutopilot(
     keys: state.alerts.map((a) => a.key),
     emailed,
     added: night.added,
+    standing,
   };
   await db.from("job_runs").insert({ job: "autopilot", summary });
   return summary;

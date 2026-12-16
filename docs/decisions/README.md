@@ -62,3 +62,4 @@ that replaces it and mark the old one Superseded.
 | 0045 | [Toran links committees' websites too, unless they say stop](0045-link-claimed-websites.md)                        | Accepted           |
 | 0046 | [Upcoming website events in the queue are published each night](0046-publish-website-queue.md)                     | Accepted           |
 | 0047 | [The night jobs can publish events, and say when they can't](0047-night-jobs-can-publish.md)                       | Accepted           |
+| 0048 | [The morning report leads with where Toran stands](0048-where-toran-stands.md)                                     | Accepted           |
