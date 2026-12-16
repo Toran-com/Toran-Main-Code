@@ -217,7 +217,21 @@ test("upcoming website events waiting in the queue go on by themselves", async (
   const upcoming = queue("E2E Queue Bhajan", day(6));
   const past = queue("E2E Queue Past", day(-3));
   const held = queue("E2E Queue Held", day(8), "", "{far}");
-  const read = queue("E2E Queue Read", day(9), ", 'read', 'machine'");
+  // The AI's reads of the website: one held only as a look-alike, which is
+  // what a post the database refused was marked until decision 0047, goes
+  // on; one held for another reason waits.
+  const read = queue(
+    "E2E Queue Read",
+    day(9),
+    ", 'read', 'machine'",
+    "{lookAlike}",
+  );
+  const doubtful = queue(
+    "E2E Queue Festival",
+    day(11),
+    ", 'read', 'machine'",
+    "{festival}",
+  );
 
   const result = await publishWaitingWebsiteEvents(db!);
   expect(result.published).toBeGreaterThanOrEqual(1);
@@ -233,8 +247,16 @@ test("upcoming website events waiting in the queue go on by themselves", async (
     sql(`select count(*) from public.autopilot_actions
            where mandir_id = '${id}' and kind = 'added' and title = 'E2E Queue Bhajan'`),
   ).toBe("1");
-  // The past one, the held one and the AI read wait as before.
-  for (const left of [past, held, read]) {
+  expect(result.failed).toBe(0);
+  expect(
+    sql(`select status from public.event_claims where id = '${read}'`),
+  ).toBe("accepted");
+  expect(
+    sql(`select count(*) from public.events
+           where mandir_id = '${id}' and title = 'E2E Queue Read' and status = 'published'`),
+  ).toBe("1");
+  // The past one, the held one and the doubtful AI read wait as before.
+  for (const left of [past, held, doubtful]) {
     expect(
       sql(`select status from public.event_claims where id = '${left}'`),
     ).toBe("pending");
@@ -248,6 +270,64 @@ test("upcoming website events waiting in the queue go on by themselves", async (
   expect(
     sql(`select status from public.event_claims where id = '${later}'`),
   ).toBe("pending");
+
+  clear();
+});
+
+test("a website's event the AI holds a copy of goes on as the website gives it", async () => {
+  test.setTimeout(90_000);
+  const db = createRobotClient();
+  expect(db, "needs SUPABASE_SECRET_KEY").not.toBeNull();
+  const id = sql(`select id from public.mandirs where slug = '${SLUG}'`);
+  const clear = () =>
+    sql(`delete from public.events where mandir_id = '${id}' and title like 'E2E Linked%';
+      delete from public.event_claims where mandir_id = '${id}' and proposed ->> 'title' like 'E2E Linked%';
+      delete from public.autopilot_actions where mandir_id = '${id}' and title like 'E2E Linked%';
+      delete from public.website_events where mandir_id = '${id}';
+      delete from public.website_connections where mandir_id = '${id}'`);
+  clear();
+  // Toran's AI read the same event off the website's pages, a little
+  // differently, and held it (decision 0038): until decision 0047 the
+  // website's own listing of it was then skipped, and neither went on.
+  const read = JSON.stringify({
+    ...inputFrom(calendar.events[0]),
+    summary: "As the AI read it",
+    from: "website",
+    link: WEBSITE,
+    read: "machine",
+  }).replaceAll("'", "''");
+  const claim =
+    sql(`insert into public.event_claims (mandir_id, proposed, confidence, wait_reasons)
+    values ('${id}', '${read}'::jsonb, 0.4, '{weekday}') returning id`);
+
+  const synced = await syncWebsite(
+    db!,
+    { id, slug: SLUG, name: "Shri Krishan Mandir", town: "Wolverhampton" },
+    {
+      mandir_id: id,
+      website: WEBSITE,
+      auto_publish: true,
+      read_posters: false,
+      linked_by_toran: true,
+    },
+    { check: async () => calendar },
+  );
+  expect(synced.published).toBe(1);
+  expect(synced.failedWrites).toBe(0);
+  // On as the website gives it, followed from now on,
+  expect(
+    sql(`select count(*) || '|' || min(status) || '|' || min(coalesce(summary, ''))
+           from public.events where mandir_id = '${id}' and title = 'E2E Linked Geeta Path'`),
+  ).toBe("1|published|");
+  expect(
+    sql(`select count(*) from public.website_events where mandir_id = '${id}'`),
+  ).toBe("1");
+  // and the AI's copy is closed as that event, confirmed by the website.
+  expect(
+    sql(`select c.status || '|' || c.confirmed_by || '|' || (c.event_id = e.id)
+           from public.event_claims c, public.events e
+           where c.id = '${claim}' and e.mandir_id = '${id}' and e.title = 'E2E Linked Geeta Path'`),
+  ).toBe("accepted|website|true");
 
   clear();
 });

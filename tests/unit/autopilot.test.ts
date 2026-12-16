@@ -220,6 +220,33 @@ describe("linking websites", () => {
   });
 });
 
+describe("events the database refused", () => {
+  it("says so first thing, with what the database said (decision 0047)", () => {
+    const refusal = "permission denied for function is_mandir_admin";
+    expect(
+      health("websites", {
+        sites: 40,
+        failedWrites: 141,
+        problem: refusal,
+        fromQueue: { published: 0, left: 0, failed: 123, problem: refusal },
+      }).warnings.map((w) => w.text),
+    ).toEqual([
+      `The database refused 264 events Toran tried to add or change: ${refusal}`,
+    ]);
+  });
+
+  it("is quiet when nothing was refused", () => {
+    expect(
+      health("websites", {
+        sites: 40,
+        published: 12,
+        failedWrites: 0,
+        fromQueue: { published: 3, left: 2, failed: 0 },
+      }).warnings,
+    ).toEqual([]);
+  });
+});
+
 describe("readNight", () => {
   it("adds up both of the night's website runs and what was logged", () => {
     const night = readNight(

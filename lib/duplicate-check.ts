@@ -42,6 +42,8 @@ export type Waiting = Comparable & {
   // (lib/ai-checks.ts).
   from?: string;
   reasons?: readonly string[];
+  // Read by Toran's AI, not given as data by a website or typed in.
+  machine?: boolean;
 };
 
 const timeOf = (at: string, allDay: boolean) =>
@@ -116,6 +118,8 @@ export async function waitingEvents(
       pending: c.status === "pending",
       from: sourceOf(c.proposed),
       reasons: c.wait_reasons ?? [],
+      machine:
+        (c.proposed as Record<string, unknown> | null)?.read === "machine",
     });
     byMandir.set(c.mandir_id, list);
   }

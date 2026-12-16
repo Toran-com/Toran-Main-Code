@@ -107,6 +107,10 @@ export type SyncSummary = {
   postersLeft: FoundDocumentRef[];
   // Pages whose words changed since they were last read with AI.
   textsLeft: PageText[];
+  // Adds and changes the database refused, and what it said first
+  // (decision 0047).
+  failedWrites: number;
+  problem?: string;
 };
 
 export type PageText = { url: string; words: string; hash: string };
@@ -223,6 +227,8 @@ export async function syncWebsite(
     postersAdded: 0,
     postersLeft: connection.read_posters ? unread : [],
     textsLeft: changed,
+    failedWrites: synced.failedWrites,
+    ...(synced.problem ? { problem: synced.problem } : {}),
   };
 }
 
@@ -282,17 +288,33 @@ export async function readWebsiteTexts(
     now?: Date;
     env?: Record<string, string | undefined>;
   } = {},
-): Promise<{ read: number; added: number; capped: boolean }> {
-  if (!posterReadingOn(env)) return { read: 0, added: 0, capped: false };
+): Promise<{
+  read: number;
+  added: number;
+  capped: boolean;
+  failed: number;
+  problem?: string;
+}> {
+  if (!posterReadingOn(env)) {
+    return { read: 0, added: 0, capped: false, failed: 0 };
+  }
   const model = pageModel(env);
   let done = 0;
   let added = 0;
+  let failed = 0;
+  let problem: string | undefined;
   // What the committee's corrections taught, fetched before the first read.
   let reading: Awaited<ReturnType<typeof readingFor>> | undefined;
   for (const text of texts) {
     if (done >= max || !timeLeft()) break;
     if (budget.left < mostOneReadCosts(model)) {
-      return { read: done, added, capped: true };
+      return {
+        read: done,
+        added,
+        capped: true,
+        failed,
+        ...(problem ? { problem } : {}),
+      };
     }
     done += 1;
     reading ??= await readingFor(db, mandir, now);
@@ -328,6 +350,8 @@ export async function readWebsiteTexts(
       );
       events = queued.added;
       added += queued.added;
+      failed += queued.failed;
+      problem ??= queued.problem;
     }
     await db.from("website_reads").upsert({
       mandir_id: mandir.id,
@@ -337,7 +361,13 @@ export async function readWebsiteTexts(
       read_at: now.toISOString(),
     });
   }
-  return { read: done, added, capped: false };
+  return {
+    read: done,
+    added,
+    capped: false,
+    failed,
+    ...(problem ? { problem } : {}),
+  };
 }
 
 // The posters and patrikas not read before.
@@ -378,10 +408,12 @@ export async function readWebsitePosters(
     read?: typeof readPoster;
     now?: Date;
   } = {},
-): Promise<{ read: number; added: number }> {
-  if (!posterReadingOn()) return { read: 0, added: 0 };
+): Promise<{ read: number; added: number; failed: number; problem?: string }> {
+  if (!posterReadingOn()) return { read: 0, added: 0, failed: 0 };
   let done = 0;
   let added = 0;
+  let failed = 0;
+  let problem: string | undefined;
   let reading: Awaited<ReturnType<typeof readingFor>> | undefined;
   for (const poster of posters) {
     if (done >= max || !timeLeft()) break;
@@ -408,12 +440,14 @@ export async function readWebsitePosters(
       );
       events = queued.added;
       added += queued.added;
+      failed += queued.failed;
+      problem ??= queued.problem;
     }
     await db
       .from("website_reads")
       .upsert({ mandir_id: mandir.id, url: poster.url, events });
   }
-  return { read: done, added };
+  return { read: done, added, failed, ...(problem ? { problem } : {}) };
 }
 
 // The nightly run over every connected website (/api/cron/websites),
@@ -473,6 +507,10 @@ export async function runWebsiteSync(
     // The month's AI budget ran out before every changed page was read.
     capped: false,
     failed: 0,
+    // Events the database refused to add or change, and what it said
+    // first: reported every morning, never quiet (decision 0047).
+    failedWrites: 0,
+    problem: undefined as string | undefined,
   };
   // This month's AI budget, spent as pages are read.
   const budget = {
@@ -491,6 +529,8 @@ export async function runWebsiteSync(
       tally.sites += 1;
       tally.published += summary.published;
       tally.queued += summary.queued;
+      tally.failedWrites += summary.failedWrites;
+      tally.problem ??= summary.problem;
       const left = POSTERS_PER_RUN - tally.postersRead;
       if (left > 0 && summary.postersLeft.length) {
         const posters = await readWebsitePosters(
@@ -507,6 +547,8 @@ export async function runWebsiteSync(
         );
         tally.postersRead += posters.read;
         tally.postersAdded += posters.added;
+        tally.failedWrites += posters.failed;
+        tally.problem ??= posters.problem;
       }
       const pagesLeft = PAGES_PER_RUN - tally.pagesRead;
       if (pagesLeft > 0 && summary.textsLeft.length && !tally.capped) {
@@ -525,6 +567,8 @@ export async function runWebsiteSync(
         );
         tally.pagesRead += pages.read;
         tally.pagesAdded += pages.added;
+        tally.failedWrites += pages.failed;
+        tally.problem ??= pages.problem;
         tally.capped ||= pages.capped;
       }
     } catch (error) {

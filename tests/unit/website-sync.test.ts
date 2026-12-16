@@ -92,6 +92,33 @@ describe("planSync: new events", () => {
     ).toEqual([]);
   });
 
+  it("puts on a website's event the AI holds a copy of, as the website gives it", () => {
+    const f = found();
+    const actions = planSync({
+      found: [f],
+      mappings: [],
+      events: new Map(),
+      match: () => ({
+        id: "claim-ai",
+        kind: "queue" as const,
+        fromWebsite: true,
+        machine: true,
+      }),
+      autoPublish: true,
+      suspicious: false,
+      today: TODAY,
+    });
+    expect(actions).toEqual([
+      {
+        type: "take",
+        key: sourceKey(f),
+        found: f,
+        claimId: "claim-ai",
+        machine: true,
+      },
+    ]);
+  });
+
   it("takes over the committee's own copy instead of adding another", () => {
     const f = found();
     const actions = planSync({

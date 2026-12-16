@@ -70,6 +70,11 @@ export type QueueResult = {
   posted: EventInput[];
   waiting: EventInput[];
   confirmed: EventInput[];
+  // Passed its checks but couldn't be posted (the database refused it):
+  // it waits with nothing holding it, and is tried again each night
+  // (lib/website-queue.ts). What the database said, for the night's report.
+  failed: number;
+  problem?: string;
 };
 
 export async function queueRead(
@@ -106,6 +111,8 @@ export async function queueRead(
   const posted: EventInput[] = [];
   const waiting: EventInput[] = [];
   const confirmed: EventInput[] = [];
+  let failed = 0;
+  let problem: string | undefined;
   for (const event of events) {
     const { notes, ...asRead } = event as ReadEvent;
     const { input, applied } = applyRules(asRead, learned.rules);
@@ -201,16 +208,32 @@ export async function queueRead(
         posted.push(input);
         continue;
       }
-      // Something already listed looked like it after all.
-      await supabase
-        .from("event_claims")
-        .update({ wait_reasons: ["lookAlike"] })
-        .eq("id", claim.id)
-        .eq("status", "pending");
+      if (result.error === "maybe" || result.error === "cancelled") {
+        // Something already listed looked like it after all.
+        await supabase
+          .from("event_claims")
+          .update({ wait_reasons: ["lookAlike"] })
+          .eq("id", claim.id)
+          .eq("status", "pending");
+      } else {
+        // Not a doubt about the event: it couldn't be saved. Said, not
+        // hidden as a look-alike, so it's tried again (decision 0047).
+        failed += 1;
+        problem ??= result.problem ?? result.error;
+      }
     }
     waiting.push(input);
   }
-  return { added, skipped, queued, posted, waiting, confirmed };
+  return {
+    added,
+    skipped,
+    queued,
+    posted,
+    waiting,
+    confirmed,
+    failed,
+    ...(problem ? { problem } : {}),
+  };
 }
 
 // Posts a waiting copy of an event that another source has just given

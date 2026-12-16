@@ -162,6 +162,17 @@ function websites(
       text: `Couldn't link mandirs' websites: ${text(linked, "problem")}`,
     });
   }
+  // The database refusing what the job adds or changes, in the sync or in
+  // publishing what waits (decision 0047): said first thing, with what the
+  // database said, so a night that saves nothing is never quiet again.
+  const fromQueue = (s.fromQueue ?? {}) as Summary;
+  const refused = num(s, "failedWrites") + num(fromQueue, "failed");
+  if (refused) {
+    warnings.push({
+      code: "refused",
+      text: `The database refused ${plural(refused, "event")} Toran tried to add or change: ${text(s, "problem") || text(fromQueue, "problem") || "no reason given"}`,
+    });
+  }
   if (s.capped === true) warnings.push({ code: "budget", text: BUDGET });
   const did = [
     `Read ${plural(sites, "connected website")}`,

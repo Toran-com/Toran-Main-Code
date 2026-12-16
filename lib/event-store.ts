@@ -7,8 +7,10 @@ import { londonDate } from "@/lib/format";
 
 export type SaveResult =
   | { ok: true; id: string }
-  // The database refused a copy of an event already listed (the id).
-  | { ok: false; duplicate: string | null };
+  // The database refused a copy of an event already listed (the id), or
+  // refused it for another reason, said in `problem` so a night job can
+  // report it rather than fail quietly (decision 0047).
+  | { ok: false; duplicate: string | null; problem?: string };
 
 // Saves a checked event and, if it repeats, each of its dates. Row-level
 // security decides whether the signed-in person may add it.
@@ -61,7 +63,13 @@ export async function saveEvent(
     })
     .select("id")
     .single();
-  if (error || !data) return { ok: false, duplicate: duplicateFrom(error) };
+  if (error || !data) {
+    return {
+      ok: false,
+      duplicate: duplicateFrom(error),
+      problem: error?.message ?? "nothing came back",
+    };
+  }
 
   if (event.occurrences.length) {
     const { error: datesError } = await db.from("event_occurrences").insert(
@@ -74,7 +82,7 @@ export async function saveEvent(
     if (datesError) {
       // Don't leave a repeating event without its dates.
       await db.from("events").update({ status: "removed" }).eq("id", data.id);
-      return { ok: false, duplicate: null };
+      return { ok: false, duplicate: null, problem: datesError.message };
     }
   }
   return { ok: true, id: data.id };
@@ -88,7 +96,9 @@ export async function updateEvent(
   db: SupabaseClient<Database>,
   eventId: string,
   event: CheckedEvent,
-): Promise<{ ok: true } | { ok: false; duplicate: string | null }> {
+): Promise<
+  { ok: true } | { ok: false; duplicate: string | null; problem?: string }
+> {
   const { error } = await db.rpc("edit_event", {
     target: eventId,
     details: {
@@ -114,7 +124,9 @@ export async function updateEvent(
     dates: event.occurrences.map((at) => at.toISOString()),
     today: `${londonDate()}T00:00:00Z`,
   });
-  return error ? { ok: false, duplicate: duplicateFrom(error) } : { ok: true };
+  return error
+    ? { ok: false, duplicate: duplicateFrom(error), problem: error.message }
+    : { ok: true };
 }
 
 // When one date of a repeating event ends: its start plus the first
