@@ -304,9 +304,18 @@ export function longFailing(
   sources: readonly FailingSource[],
   now: Date = new Date(),
 ): FailingSource[] {
+  // A mandir's website read as Toran's check and as a connected website is
+  // one website: said once, not twice (both are read from one address).
+  const seen = new Set<string>();
   return sources
     .filter((s) => daysSince(s.failingSince, now) >= FAILING_DAYS)
-    .sort((a, b) => a.failingSince.localeCompare(b.failingSince));
+    .sort((a, b) => a.failingSince.localeCompare(b.failingSince))
+    .filter((s) => {
+      const key = `${s.kind === "calendar" ? "calendar" : "website"}:${s.mandir.id}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 }
 
 // ---- What needs an admin --------------------------------------------------
@@ -362,11 +371,60 @@ export function alerts(
   for (const s of longFailing(failing, now)) {
     out.push({
       key: `source:${s.kind}:${s.mandir.id}`,
-      text: `${s.mandir.name}, ${s.mandir.town}: its ${SOURCE_LABEL[s.kind].toLowerCase()} hasn't been readable for ${daysSince(s.failingSince, now)} days${s.lastOutcome === "blocked" ? " (it blocks Toran)" : ""}. It may have moved.`,
+      text: `${s.mandir.name}, ${s.mandir.town}: its ${s.kind === "calendar" ? "events calendar" : "website"} hasn't been readable for ${daysSince(s.failingSince, now)} days${s.lastOutcome === "blocked" ? " (it blocks Toran)" : ""}. It may have moved.`,
       link: `/ops/mandirs/${s.mandir.slug}`,
     });
   }
   return out;
+}
+
+// ---- Where Toran stands ----------------------------------------------------
+
+// What families find, rather than what the jobs did: how many mandirs have
+// something coming up, what went live in the last day and who put it
+// there, and what waits for a person. Read from the events and the queue
+// themselves, so it can't say "0 added" while nothing reaches the site, or
+// the reverse (decision 0048).
+export type Standing = {
+  // Mandirs families can see, and those with an upcoming event.
+  mandirs: number;
+  withEvents: number;
+  // Upcoming events, a repeating one once.
+  events: number;
+  // Went live in the last day: found by Toran (a website, a poster, a
+  // page), and added by mandirs and visitors themselves.
+  found: number;
+  byPeople: number;
+  // Waiting in the review queue: from websites' data, read by the AI, and
+  // sent by people (posters, messages, visitors).
+  waiting: { website: number; ai: number; people: number };
+};
+
+// Where an event came from, for "went live": Toran's finding, or people.
+export const FOUND_ORIGINS = ["website", "poster"] as const;
+export const PEOPLE_ORIGINS = ["mandir", "visitor", "api"] as const;
+
+// Which pile a waiting queue item is in.
+export function waitingKind(proposed: unknown): "website" | "ai" | "people" {
+  const p = (proposed ?? {}) as Record<string, unknown>;
+  if (p.read === "machine") return "ai";
+  return p.from === "website" ? "website" : "people";
+}
+
+export function standingLines(st: Standing): string[] {
+  const waiting = st.waiting.website + st.waiting.ai + st.waiting.people;
+  const parts = [
+    st.waiting.website ? `${st.waiting.website} from websites` : "",
+    st.waiting.ai ? `${st.waiting.ai} read by AI` : "",
+    st.waiting.people ? `${st.waiting.people} sent by people` : "",
+  ].filter(Boolean);
+  return [
+    `${st.withEvents} of ${st.mandirs} mandirs have upcoming events on Toran (${plural(st.events, "event")} in all).`,
+    `${plural(st.found, "event")} Toran found went live in the last day${st.byPeople ? `, and mandirs and visitors added ${st.byPeople}` : ""}.`,
+    waiting
+      ? `${plural(waiting, "event")} waiting for a person in the review queue (${parts.join(", ")}).`
+      : "Nothing waiting in the review queue.",
+  ];
 }
 
 // ---- The morning report ---------------------------------------------------
@@ -454,11 +512,14 @@ export function morningEmail(
     jobs,
     list,
     spend,
+    standing,
   }: {
     night: Night;
     jobs: readonly JobHealth[];
     list: readonly Alert[];
     spend: { spentPence: number; capPence: number };
+    // Where Toran stands (decision 0048): leads the email when given.
+    standing?: Standing;
   },
   site: string,
 ): { subject: string; text: string; html: string } {
@@ -466,7 +527,10 @@ export function morningEmail(
   const needs = list.length
     ? `${plural(list.length, "thing needs", "things need")} you`
     : "nothing needs you";
-  const subject = `Toran last night: ${plural(night.added, "event")} added, ${needs}`;
+  const subject = standing
+    ? `Toran: ${plural(standing.found, "event")} went live, ${standing.withEvents} of ${standing.mandirs} mandirs have events, ${needs}`
+    : `Toran last night: ${plural(night.added, "event")} added, ${needs}`;
+  const stands = standing ? standingLines(standing) : [];
   const did = [
     `Read ${plural(night.sites, "mandir website")}${night.linked ? ` (${plural(night.linked, "new one")} linked)` : ""}.`,
     `Added ${plural(night.added, "event")}, changed ${night.changed} and cancelled ${night.cancelled}, to follow mandirs' websites.`,
@@ -500,6 +564,9 @@ export function morningEmail(
   return {
     subject,
     text: [
+      ...(stands.length
+        ? ["Where Toran stands:", stands.map((d) => `- ${d}`).join("\n")]
+        : []),
       "What Toran did by itself in the last day:",
       did.map((d) => `- ${d}`).join("\n"),
       "The night's jobs:",
@@ -513,6 +580,14 @@ export function morningEmail(
     ].join("\n\n"),
     html: [
       `<div style="${FONT}">`,
+      ...(stands.length
+        ? [
+            "<p><strong>Where Toran stands</strong></p>",
+            "<ul>",
+            ...stands.map((d) => `<li>${escape(d)}</li>`),
+            "</ul>",
+          ]
+        : []),
       "<p><strong>What Toran did by itself in the last day</strong></p>",
       "<ul>",
       ...did.map((d) => `<li>${escape(d)}</li>`),

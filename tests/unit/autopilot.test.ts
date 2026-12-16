@@ -8,6 +8,9 @@ import {
   longFailing,
   morningEmail,
   readNight,
+  type Standing,
+  standingLines,
+  waitingKind,
 } from "@/lib/autopilot";
 
 // The autopilot control room (decision 0041): how each job's latest run is
@@ -204,6 +207,83 @@ describe("alerts", () => {
         now,
       ).map((s) => s.mandir.id),
     ).toEqual(["old", "new"]);
+  });
+});
+
+describe("one alert per website", () => {
+  it("says a mandir's website once, though it's read two ways", () => {
+    const list = alerts(
+      [],
+      [
+        source("website", 9, "a"),
+        source("connected", 8, "a"),
+        source("calendar", 9, "a"),
+      ],
+      { spentPence: 0, capPence: 1000 },
+      now,
+    );
+    expect(list.map((a) => a.text)).toEqual([
+      "Mandir a, Leicester: its website hasn't been readable for 9 days. It may have moved.",
+      "Mandir a, Leicester: its events calendar hasn't been readable for 9 days. It may have moved.",
+    ]);
+  });
+});
+
+describe("where Toran stands", () => {
+  const standing: Standing = {
+    mandirs: 106,
+    withEvents: 38,
+    events: 412,
+    found: 41,
+    byPeople: 3,
+    waiting: { website: 12, ai: 30, people: 2 },
+  };
+
+  it("sorts what waits into the queue's three piles", () => {
+    expect(waitingKind({ from: "website" })).toBe("website");
+    expect(waitingKind({ from: "website", read: "machine" })).toBe("ai");
+    expect(waitingKind({ from: "whatsapp", read: "machine" })).toBe("ai");
+    expect(waitingKind({ from: "email" })).toBe("people");
+    expect(waitingKind(null)).toBe("people");
+  });
+
+  it("says what families find, what went live and what waits", () => {
+    expect(standingLines(standing)).toEqual([
+      "38 of 106 mandirs have upcoming events on Toran (412 events in all).",
+      "41 events Toran found went live in the last day, and mandirs and visitors added 3.",
+      "44 events waiting for a person in the review queue (12 from websites, 30 read by AI, 2 sent by people).",
+    ]);
+    expect(
+      standingLines({
+        ...standing,
+        found: 0,
+        byPeople: 0,
+        waiting: { website: 0, ai: 0, people: 0 },
+      }).slice(1),
+    ).toEqual([
+      "0 events Toran found went live in the last day.",
+      "Nothing waiting in the review queue.",
+    ]);
+  });
+
+  it("leads the morning email, and its subject", () => {
+    const email = morningEmail(
+      {
+        night: readNight([], {}, 0),
+        jobs: [],
+        list: [],
+        spend: { spentPence: 0, capPence: 1000 },
+        standing,
+      },
+      "https://toran.org.uk",
+    );
+    expect(email.subject).toBe(
+      "Toran: 41 events went live, 38 of 106 mandirs have events, nothing needs you",
+    );
+    expect(
+      email.text.startsWith("Where Toran stands:\n\n- 38 of 106 mandirs"),
+    ).toBe(true);
+    expect(email.html).toContain("<strong>Where Toran stands</strong>");
   });
 });
 
