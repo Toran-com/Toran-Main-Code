@@ -79,25 +79,24 @@ test("the home page links to the directory", async ({ page }) => {
   await expect(page).toHaveURL(/\/festivals$/);
 });
 
-test("pages ask search engines not to list them before launch", async ({
+test("public pages may be listed by search engines (decision 0050)", async ({
   page,
 }) => {
   await page.goto("/mandirs");
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-    "content",
-    /noindex/,
-  );
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 });
 
-test("before launch, robots.txt offers no sitemap and hides admin pages", async ({
+test("robots.txt offers the sitemap and hides admin pages", async ({
   request,
 }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Disallow: /ops");
   expect(robots).toContain("Disallow: /manage");
-  expect(robots).not.toContain("Sitemap:");
+  expect(robots).toContain("Sitemap:");
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap).not.toContain("<url>");
+  expect(sitemap).toContain("/whats-on</loc>");
+  expect(sitemap).toContain("/mandirs</loc>");
+  expect(sitemap).not.toContain("/ops");
 });
 
 test("the demo page works without a database", async ({ page }) => {

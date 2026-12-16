@@ -64,3 +64,4 @@ that replaces it and mark the old one Superseded.
 | 0047 | [The night jobs can publish events, and say when they can't](0047-night-jobs-can-publish.md)                       | Accepted           |
 | 0048 | [The morning report leads with where Toran stands](0048-where-toran-stands.md)                                     | Accepted           |
 | 0049 | [Calendar days come off What's on, and special events come first](0049-calendar-days-and-daily-aarti.md)           | Accepted           |
+| 0050 | [Toran's pages are open to search engines](0050-open-to-search-engines.md)                                         | Accepted           |

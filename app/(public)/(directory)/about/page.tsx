@@ -102,7 +102,7 @@ export default function AboutPage() {
         </h2>
         <p className="max-w-prose">
           A small, independent project, not part of any one mandir, sampradaya
-          or organisation. It opens in 2027.
+          or organisation.
         </p>
       </section>
 
