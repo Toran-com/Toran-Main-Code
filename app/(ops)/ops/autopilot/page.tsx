@@ -106,7 +106,7 @@ async function Autopilot({ searchParams }: PageProps<"/ops/autopilot">) {
         <h2 id="stands" className="text-2xl font-bold">
           Where Toran stands
         </h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <FigureTile
             label="Mandirs with events"
             value={`${standing.withEvents} of ${standing.mandirs}`}
@@ -122,7 +122,7 @@ async function Autopilot({ searchParams }: PageProps<"/ops/autopilot">) {
             value={waiting}
             note={`${standing.waiting.website} from websites, ${standing.waiting.ai} read by AI, ${standing.waiting.people} sent in`}
           />
-        </div>
+        </dl>
       </section>
 
       <section aria-labelledby="needs-you" className="flex flex-col gap-3">
