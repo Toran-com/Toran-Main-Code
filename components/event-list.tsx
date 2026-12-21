@@ -42,10 +42,10 @@ export function EventList({
               ))}
             </ul>
             {more && shown.length < all.length && (
-              <p className="border-line border-t pt-4">
+              <p className="border-line border-t pt-2">
                 <Link
                   href={more.href(day)}
-                  className="text-peacock font-semibold"
+                  className="text-peacock inline-flex min-h-11 items-center font-semibold"
                 >
                   {t("whatsOn.moreOnDay", {
                     count: all.length,
@@ -72,7 +72,7 @@ export function EventCard({
 }) {
   const t = pageT();
   const cancelled = e.status === "cancelled";
-  const rule = e.recurrence && describeRule(e.recurrence);
+  const rule = e.recurrence && describeRule(e.recurrence, e.origin);
   const source = sourceLabel(e);
   const kind = kindLabel(e.kind);
   return (

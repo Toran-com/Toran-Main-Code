@@ -98,7 +98,7 @@ export function PlanLink() {
         locale,
         plan.map((p) => p.id),
       )}
-      className="text-peacock font-semibold"
+      className="text-peacock inline-flex min-h-11 items-center font-semibold"
     >
       {t("plan.see", { count: plan.length })} →
     </Link>

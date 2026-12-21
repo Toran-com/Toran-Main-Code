@@ -82,7 +82,8 @@ function nextLondonMidnight(day: string): number {
   return t;
 }
 
-// What's on at `now`, and what's still to come later the same UK day.
+// What's on at `now`, those with a time first (an all-day listing only says
+// it's on some time today), and what's still to come later the same UK day.
 export function liveState(
   events: readonly LiveEvent[],
   now: number,
@@ -97,5 +98,6 @@ export function liveState(
       later.push(event);
     }
   }
+  on.sort((a, b) => Number(a.all_day) - Number(b.all_day));
   return { now: on, later };
 }

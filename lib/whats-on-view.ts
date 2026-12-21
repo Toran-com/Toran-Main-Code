@@ -93,8 +93,9 @@ export function everyDay(e: {
   return e.origin === "aarti" || /FREQ=DAILY/.test(e.recurrence ?? "");
 }
 
-// Each day's events with the everyday ones last, otherwise in the order
-// they came (by time, or nearest first).
+// Each day's one-off events first, then the weekly classes and groups,
+// then the everyday ones, otherwise in the order they came (by time, or
+// nearest first): a festival or a katha is what people come to find.
 export function specialFirstEachDay<
   T extends {
     next_starts_at: string;
@@ -107,10 +108,10 @@ export function specialFirstEachDay<
       e,
       i,
       day: londonDate(new Date(e.next_starts_at)),
-      daily: everyDay(e) ? 1 : 0,
+      often: everyDay(e) ? 2 : e.recurrence ? 1 : 0,
     }))
     .sort(
-      (a, b) => a.day.localeCompare(b.day) || a.daily - b.daily || a.i - b.i,
+      (a, b) => a.day.localeCompare(b.day) || a.often - b.often || a.i - b.i,
     )
     .map(({ e }) => e);
 }
@@ -160,7 +161,25 @@ export function groupByDay<T extends { next_starts_at: string }>(
 // rest of that day, so nobody has to scroll past a whole country's events
 // to find their own. Diwali week could bring 150 or more.
 export const LONG_LIST = 30;
-export const PER_DAY = 8;
+export const PER_DAY = 6;
+
+// A long list also stops after the first week of days with events, with a
+// button for the later dates: with a whole country in it, it was forty
+// phone screens long. Every weekly event's next date is in that week.
+export const FIRST_DAYS = 7;
+
+export function firstDays<T extends { next_starts_at: string }>(
+  events: readonly T[],
+  days: number = FIRST_DAYS,
+): T[] {
+  const seen = new Set<string>();
+  return events.filter((e) => {
+    const day = londonDate(new Date(e.next_starts_at));
+    if (!seen.has(day) && seen.size >= days) return false;
+    seen.add(day);
+    return true;
+  });
+}
 
 // A day chosen in the address (?day=2026-11-08), or "" for none.
 export function dayFrom(value: unknown): string {

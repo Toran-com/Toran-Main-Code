@@ -22,7 +22,7 @@ export default async function Image({
   }
   const { event, mandir } = page;
   const when = formatEventStart(event.next_starts_at, event.all_day);
-  const rule = event.recurrence && describeRule(event.recurrence);
+  const rule = event.recurrence && describeRule(event.recurrence, event.origin);
   return shareCard({
     kicker:
       event.status === "cancelled"

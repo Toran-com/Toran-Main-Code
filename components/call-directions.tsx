@@ -21,9 +21,12 @@ export function directionsTo(mandir: {
 export function CallAndDirections({
   mandir,
   place,
+  quiet = false,
 }: {
   mandir: { name: string; postcode: string | null; phone: string | null };
   place?: { name: string; postcode: string };
+  // Outlined, where the page has another main button (an event's).
+  quiet?: boolean;
 }) {
   const t = pageT();
   const directions = directionsTo(place ?? mandir);
@@ -39,7 +42,7 @@ export function CallAndDirections({
         <a
           href={directions}
           rel="noopener"
-          className={`${big} bg-peacock text-on-peacock hover:bg-peacock-deep`}
+          className={`${big} ${quiet ? "border-peacock text-peacock hover:bg-peacock/5 border-2" : "bg-peacock text-on-peacock hover:bg-peacock-deep"}`}
         >
           <PinIcon />
           {t("mandir.directions")}

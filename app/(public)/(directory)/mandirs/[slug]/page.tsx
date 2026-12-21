@@ -194,8 +194,8 @@ export default async function MandirPage({
             />
           )}
           {days.length > 0 && (
-            <details className="border-line mt-4 rounded-2xl border px-4 py-3">
-              <summary className="cursor-pointer text-lg font-semibold">
+            <details className="border-line mt-4 rounded-2xl border px-4 py-2">
+              <summary className="cursor-pointer py-2 text-lg font-semibold">
                 {t("mandir.calendarDays", { count: days.length })}
               </summary>
               <p className="text-muted mt-2 text-base">
@@ -206,7 +206,7 @@ export default async function MandirPage({
                   <li key={d.id}>
                     <Link
                       href={localePath(eventPath(mandir.slug, d.id))}
-                      className="underline-offset-4 hover:underline"
+                      className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
                     >
                       {formatEventStart(d.next_starts_at, true)} · {d.title}
                     </Link>
@@ -502,7 +502,7 @@ function EventRow({
 }) {
   const t = pageT();
   const cancelled = event.status === "cancelled";
-  const rule = event.recurrence && describeRule(event.recurrence);
+  const rule = event.recurrence && describeRule(event.recurrence, event.origin);
   const kind = kindLabel(event.kind);
   const confirmed =
     event.confirmed_at &&

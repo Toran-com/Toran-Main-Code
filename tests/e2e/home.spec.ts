@@ -1,12 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-test("home page shows the coming soon message", async ({ page }) => {
+test("home page says what Toran is, and not that it is coming soon", async ({
+  page,
+}) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/Toran/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "What's on at mandirs near you",
   );
-  await expect(page.getByText("Coming soon")).toBeVisible();
+  await expect(page.getByText("Coming soon")).toHaveCount(0);
   // Two buttons and nothing more under the headline: the kinds of event
   // are on What's on, not here (Milan, 17 November 2026).
   await expect(

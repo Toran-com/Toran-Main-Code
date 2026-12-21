@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { mentionsFestival } from "@/lib/festival-words";
 import {
+  firstDays,
+  specialFirstEachDay,
   datesFor,
   dayFrom,
   dayHeading,
@@ -240,5 +242,32 @@ describe("today and this weekend", () => {
       onDays(events, ["2026-10-31", "2026-11-01"]).map((e) => e.id),
     ).toEqual(["sat-late", "sun"]);
     expect(onDays(events, [])).toHaveLength(4);
+  });
+});
+
+describe("a long list", () => {
+  const on = (day: string, recurrence: string | null = null, id = day) => ({
+    id,
+    next_starts_at: `${day}T18:00:00Z`,
+    recurrence,
+  });
+
+  it("puts one-off events before weekly ones, and daily ones last", () => {
+    const day = "2026-12-21";
+    expect(
+      specialFirstEachDay([
+        on(day, "RRULE:FREQ=DAILY;UNTIL=20271201", "aarti"),
+        on(day, "RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20271201", "class"),
+        on(day, null, "katha"),
+      ]).map((e) => e.id),
+    ).toEqual(["katha", "class", "aarti"]);
+  });
+
+  it("stops after its first days with events", () => {
+    const events = ["2026-12-21", "2026-12-21", "2026-12-23", "2027-01-14"].map(
+      (d) => on(d),
+    );
+    expect(firstDays(events, 2)).toHaveLength(3);
+    expect(firstDays(events, 7)).toHaveLength(4);
   });
 });

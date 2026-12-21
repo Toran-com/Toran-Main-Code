@@ -69,6 +69,11 @@ async function Festivals() {
     return main ? [{ season, main }] : [];
   }).sort((a, b) => a.main.starts_on.localeCompare(b.main.starts_on));
 
+  // Most dates haven't been checked against a panchang: said once at the
+  // top, not under every festival. Only a few, and each says so itself.
+  const unsure = result.data.filter((d) => !d.verified).length;
+  const sayOnce = unsure > 3 && unsure * 2 > result.data.length;
+
   const months = new Map<string, FestivalDate[]>();
   for (const date of result.data) {
     const month = monthOf(date.starts_on);
@@ -131,6 +136,7 @@ async function Festivals() {
       )}
       <div className="flex flex-wrap items-start gap-x-16 gap-y-12">
         <div className="flex min-w-0 flex-[999_1_34rem] flex-col gap-10">
+          {sayOnce && <Notice>{t("festivals.datesVary")}</Notice>}
           {[...months.entries()].map(([month, dates]) => (
             <section key={month} className="flex flex-col">
               <h2 className="font-display mb-1 text-4xl leading-tight sm:text-5xl">
@@ -139,7 +145,7 @@ async function Festivals() {
               <ul className="divide-line flex flex-col divide-y">
                 {dates.map((date) => (
                   <li key={date.id}>
-                    <FestivalCard date={date} />
+                    <FestivalCard date={date} sayUnsure={!sayOnce} />
                   </li>
                 ))}
               </ul>
@@ -154,7 +160,13 @@ async function Festivals() {
   );
 }
 
-function FestivalCard({ date }: { date: FestivalDate }) {
+function FestivalCard({
+  date,
+  sayUnsure,
+}: {
+  date: FestivalDate;
+  sayUnsure: boolean;
+}) {
   const t = pageT();
   const calendar = calendarLabel(date.calendar);
   const festival = date.festival && {
@@ -187,7 +199,7 @@ function FestivalCard({ date }: { date: FestivalDate }) {
           {calendar && ` · ${calendar}`}
         </p>
         {festival?.summary && <p>{festival.summary}</p>}
-        {!date.verified && (
+        {sayUnsure && !date.verified && (
           <p className="pt-1">
             <Badge tone="marigold">{t("festival.dateNotChecked")}</Badge>
           </p>

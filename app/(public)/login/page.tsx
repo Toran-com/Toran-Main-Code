@@ -110,11 +110,19 @@ async function LoginDoors({
 
   const user = await getCurrentUser();
 
+  // Sent here from a page for committees (looking after a mandir, or
+  // running it): they've said who they are, so there's one door, back to
+  // where they were going. With both, the family form came first on a
+  // phone, and its link went to My Toran instead.
+  const committee =
+    /^\/(manage|join|invite|ops)\b/.test(next) || /\/claim(\?|$)/.test(next);
+
   return (
     <>
       <p className="text-muted text-xl leading-relaxed">
-        Choose the one that&apos;s you. There&apos;s no password: we email you a
-        link, and the same link creates your account the first time.
+        {!committee && <>Choose the one that&apos;s you. </>}
+        There&apos;s no password: we email you a link, and the same link creates
+        your account the first time.
       </p>
       {closed && (
         <Notice tone="success">
@@ -131,156 +139,23 @@ async function LoginDoors({
       )}
       {error && errors[error] && <Notice tone="error">{errors[error]}</Notice>}
 
-      <div className="grid items-start gap-6 md:grid-cols-2">
-        {/* Families */}
-        {/* While family accounts are off there's nothing for families to
-            log in to, so the mandir door, the account to create, comes
-            first. */}
-        <section
-          aria-labelledby="door-family"
-          className={`${doorClass} ${FAMILY_ACCOUNTS ? "" : "order-2"}`}
-        >
-          <div className="flex flex-col gap-2">
-            <p className="text-peacock text-base font-bold tracking-[0.08em] uppercase">
-              For everyone
-            </p>
-            <h2
-              id="door-family"
-              className="font-display text-3xl leading-tight sm:text-4xl"
-            >
-              {FAMILY_ACCOUNTS
-                ? "Create your free account"
-                : "Your mandirs and your plan"}
-            </h2>
-          </div>
-          {FAMILY_ACCOUNTS ? (
-            <>
-              <ul className="flex flex-col gap-3">
-                <li className="flex gap-3">
-                  {tick}
-                  The mandirs you follow and the events you plan, on your phone,
-                  tablet and laptop
-                </li>
-                <li className="flex gap-3">
-                  {tick}
-                  Nothing lost when you change phone
-                </li>
-                <li className="flex gap-3">
-                  {tick}
-                  No password: just your email
-                </li>
-              </ul>
-              <p className="text-muted">
-                New or already have one? Put in your email and we&apos;ll send
-                you a link. The first time, it creates your account.
-              </p>
-              <form action={requestLoginLink} className="flex flex-col gap-4">
-                <input type="hidden" name="next" value="/my" />
-                <label className="flex flex-col gap-2 font-semibold">
-                  Your email
-                  <input
-                    className={inputClass}
-                    type="email"
-                    name="email"
-                    autoComplete="email"
-                    required
-                  />
-                </label>
-                <button type="submit" className={buttonClass}>
-                  Email me a link
-                </button>
-              </form>
-              <p className="text-muted text-base">
-                Toran keeps only your email and, if you agree, the mandirs and
-                events you save. You can delete them, or your account, at any
-                time.
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="text-muted">
-                You don&apos;t need an account. Follow mandirs and plan your
-                visits, and Toran keeps them on this phone, in My Toran.
-              </p>
-              <ul className="flex flex-col gap-3">
-                <li className="flex gap-3">
-                  {tick}
-                  Follow your mandirs and see their events first
-                </li>
-                <li className="flex gap-3">
-                  {tick}
-                  Plan a day out and send it to the family
-                </li>
-                <li className="flex gap-3">
-                  {tick}
-                  Take a seva slot, no sign-up needed
-                </li>
-              </ul>
-              <Link href="/my" className={`${quietButtonClass} text-center`}>
-                Open My Toran
-              </Link>
-              <p className="text-muted text-base">
-                Accounts, to keep them on every device, are coming soon.
-              </p>
-            </>
-          )}
+      {committee ? (
+        <section aria-labelledby="door-mandir" className={doorClass}>
+          <h2
+            id="door-mandir"
+            className="font-display text-3xl leading-tight sm:text-4xl"
+          >
+            Look after your mandir&apos;s page
+          </h2>
+          <p className="text-muted">
+            Put in your email and we&apos;ll send you a link that brings you
+            straight back here.
+          </p>
+          <EmailForm next={next} buttonClassName={buttonClass} />
         </section>
-
-        {/* Mandir committees */}
-        <section
-          aria-labelledby="door-mandir"
-          className={`${doorClass} border-peacock/40 ring-peacock/10 ring-4`}
-        >
-          <div className="flex flex-col gap-2">
-            <p className="text-peacock text-base font-bold tracking-[0.08em] uppercase">
-              For mandir committees
-            </p>
-            <h2
-              id="door-mandir"
-              className="font-display text-3xl leading-tight sm:text-4xl"
-            >
-              Put your mandir&apos;s events on Toran
-            </h2>
-          </div>
-          <ul className="flex flex-col gap-3">
-            <li className="flex gap-3">
-              {tick}
-              Add events in a minute: type them, tick festivals or send a photo
-              of your poster
-            </li>
-            <li className="flex gap-3">
-              {tick}
-              Organise your seva rota
-            </li>
-            <li className="flex gap-3">
-              {tick}
-              See how many people find you
-            </li>
-          </ul>
-          <Link href="/join" className={`${buttonClass} text-center`}>
-            Create your mandir&apos;s account, free
-          </Link>
-          <div className="border-line flex flex-col gap-4 border-t pt-5">
-            <h3 className="text-xl font-bold">Already have an account?</h3>
-            <form action={requestLoginLink} className="flex flex-col gap-4">
-              <input type="hidden" name="next" value={next} />
-              <label className="flex flex-col gap-2 font-semibold">
-                Email address
-                <input
-                  className={inputClass}
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  required
-                />
-              </label>
-              <button type="submit" className={quietButtonClass}>
-                Email me a login link
-              </button>
-            </form>
-          </div>
-        </section>
-      </div>
+      ) : (
+        <Doors next={next} />
+      )}
 
       <p className="text-muted text-base">
         By logging in you agree to our{" "}
@@ -294,5 +169,172 @@ async function LoginDoors({
         says what we keep and why.
       </p>
     </>
+  );
+}
+
+function EmailForm({
+  next,
+  buttonClassName,
+}: {
+  next: string;
+  buttonClassName: string;
+}) {
+  return (
+    <form action={requestLoginLink} className="flex flex-col gap-4">
+      <input type="hidden" name="next" value={next} />
+      <label className="flex flex-col gap-2 font-semibold">
+        Email address
+        <input
+          className={inputClass}
+          type="email"
+          name="email"
+          autoComplete="email"
+          required
+        />
+      </label>
+      <button type="submit" className={buttonClassName}>
+        Email me a login link
+      </button>
+    </form>
+  );
+}
+
+function Doors({ next }: { next: string }) {
+  return (
+    <div className="grid items-start gap-6 md:grid-cols-2">
+      {/* Families */}
+      {/* While family accounts are off there's nothing for families to
+            log in to, so the mandir door, the account to create, comes
+            first. */}
+      <section
+        aria-labelledby="door-family"
+        className={`${doorClass} ${FAMILY_ACCOUNTS ? "" : "order-2"}`}
+      >
+        <div className="flex flex-col gap-2">
+          <p className="text-peacock text-base font-bold tracking-[0.08em] uppercase">
+            For everyone
+          </p>
+          <h2
+            id="door-family"
+            className="font-display text-3xl leading-tight sm:text-4xl"
+          >
+            {FAMILY_ACCOUNTS
+              ? "Create your free account"
+              : "Your mandirs and your plan"}
+          </h2>
+        </div>
+        {FAMILY_ACCOUNTS ? (
+          <>
+            <ul className="flex flex-col gap-3">
+              <li className="flex gap-3">
+                {tick}
+                The mandirs you follow and the events you plan, on your phone,
+                tablet and laptop
+              </li>
+              <li className="flex gap-3">
+                {tick}
+                Nothing lost when you change phone
+              </li>
+              <li className="flex gap-3">
+                {tick}
+                No password: just your email
+              </li>
+            </ul>
+            <p className="text-muted">
+              New or already have one? Put in your email and we&apos;ll send you
+              a link. The first time, it creates your account.
+            </p>
+            <form action={requestLoginLink} className="flex flex-col gap-4">
+              <input type="hidden" name="next" value="/my" />
+              <label className="flex flex-col gap-2 font-semibold">
+                Your email
+                <input
+                  className={inputClass}
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  required
+                />
+              </label>
+              <button type="submit" className={buttonClass}>
+                Email me a link
+              </button>
+            </form>
+            <p className="text-muted text-base">
+              Toran keeps only your email and, if you agree, the mandirs and
+              events you save. You can delete them, or your account, at any
+              time.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="text-muted">
+              You don&apos;t need an account. Follow mandirs and plan your
+              visits, and Toran keeps them on this phone, in My Toran.
+            </p>
+            <ul className="flex flex-col gap-3">
+              <li className="flex gap-3">
+                {tick}
+                Follow your mandirs and see their events first
+              </li>
+              <li className="flex gap-3">
+                {tick}
+                Plan a day out and send it to the family
+              </li>
+              <li className="flex gap-3">
+                {tick}
+                Take a seva slot, no sign-up needed
+              </li>
+            </ul>
+            <Link href="/my" className={`${quietButtonClass} text-center`}>
+              Open My Toran
+            </Link>
+            <p className="text-muted text-base">
+              Accounts, to keep them on every device, are coming soon.
+            </p>
+          </>
+        )}
+      </section>
+
+      {/* Mandir committees */}
+      <section
+        aria-labelledby="door-mandir"
+        className={`${doorClass} border-peacock/40 ring-peacock/10 ring-4`}
+      >
+        <div className="flex flex-col gap-2">
+          <p className="text-peacock text-base font-bold tracking-[0.08em] uppercase">
+            For mandir committees
+          </p>
+          <h2
+            id="door-mandir"
+            className="font-display text-3xl leading-tight sm:text-4xl"
+          >
+            Put your mandir&apos;s events on Toran
+          </h2>
+        </div>
+        <ul className="flex flex-col gap-3">
+          <li className="flex gap-3">
+            {tick}
+            Add events in a minute: type them, tick festivals or send a photo of
+            your poster
+          </li>
+          <li className="flex gap-3">
+            {tick}
+            Organise your seva rota
+          </li>
+          <li className="flex gap-3">
+            {tick}
+            See how many people find you
+          </li>
+        </ul>
+        <Link href="/join" className={`${buttonClass} text-center`}>
+          Create your mandir&apos;s account, free
+        </Link>
+        <div className="border-line flex flex-col gap-4 border-t pt-5">
+          <h3 className="text-xl font-bold">Already have an account?</h3>
+          <EmailForm next={next} buttonClassName={quietButtonClass} />
+        </div>
+      </section>
+    </div>
   );
 }

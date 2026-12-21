@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { isCalendarDay } from "@/lib/calendar-days";
 import type { Loaded } from "@/lib/directory";
 import { londonDate } from "@/lib/london";
 import { DAY, occurrences, type LiveEvent } from "@/lib/live-state";
@@ -43,5 +44,8 @@ export async function listLiveSoon(): Promise<Loaded<LiveEvent[]>> {
     return { state: "unavailable" };
   }
   cacheLife("hours");
-  return { state: "ok", data: occurrences(data, from, to) };
+  // Ekadashi, Pradosham and the like aren't something happening to go to
+  // (decision 0049).
+  const events = data.filter((e) => !isCalendarDay(e));
+  return { state: "ok", data: occurrences(events, from, to) };
 }

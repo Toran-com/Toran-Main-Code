@@ -73,18 +73,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <div
             className={`${wideClass} relative flex flex-col items-center justify-center gap-5 pt-6 pb-6 text-center sm:min-h-[calc(100svh-5.75rem)] sm:gap-6 sm:pt-8 sm:pb-8`}
           >
-            <div className="rise flex flex-wrap items-center justify-center gap-2">
-              <p className="bg-on-night/10 inline-flex w-fit items-center gap-2 rounded-full px-4 py-1 text-base font-semibold">
-                <span
-                  aria-hidden="true"
-                  className="bg-night-accent size-2 animate-pulse rounded-full"
-                />
-                {t("home.comingSoon")}
-              </p>
-              <Suspense fallback={null}>
-                <SeasonLink />
-              </Suspense>
-            </div>
+            <Suspense fallback={null}>
+              <SeasonLink />
+            </Suspense>
             <div className="order-last">
               <HeroDiya />
             </div>
@@ -212,7 +203,7 @@ async function SeasonLink() {
   return (
     <Link
       href={localePath(`/${season.slug}`)}
-      className="bg-night-accent/15 text-night-accent hover:bg-night-accent/25 inline-flex w-fit gap-1.5 rounded-full px-4 py-1 text-base font-semibold no-underline transition-colors"
+      className="rise bg-night-accent/15 text-night-accent hover:bg-night-accent/25 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full px-4 py-1 text-base font-semibold no-underline transition-colors"
     >
       {t("festival.atMandirs", { name })}
       <span aria-hidden="true">→</span>

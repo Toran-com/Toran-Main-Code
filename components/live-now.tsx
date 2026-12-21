@@ -111,7 +111,8 @@ function LiveRow({ event, on }: { event: LiveEvent; on: boolean }) {
 }
 
 // A line on the home page while something is on: what, where, and a link
-// to the rest. Nothing at all when nothing is.
+// to the rest. Only what has a time: an all-day listing doesn't say it's
+// happening now. Nothing at all when nothing is.
 export function LiveStrip({
   events,
   href,
@@ -123,7 +124,7 @@ export function LiveStrip({
   const now = useNow();
   const title = useTitle();
   if (now === null) return null;
-  const on = liveState(events, now).now;
+  const on = liveState(events, now).now.filter((e) => !e.all_day);
   if (on.length === 0) return null;
   const [first] = on;
   return (

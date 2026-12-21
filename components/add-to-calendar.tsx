@@ -11,12 +11,15 @@ export function AddToCalendar({
   eventId,
   title,
   primary = false,
+  quiet = false,
 }: {
   mandirSlug: string;
   eventId: string;
   title: string;
   // The main action on the event's own page: a full-width peacock button.
   primary?: boolean;
+  // Full width but outlined, when booking is the main action.
+  quiet?: boolean;
 }) {
   const t = pageT();
   const query = `?event=${encodeURIComponent(eventId)}`;
@@ -31,7 +34,7 @@ export function AddToCalendar({
         aria-label={t("calendar.addLabel", { title })}
         className={`list-none [&::-webkit-details-marker]:hidden ${
           primary
-            ? "bg-peacock text-on-peacock hover:bg-peacock-deep flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-lg font-semibold transition active:scale-[0.98]"
+            ? `flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-lg font-semibold transition active:scale-[0.98] ${quiet ? "border-peacock text-peacock hover:bg-peacock/8 border-2 py-[0.625rem]" : "bg-peacock text-on-peacock hover:bg-peacock-deep py-3"}`
             : actionPillClass
         }`}
       >

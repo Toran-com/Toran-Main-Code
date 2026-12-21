@@ -72,7 +72,7 @@ export async function generateStaticParams() {
 
 function describe({ mandir, event }: MandirEventPage): string {
   const t = pageT();
-  const rule = event.recurrence && describeRule(event.recurrence);
+  const rule = event.recurrence && describeRule(event.recurrence, event.origin);
   const when = event.recurrence
     ? t("event.repeatsNext", {
         rule: rule ?? t("event.repeats"),
@@ -123,7 +123,7 @@ export default async function EventPage({
   if (!result.data) notFound();
   const { mandir, event, upcoming } = result.data;
   const cancelled = event.status === "cancelled";
-  const rule = event.recurrence && describeRule(event.recurrence);
+  const rule = event.recurrence && describeRule(event.recurrence, event.origin);
   const mandirPath = localePath(`/mandirs/${mandir.slug}`);
   const path = eventPath(mandir.slug, event.id);
   const alsoOn =
@@ -274,7 +274,9 @@ export default async function EventPage({
                   mandirSlug={mandir.slug}
                   eventId={event.id}
                   title={event.title}
+                  // One main button: booking, when it has to be booked.
                   primary
+                  quiet={!!event.tickets_url}
                 />
                 <ShareButtons
                   text={eventShareText(event, mandir)}
@@ -284,7 +286,11 @@ export default async function EventPage({
                 <IWent id={event.id} at={event.next_starts_at} />
               </div>
             )}
-            <CallAndDirections mandir={mandir} place={venueOf(event)} />
+            <CallAndDirections
+              mandir={mandir}
+              place={venueOf(event)}
+              quiet={upcoming && !cancelled}
+            />
             {confirmedOn ? (
               <Badge tone="leaf">
                 <span aria-hidden="true">✓ </span>
@@ -433,7 +439,7 @@ function Seva({ path, seva }: { path: string; seva: EventSeva }) {
 function spokenEvent({ mandir, event }: MandirEventPage): string {
   const t = pageT();
   const gu = pageLocale() === "gu";
-  const rule = event.recurrence && describeRule(event.recurrence);
+  const rule = event.recurrence && describeRule(event.recurrence, event.origin);
   return readingText([
     gu && event.title_gu ? event.title_gu : event.title,
     event.status === "cancelled" && t("event.cancelled"),
@@ -512,7 +518,7 @@ function Details({
 }) {
   const { mandir, event } = page;
   const t = pageT();
-  const rule = event.recurrence && describeRule(event.recurrence);
+  const rule = event.recurrence && describeRule(event.recurrence, event.origin);
   const rows: { label: string; icon: ReactNode; value: ReactNode }[] = [
     {
       label: t("event.when"),

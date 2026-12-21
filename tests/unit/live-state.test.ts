@@ -82,6 +82,21 @@ describe("liveState", () => {
     expect(state.now.map((e) => e.id).sort()).toEqual(["fair", "satsang"]);
   });
 
+  it("puts what has a time before what's on all day", () => {
+    const { now } = liveState(
+      [
+        event({
+          id: "day",
+          all_day: true,
+          starts_at: "2026-11-24T00:00:00Z",
+        }),
+        event({ id: "timed", starts_at: "2026-11-24T18:00:00Z" }),
+      ],
+      at("2026-11-24T18:30:00Z"),
+    );
+    expect(now.map((e) => e.id)).toEqual(["timed", "day"]);
+  });
+
   it("keeps an all-day event on until midnight, with nothing later", () => {
     const state = liveState(events, at("2026-11-24T23:30:00Z"));
     expect(state.now.map((e) => e.id)).toEqual(["fair"]);
