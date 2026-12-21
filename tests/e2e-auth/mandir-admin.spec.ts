@@ -278,7 +278,7 @@ test("claim, approve, add an event, cancel it", async ({ browser }) => {
     .filter({ hasText: "Weekly sandhya aarti" });
   await expect(edited).toHaveCount(1);
   await expect(edited).toContainText("At Leicester Town Hall");
-  await expect(edited).toContainText(/Every \w+day · next .*7:30pm/);
+  await expect(edited).toContainText(/7:30pm · Every \w+day/);
   await expect(edited).toContainText("Confirmed by the mandir");
   // Its page sends people to the hall, not the mandir.
   const weeklyId = (await edited.getAttribute("id"))!.replace(/^event-/, "");

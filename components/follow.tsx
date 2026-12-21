@@ -1,8 +1,8 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
-import { PushToggle } from "@/components/push-toggle";
 import { sendCount } from "@/components/count-visits";
 import {
   actionPillClass,
@@ -23,7 +23,11 @@ import {
 } from "@/lib/family-state";
 import { enFollow } from "@/lib/i18n/client/follow";
 import { withLocale } from "@/lib/i18n/paths";
-import { syncPushMandirs } from "@/lib/push-client";
+
+// Fetched once a mandir is followed: only then is there something to be told.
+const PushToggle = dynamic(() =>
+  import("@/components/push-toggle").then((m) => m.PushToggle),
+);
 
 // Following mandirs on this phone (lib/follow.ts): a button on a mandir's
 // page, and on What's on a way to show only the mandirs followed.
@@ -115,7 +119,7 @@ export function FollowButton({
           setFollowing(slug, !on);
           countFollow(slug, !on);
           keepOffline(locale);
-          void syncPushMandirs();
+          void import("@/lib/push-client").then((m) => m.syncPushMandirs());
         }}
         className={
           on

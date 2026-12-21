@@ -2,10 +2,10 @@ import type { Metadata, Viewport } from "next";
 import {
   Anek_Devanagari,
   Anek_Gujarati,
-  Anek_Latin,
   Anek_Tamil,
   Mulish,
 } from "next/font/google";
+import localFont from "next/font/local";
 import { Suspense } from "react";
 import { CountVisits } from "@/components/count-visits";
 import { PopoverCloser } from "@/components/popover-closer";
@@ -17,10 +17,12 @@ import "./globals.css";
 // (DESIGN.md), so a Gujarati, Hindi or Tamil page looks as designed as an
 // English one. Only the Latin is fetched ahead: a browser downloads the
 // others only on pages with those letters (their unicode ranges).
-const anek = Anek_Latin({
+const anek = localFont({
   variable: "--font-anek",
-  subsets: ["latin"],
-  // Headlines have one weight, so one is all that's fetched.
+  // Bold, the one weight headlines have, with the letters of Western
+  // European languages and a few with macrons (ā, ī, ū, ś): a quarter
+  // lighter than the whole font. Its licence is beside it.
+  src: "../assets/fonts/anek-latin-700-subset.woff2",
   weight: "700",
 });
 const anekGujarati = Anek_Gujarati({

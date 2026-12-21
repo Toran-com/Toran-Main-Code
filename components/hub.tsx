@@ -12,14 +12,8 @@ import {
 import { countFollow, Star, useFollowing } from "@/components/follow";
 import { sendCount } from "@/components/count-visits";
 import { CalendarIcon, ClockIcon } from "@/components/icons";
-import { OpenNow } from "@/components/open-now";
 import { usePlan } from "@/components/plan";
-import {
-  type MySlot,
-  MySlotItem,
-  slotMandir,
-  useMySlots,
-} from "@/components/seva-slots";
+import { type MySlot, slotMandir, useMySlots } from "@/components/my-slots";
 import {
   actionPillClass,
   cardClass,
@@ -62,6 +56,12 @@ const Settings = dynamic(() =>
 );
 const MoveIn = dynamic(() =>
   import("@/components/hub-move-in").then((m) => m.MoveIn),
+);
+const MySlotItem = dynamic(() =>
+  import("@/components/seva-slots").then((m) => m.MySlotItem),
+);
+const OpenNow = dynamic(() =>
+  import("@/components/open-now").then((m) => m.OpenNow),
 );
 const EventCardView = dynamic(() =>
   import("@/components/event-card-view").then((m) => m.EventCardView),

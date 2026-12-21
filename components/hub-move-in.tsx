@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { HubT } from "@/components/hub";
-import { addSlots } from "@/components/seva-slots";
+import { addSlots } from "@/components/my-slots";
 import { Notice, quietButtonClass } from "@/components/ui";
 import { mergeVisits } from "@/lib/event-history";
 import { mergeFollowing } from "@/lib/follow";

@@ -15,12 +15,10 @@ import { DateTileView } from "@/components/date-tile-view";
 import {
   calendarEntry,
   downloadCalendar,
-  type MySlot,
   MySlotItem,
-  slotMandir,
   takeAndKeep,
-  useMySlots,
 } from "@/components/seva-slots";
+import { type MySlot, slotMandir, useMySlots } from "@/components/my-slots";
 import {
   buttonClass,
   dayHeadingClass,
