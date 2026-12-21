@@ -63,3 +63,4 @@ that replaces it and mark the old one Superseded.
 | 0046 | [Upcoming website events in the queue are published each night](0046-publish-website-queue.md)                     | Accepted           |
 | 0047 | [The night jobs can publish events, and say when they can't](0047-night-jobs-can-publish.md)                       | Accepted           |
 | 0048 | [The morning report leads with where Toran stands](0048-where-toran-stands.md)                                     | Accepted           |
+| 0049 | [Calendar days come off What's on, and special events come first](0049-calendar-days-and-daily-aarti.md)           | Accepted           |

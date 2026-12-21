@@ -30,6 +30,7 @@ import {
   LONG_LIST,
   longDayHeading,
   nearestFirstEachDay,
+  specialFirstEachDay,
   nearTo,
   onDays,
   PER_DAY,
@@ -188,7 +189,10 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
   );
   // Near a place: each day's events nearest first.
   const nearby = nearTo(chosen, position, within);
-  const events = position ? nearestFirstEachDay(nearby) : nearby;
+  // Each day's special events before the everyday ones (daily aarti).
+  const events = specialFirstEachDay(
+    position ? nearestFirstEachDay(nearby) : nearby,
+  );
   const long =
     !position &&
     !region &&

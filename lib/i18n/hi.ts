@@ -252,6 +252,9 @@ export const hi: Record<MessageKey, string> = {
   "mandir.tellUs": "यहाँ के किसी कार्यक्रम के बारे में जानते हैं? हमें बताएँ →",
   "mandir.festivalDates": "UK के लिए त्योहारों की तारीख़ें →",
   "mandir.print": "नोटिसबोर्ड के लिए प्रिंट करें →",
+  "mandir.calendarDays": "पंचांग के दिन ({count})",
+  "mandir.calendarDaysNote":
+    "इस मंदिर के पंचांग के दिन, जैसे एकादशी और पूर्णिमा। उस दिन मंदिर में क्या है, यह देखने के लिए किसी एक को खोलें।",
   "mandir.kit": "{period} शेयर करें: एक तस्वीर और नोटिसबोर्ड के लिए पन्ना →",
   "mandir.calendarTitle": "ये कार्यक्रम अपने कैलेंडर में पाएँ",
   "mandir.calendarBody": "{name} के कार्यक्रम, आपके फ़ोन के कैलेंडर में हमेशा ताज़ा।",
