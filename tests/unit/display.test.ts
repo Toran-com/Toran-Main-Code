@@ -20,7 +20,9 @@ describe("text size and contrast", () => {
       { getItem: (k: string) => store.get(k) ?? null },
       { documentElement: html },
     );
-    expect(html.dataset).toEqual({ text: "lg", contrast: "high" });
+    expect(html.dataset).toMatchObject({ text: "lg", contrast: "high" });
+    // And the light of the hour, for the home page's sky.
+    expect(["dawn", "day", "dusk", "night"]).toContain(html.dataset.sky);
   });
   it("never breaks the page if storage is blocked", () => {
     expect(() =>

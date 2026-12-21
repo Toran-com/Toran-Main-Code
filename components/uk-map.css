@@ -372,7 +372,8 @@ html.toran-map-open {
 }
 
 .toran-map .toran-popup-name {
-  font-family: var(--font-marcellus), Georgia, serif;
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: 1.3rem;
   line-height: 1.2;
   padding-right: 1.5rem;

@@ -80,7 +80,7 @@ const PLUS = "M12 5v14M5 12h14";
 
 function Primary({ children }: { children: ReactNode }) {
   return (
-    <span className="bg-peacock text-on-peacock relative flex items-center justify-center gap-2 rounded-full px-5 py-3 text-lg font-semibold">
+    <span className="bg-press text-on-press relative flex items-center justify-center gap-2 rounded-full px-5 py-3 text-lg font-semibold">
       {children}
     </span>
   );
@@ -99,7 +99,7 @@ function Pill({
     <span
       className={`relative inline-flex items-center rounded-full px-4 py-1.5 text-base font-semibold ${
         primary
-          ? "bg-peacock text-on-peacock"
+          ? "bg-press text-on-press"
           : "border-line-strong bg-surface text-ink border"
       }`}
     >
@@ -149,7 +149,7 @@ export function HubScreen() {
           <span
             key={tab}
             className={`flex justify-center rounded-full py-1.5 font-semibold ${
-              i === 0 ? "bg-surface text-ink shadow-card" : "text-muted"
+              i === 0 ? "bg-ink text-bg shadow-card" : "text-muted"
             }`}
           >
             {tab}
@@ -202,7 +202,7 @@ export function TodoScreen() {
             Set up 2 of 3
             <span className="bg-sunk h-2 w-14 overflow-hidden rounded-full">
               <span
-                className="guide-fill bg-peacock block h-full w-2/3 rounded-full"
+                className="guide-fill bg-press block h-full w-2/3 rounded-full"
                 style={{ "--at": "0s" } as Vars}
               />
             </span>
@@ -274,7 +274,7 @@ function EventRow({
   return (
     <span className="flex items-center gap-1 px-3 py-2">
       <span className="flex min-w-0 flex-1 flex-col leading-snug">
-        <span className="text-marigold-ink font-semibold">{when}</span>
+        <span className="text-date font-bold">{when}</span>
         <span className="font-semibold">{title}</span>
       </span>
       <span className="text-muted relative grid size-10 shrink-0 place-items-center rounded-full">
@@ -368,7 +368,7 @@ export function RepeatsScreen() {
             <Field label="Ends (optional)" value="11:30" />
           </span>
           <span className="flex items-start gap-3">
-            <span className="guide-tick bg-peacock border-peacock text-on-peacock mt-0.5 grid size-6 shrink-0 place-items-center rounded-md border-2">
+            <span className="guide-tick bg-press border-press text-on-press mt-0.5 grid size-6 shrink-0 place-items-center rounded-md border-2">
               <svg
                 viewBox="0 0 24 24"
                 className="size-4"
@@ -417,9 +417,7 @@ export function MenuScreen() {
         <span className="border-line bg-surface shadow-lift flex flex-col rounded-t-3xl border">
           <SheetTop title="Bhajan sandhya" />
           <span className="flex flex-col gap-1.5 p-3">
-            <span className="text-marigold-ink font-semibold">
-              Sat 21 Nov, 7pm
-            </span>
+            <span className="text-date font-bold">Sat 21 Nov, 7pm</span>
             {rows.map((r) => (
               <span
                 key={r}
@@ -452,9 +450,7 @@ export function PosterScreen() {
         <span className="border-line flex flex-col gap-2 rounded-2xl border p-3">
           <span className="text-muted">Read from a photo of your poster</span>
           <span className="flex flex-col leading-snug">
-            <span className="text-marigold-ink font-semibold">
-              Sun 8 Nov, 6:30pm
-            </span>
+            <span className="text-date font-bold">Sun 8 Nov, 6:30pm</span>
             <span className="font-semibold">Diwali Lakshmi puja</span>
           </span>
           <span className="flex flex-wrap gap-2">
@@ -501,9 +497,7 @@ export function AartiScreen() {
       </span>
       <span className="guide-pop block" style={{ "--at": "0.4s" } as Vars}>
         <Card className="p-4 leading-snug">
-          <span className="text-marigold-ink font-semibold">
-            Every day · 7am
-          </span>
+          <span className="text-date font-bold">Every day · 7am</span>
           <span className="font-semibold">Mangala aarti</span>
           <span className="text-muted">{MANDIR}, Harrow</span>
         </Card>
@@ -526,9 +520,7 @@ export function SevaScreen() {
     <Screen label="A seva rota for Diwali: Kitchen 4 of 6, Car park 2 of 4, Children's corner 3 of 3, and a button to send the rota on WhatsApp.">
       <Card className="gap-3 p-4">
         <span className="flex flex-col leading-snug">
-          <span className="text-marigold-ink font-semibold">
-            Sun 8 Nov, 6:30pm
-          </span>
+          <span className="text-date font-bold">Sun 8 Nov, 6:30pm</span>
           <span className="text-lg font-bold">Diwali Lakshmi puja</span>
         </span>
         {roles.map((r, i) => (

@@ -147,9 +147,9 @@ test("Hindi pages don't download the Gujarati font", async ({ page }) => {
     );
   };
   await page.goto("/hi");
-  expect(await loaded()).not.toContain("Noto Serif Gujarati");
+  expect(await loaded()).not.toContain("Anek Gujarati");
   await page.goto("/gu");
-  expect(await loaded()).toContain("Noto Serif Gujarati");
+  expect(await loaded()).toContain("Anek Gujarati");
 });
 
 // On a laptop, the main pages use the width of the screen rather than a

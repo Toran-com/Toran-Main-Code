@@ -12,6 +12,9 @@ export type OpsTool = {
   about: string;
   icon: OpsIconName;
   count?: OpsCountKey;
+  // More pages under the same name, as tabs along its top
+  // (components/ops-page.tsx).
+  tabs?: { href: string; label: string }[];
 };
 
 export const OPS_GROUPS: { label: string; tools: OpsTool[] }[] = [
@@ -26,17 +29,11 @@ export const OPS_GROUPS: { label: string; tools: OpsTool[] }[] = [
         count: "claims",
       },
       {
-        href: "/ops/today",
-        label: "Today",
-        about: "Visits, new events and the nightly job, today.",
-        icon: "sun",
-      },
-      {
-        href: "/ops/growth",
-        label: "How Toran is doing",
-        about:
-          "The week in numbers: families reached, mandirs covered, events added by Toran, and who to approach next.",
-        icon: "chart",
+        href: "/ops/attention",
+        label: "Needs attention",
+        about: "Reports, stale details and checks to follow up.",
+        icon: "alert",
+        count: "attention",
       },
       {
         href: "/ops/autopilot",
@@ -46,17 +43,16 @@ export const OPS_GROUPS: { label: string; tools: OpsTool[] }[] = [
         icon: "pulse",
       },
       {
-        href: "/ops/attention",
-        label: "Needs attention",
-        about: "Reports, stale details and checks to follow up.",
-        icon: "alert",
-        count: "attention",
-      },
-      {
-        href: "/ops/stats",
-        label: "Stats",
-        about: "Visits by page and by week, without cookies.",
+        href: "/ops/today",
+        label: "Numbers",
+        about:
+          "Today's visits, how the week went and who to approach next, and visits by page.",
         icon: "chart",
+        tabs: [
+          { href: "/ops/today", label: "Today" },
+          { href: "/ops/growth", label: "This week" },
+          { href: "/ops/stats", label: "By page" },
+        ],
       },
     ],
   },
@@ -115,16 +111,14 @@ export const OPS_GROUPS: { label: string; tools: OpsTool[] }[] = [
     tools: [
       {
         href: "/ops/digest",
-        label: "Weekly digest",
-        about: "The weekly email to families, as it would go out.",
-        icon: "mail",
-      },
-      {
-        href: "/ops/committee-email",
-        label: "Committee email",
+        label: "Weekly emails",
         about:
-          "The weekly email to each mandir's committee, with last week drawn as pictures.",
-        icon: "send",
+          "The emails to families and to each committee, as they would go out.",
+        icon: "mail",
+        tabs: [
+          { href: "/ops/digest", label: "To families" },
+          { href: "/ops/committee-email", label: "To committees" },
+        ],
       },
       {
         href: "/ops/translations",
@@ -136,18 +130,27 @@ export const OPS_GROUPS: { label: string; tools: OpsTool[] }[] = [
   },
 ];
 
-// The tool a page belongs to: the longest one its address starts with.
+// The tool a page belongs to: the longest address (its own, or one of its
+// tabs') the page's starts with.
 export function currentTool(path: string): string {
-  let best = "/ops";
+  let best = { tool: "/ops", length: "/ops".length };
   for (const group of OPS_GROUPS) {
-    for (const { href } of group.tools) {
-      if (
-        (path === href || path.startsWith(`${href}/`)) &&
-        href.length > best.length
-      ) {
-        best = href;
+    for (const tool of group.tools) {
+      for (const { href } of [tool, ...(tool.tabs ?? [])]) {
+        if (
+          (path === href || path.startsWith(`${href}/`)) &&
+          href.length > best.length
+        ) {
+          best = { tool: tool.href, length: href.length };
+        }
       }
     }
   }
-  return best;
+  return best.tool;
+}
+
+// The tabs along the top of a page that shares its place in the menu.
+export function opsTabs(path: string): { href: string; label: string }[] {
+  const all = OPS_GROUPS.flatMap((g) => g.tools);
+  return all.find((t) => t.tabs?.some((tab) => tab.href === path))?.tabs ?? [];
 }

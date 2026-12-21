@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { EventCard } from "@/components/event-list";
 import { LoadProblem, PageHeading } from "@/components/public-shell";
+import { chipClass } from "@/components/ui";
 import { EventListSkeleton } from "@/components/skeletons";
 import { dateLocale } from "@/lib/format";
 import { regionKey } from "@/lib/i18n/client/mandirs";
@@ -75,11 +76,7 @@ async function Regular({ searchParams }: PageProps<"/regular">) {
                 <Link
                   href={href(r)}
                   aria-current={r === region ? "page" : undefined}
-                  className={`inline-block rounded-full border px-4 py-1.5 text-base font-semibold ${
-                    r === region
-                      ? "border-peacock bg-peacock text-on-peacock"
-                      : "border-line hover:bg-sunk"
-                  }`}
+                  className={chipClass(r === region)}
                 >
                   {r ? label(r) : t("regular.everywhere")}
                 </Link>
@@ -92,7 +89,7 @@ async function Regular({ searchParams }: PageProps<"/regular">) {
       {days.length === 0 ? (
         <p className="text-muted text-lg">{t("regular.none")}</p>
       ) : (
-        <div className="grid gap-x-12 gap-y-10 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-2">
           {days.map((d) => (
             <section
               key={d.weekday}
@@ -101,11 +98,11 @@ async function Regular({ searchParams }: PageProps<"/regular">) {
             >
               <h2
                 id={`day-${d.weekday}`}
-                className="font-display text-3xl leading-tight sm:text-4xl"
+                className="font-display text-[1.75rem] leading-tight sm:text-4xl"
               >
                 {weekdayName(d.weekday, dateLocale())}
               </h2>
-              <div className="divide-line flex flex-col divide-y">
+              <div className="grid gap-3">
                 {d.events.map((e) => (
                   <EventCard key={e.id} event={{ ...e, miles: null }} />
                 ))}

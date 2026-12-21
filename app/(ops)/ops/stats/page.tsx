@@ -22,7 +22,11 @@ const PERIODS = [7, 30, 90] as const;
 
 export default function OpsStatsPage(props: PageProps<"/ops/stats">) {
   return (
-    <OpsPage title="Stats" intro="Visits by page and by week, without cookies.">
+    <OpsPage
+      path="/ops/stats"
+      title="Stats"
+      intro="Visits by page and by week, without cookies."
+    >
       <Suspense fallback={<Loading />}>
         <Stats {...props} />
       </Suspense>
@@ -83,7 +87,7 @@ async function Stats({ searchParams }: PageProps<"/ops/stats">) {
             aria-current={d === days ? "page" : undefined}
             className={`rounded-full border px-4 py-1.5 text-base font-semibold ${
               d === days
-                ? "border-peacock bg-peacock text-on-peacock"
+                ? "border-ink bg-ink text-bg"
                 : "border-line hover:bg-sunk"
             }`}
           >
@@ -100,7 +104,7 @@ async function Stats({ searchParams }: PageProps<"/ops/stats">) {
         <Tile label="Seva slots taken" value={slots?.count ?? 0} />
       </dl>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Table
           title="Views by page"
           head={["Page", "Views"]}

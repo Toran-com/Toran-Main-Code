@@ -34,7 +34,7 @@ export function AddToCalendar({
         aria-label={t("calendar.addLabel", { title })}
         className={`list-none [&::-webkit-details-marker]:hidden ${
           primary
-            ? `flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-lg font-semibold transition active:scale-[0.98] ${quiet ? "border-peacock text-peacock hover:bg-peacock/8 border-2 py-[0.625rem]" : "bg-peacock text-on-peacock hover:bg-peacock-deep py-3"}`
+            ? `flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-lg font-semibold transition active:scale-[0.98] ${quiet ? "border-peacock text-peacock hover:bg-peacock/8 border-2 py-[0.625rem]" : "bg-press text-on-press hover:bg-press-deep py-3"}`
             : actionPillClass
         }`}
       >

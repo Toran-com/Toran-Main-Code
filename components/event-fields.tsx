@@ -195,7 +195,7 @@ export function EventFields({
               Held away from the mandir, such as a hired hall or a park? Give
               the place and its postcode, and directions will take people there.
             </p>
-            <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[2fr_1fr]">
               <label className="flex flex-col gap-2">
                 <span className="font-semibold">Name of the place</span>
                 <input
@@ -279,7 +279,7 @@ export function EventFields({
               Families can look for events in their language. Tick up to{" "}
               {MAX_EVENT_LANGUAGES}.
             </legend>
-            <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
               {EVENT_LANGUAGES.map((code) => (
                 <label key={code} className="flex min-h-11 items-center gap-3">
                   <input

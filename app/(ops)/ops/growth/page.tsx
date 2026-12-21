@@ -27,6 +27,7 @@ export const metadata: Metadata = {
 export default function GrowthPage() {
   return (
     <OpsPage
+      path="/ops/growth"
       title="How Toran is doing"
       intro="The last seven days against the seven before: families reached, mandirs covered, events added without anyone typing them, and who to approach next."
     >

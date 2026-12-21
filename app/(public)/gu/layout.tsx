@@ -15,7 +15,7 @@ export const metadata: Metadata = LOCALES.gu.ready
 export default function GujaratiLayout({ children }: LayoutProps<"/gu">) {
   setPageLocale("gu");
   return (
-    <div lang="gu" className="contents">
+    <div lang="gu" data-page-lang="gu" className="contents">
       {!LOCALES.gu.ready && (
         <p className="bg-marigold/15 text-marigold-ink px-4 py-2 text-center text-base font-semibold">
           ગુજરાતી અનુવાદ હજી તપાસાઈ રહ્યો છે. This Gujarati version is a draft being

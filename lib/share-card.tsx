@@ -5,58 +5,135 @@ import { dateTileParts } from "@/lib/format";
 import { site } from "@/lib/site";
 
 // The picture WhatsApp, Facebook and others show under a shared link, in
-// the site's look: deep peacock under the toran, a faint gold rangoli, the
-// headline serif, and for an event its date as a tile from a panchang.
+// the site's look (DESIGN.md): what it is on midnight, beside its own
+// picture (a festival's poster, or the mandir), with an event's date on it.
 
 export const cardSize = { width: 1200, height: 630 };
 
 const colour = {
-  night: "#0a3b3a",
-  cream: "#faf3e6",
-  mist: "#cfe3df",
-  accent: "#ffc95c",
-  ink: "#1b1a2c",
-  muted: "#5d5a6e",
-  kumkum: "#c21e3a",
+  night: "#17183f",
+  cream: "#fbf6ec",
+  mist: "#cfcde2",
+  accent: "#ffc04d",
+  ink: "#18182c",
+  muted: "#56566c",
+  date: "#ad2160",
 };
 
-// Fonts and line art are read from the repository once per server.
+const HEADLINE = "Anek Latin";
+const PICTURE_WIDTH = 520;
+
+const read = (...parts: string[]) =>
+  readFile(path.join(process.cwd(), ...parts));
+const uri = (svg: string) =>
+  `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+
+// Fonts and the garland are read from the repository once per server.
 let assets: Promise<{
-  fonts: { name: string; data: Buffer; weight: 400 | 600 | 700 }[];
+  fonts: { name: string; data: Buffer; weight: 700 }[];
   toran: string;
-  rangoli: string;
+  wordmark: string;
 }> | null = null;
 
 function loadAssets() {
   assets ??= (async () => {
-    const file = (...parts: string[]) =>
-      readFile(path.join(process.cwd(), ...parts));
-    const [serif, sans600, sans700, toranSvg, rangoliSvg] = await Promise.all([
-      file("assets", "fonts", "instrument-serif-latin-400-normal.woff"),
-      file("assets", "fonts", "figtree-latin-600-normal.woff"),
-      file("assets", "fonts", "figtree-latin-700-normal.woff"),
-      file("public", "art", "toran-night.svg"),
-      file("public", "art", "rangoli-night.svg"),
+    const [headline, sans, toranSvg, wordmarkSvg] = await Promise.all([
+      read("assets", "fonts", "anek-latin-700-normal.woff"),
+      read("assets", "fonts", "mulish-latin-700-normal.woff"),
+      read("public", "art", "toran-night.svg"),
+      read("public", "art", "wordmark.svg"),
     ]);
-    // The toran is one 64px drop; repeat it across the card as a pattern.
+    // The garland is one short length; repeat it as a pattern.
     const drop = toranSvg
       .toString("utf8")
       .replace(/^[\s\S]*?<svg[^>]*>/, "")
       .replace(/<\/svg>\s*$/, "");
-    const strip = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="80" viewBox="0 0 960 64"><defs><pattern id="d" width="64" height="64" patternUnits="userSpaceOnUse">${drop}</pattern></defs><rect width="960" height="64" fill="url(#d)"/></svg>`;
-    const uri = (svg: string) =>
-      `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+    const strip = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="60" viewBox="0 0 1280 64"><defs><pattern id="d" width="160" height="64" patternUnits="userSpaceOnUse">${drop}</pattern></defs><rect width="1280" height="64" fill="url(#d)"/></svg>`;
     return {
       fonts: [
-        { name: "Instrument Serif", data: serif, weight: 400 },
-        { name: "Figtree", data: sans600, weight: 600 },
-        { name: "Figtree", data: sans700, weight: 700 },
+        { name: HEADLINE, data: headline, weight: 700 },
+        { name: "Mulish", data: sans, weight: 700 },
       ],
       toran: uri(strip),
-      rangoli: uri(rangoliSvg.toString("utf8")),
+      wordmark: uri(
+        wordmarkSvg
+          .toString("utf8")
+          .replace("<path", `<path fill="${colour.cream}"`),
+      ),
     };
   })();
   return assets;
+}
+
+// One of the site's own drawings ("/art/festivals/holi.svg") as data; the
+// evening mandir if it can't be read.
+async function drawing(src: string): Promise<string> {
+  const file = src.replace(/^\/art\//, "").split("/");
+  const svg = await read("public", "art", ...file).catch(() =>
+    read("public", "art", "mandirs", "nagara-dusk.svg"),
+  );
+  const [w, h] = src.includes("/festivals/") ? [800, 1000] : [1200, 700];
+  return uri(
+    svg.toString("utf8").replace("<svg ", `<svg width="${w}" height="${h}" `),
+  );
+}
+
+// Toran's mark and name.
+function Name({ wordmark, height }: { wordmark: string; height: number }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: height * 0.6 }}>
+      <svg width={height * 1.7} height={height * 1.7} viewBox="7 9 34 30">
+        <path
+          d="M9 13H39M24 13V37"
+          stroke={colour.accent}
+          strokeWidth="3.6"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <circle cx="13.2" cy="19.2" r="2.25" fill={colour.accent} />
+        <circle cx="18.2" cy="21.4" r="2.25" fill={colour.accent} />
+        <circle cx="29.8" cy="21.4" r="2.25" fill={colour.accent} />
+        <circle cx="34.8" cy="19.2" r="2.25" fill={colour.accent} />
+      </svg>
+      {/* eslint-disable-next-line @next/next/no-img-element -- drawn into a picture, not a page */}
+      <img
+        src={wordmark}
+        width={Math.round((height * 405) / 73)}
+        height={height}
+        alt=""
+      />
+    </div>
+  );
+}
+
+function DateTile({ date, big }: { date: string; big: boolean }) {
+  const tile = dateTileParts(date);
+  const k = big ? 1 : 0.68;
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        width: 160 * k,
+        padding: `${14 * k}px 0 ${12 * k}px`,
+        borderRadius: 32 * k,
+        background: colour.cream,
+        color: colour.ink,
+        flexShrink: 0,
+      }}
+    >
+      <span style={{ fontSize: 30 * k, letterSpacing: 2, color: colour.date }}>
+        {tile.month}
+      </span>
+      <span style={{ fontFamily: HEADLINE, fontSize: 88 * k, lineHeight: 1 }}>
+        {tile.day}
+      </span>
+      <span style={{ fontSize: 30 * k, color: colour.muted }}>
+        {tile.weekday}
+      </span>
+    </div>
+  );
 }
 
 export async function shareCard({
@@ -65,170 +142,89 @@ export async function shareCard({
   detail,
   date,
   photo,
+  picture = "/art/mandirs/nagara-dusk.svg",
 }: {
   kicker: string;
   title: string;
   detail?: string;
-  // A photo (a mandir's own) behind the words, darkened so they read.
+  // One of the site's drawings (lib/skies.ts).
+  picture?: string;
+  // A mandir's own photo, as data, instead.
   photo?: string;
   // A day (YYYY-MM-DD) or a moment, shown as a date tile.
   date?: string;
 }): Promise<ImageResponse> {
-  const { fonts, toran, rangoli } = await loadAssets();
-  const titleSize = title.length > 60 ? 64 : title.length > 36 ? 80 : 100;
-  const tile = date ? dateTileParts(date) : null;
+  const { fonts, wordmark } = await loadAssets();
+  const titleSize =
+    title.length > 64
+      ? 50
+      : title.length > 40
+        ? 60
+        : title.length > 22
+          ? 72
+          : 92;
   return new ImageResponse(
     <div
       style={{
         width: "100%",
         height: "100%",
         display: "flex",
-        flexDirection: "column",
-        position: "relative",
         background: colour.night,
         color: colour.cream,
-        fontFamily: "Figtree",
+        fontFamily: "Mulish",
+        fontWeight: 700,
       }}
     >
-      {photo && (
-        // eslint-disable-next-line @next/next/no-img-element -- drawn into a picture, not a page
-        <img
-          src={photo}
-          width={1200}
-          height={630}
-          alt=""
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            width: 1200,
-            height: 630,
-            objectFit: "cover",
-          }}
-        />
-      )}
-      {photo && (
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            width: 1200,
-            height: 630,
-            background:
-              "linear-gradient(90deg, rgba(10,59,58,0.92) 0%, rgba(10,59,58,0.7) 55%, rgba(10,59,58,0.25) 100%)",
-          }}
-        />
-      )}
-      {/* eslint-disable-next-line @next/next/no-img-element -- drawn into a picture, not a page */}
-      <img
-        src={rangoli}
-        width={560}
-        height={560}
-        alt=""
-        style={{ position: "absolute", right: -110, top: 90, opacity: 0.3 }}
-      />
-      {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
-      <img
-        src={toran}
-        width={1200}
-        height={80}
-        alt=""
-        style={{ marginTop: 6 }}
-      />
       <div
         style={{
-          flex: 1,
+          width: cardSize.width - PICTURE_WIDTH,
           display: "flex",
-          alignItems: "center",
-          gap: 44,
-          padding: "0 80px",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "56px 48px 52px 60px",
         }}
       >
-        {tile && (
+        <Name wordmark={wordmark} height={34} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <div style={{ fontSize: 32, color: colour.accent }}>{kicker}</div>
           <div
             style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              width: 170,
-              padding: "18px 0 16px",
-              borderRadius: 34,
-              background: colour.cream,
-              color: colour.ink,
-              flexShrink: 0,
-            }}
-          >
-            <span
-              style={{
-                fontSize: 32,
-                fontWeight: 700,
-                letterSpacing: 3,
-                color: colour.kumkum,
-              }}
-            >
-              {tile.month}
-            </span>
-            <span
-              style={{
-                fontFamily: "Instrument Serif",
-                fontSize: 104,
-                lineHeight: 1,
-              }}
-            >
-              {tile.day}
-            </span>
-            <span style={{ fontSize: 32, color: colour.muted }}>
-              {tile.weekday}
-            </span>
-          </div>
-        )}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 18,
-            maxWidth: tile ? 830 : 1000,
-          }}
-        >
-          <div style={{ fontSize: 32, fontWeight: 600, color: colour.accent }}>
-            {kicker}
-          </div>
-          <div
-            style={{
-              fontFamily: "Instrument Serif",
+              fontFamily: HEADLINE,
               fontSize: titleSize,
               lineHeight: 1.02,
             }}
           >
-            {title}
+            {title.length > 100 ? `${title.slice(0, 98)}…` : title}
           </div>
           {detail && (
-            <div style={{ fontSize: 34, fontWeight: 600, color: colour.mist }}>
+            <div style={{ fontSize: 32, lineHeight: 1.25, color: colour.mist }}>
               {detail}
             </div>
           )}
         </div>
-      </div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "0 80px 52px",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
-          <img src={rangoli} width={52} height={52} alt="" />
-          <span style={{ fontFamily: "Instrument Serif", fontSize: 52 }}>
-            {site.name}
-          </span>
+        <div style={{ display: "flex", fontSize: 26, color: colour.mist }}>
+          {title === site.tagline ? "toran.org.uk" : site.tagline}
         </div>
-        {title !== site.tagline && (
-          <span style={{ fontSize: 30, fontWeight: 600, color: colour.mist }}>
-            {site.tagline}
-          </span>
+      </div>
+      <div style={{ display: "flex", position: "relative" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- drawn into a picture, not a page */}
+        <img
+          src={photo ?? (await drawing(picture))}
+          width={PICTURE_WIDTH}
+          height={cardSize.height}
+          alt=""
+          style={{
+            width: PICTURE_WIDTH,
+            height: cardSize.height,
+            objectFit: "cover",
+          }}
+        />
+        {date && (
+          <div
+            style={{ display: "flex", position: "absolute", left: 32, top: 32 }}
+          >
+            <DateTile date={date} big />
+          </div>
         )}
       </div>
     </div>,
@@ -237,7 +233,8 @@ export async function shareCard({
 }
 
 // A mandir's festival programme as a portrait picture to send on WhatsApp
-// (lib/season-kit.ts): the season and mandir under the toran, then each
+// (lib/season-kit.ts): the festival's poster behind the season and mandir,
+// under the garland, then each
 // event with its date tile, then where to find the details.
 export const posterSize = { width: 1080, height: 1350 };
 
@@ -248,6 +245,7 @@ export async function seasonPoster({
   events,
   more,
   address,
+  picture,
 }: {
   kicker: string;
   title: string;
@@ -256,8 +254,10 @@ export async function seasonPoster({
   // How many more events there are than fit.
   more: number;
   address: string;
+  // The festival's poster ("/art/festivals/diwali.svg").
+  picture: string;
 }): Promise<ImageResponse> {
-  const { fonts, toran, rangoli } = await loadAssets();
+  const { fonts, toran, wordmark } = await loadAssets();
   const titleSize = title.length > 40 ? 64 : title.length > 26 ? 76 : 92;
   return new ImageResponse(
     <div
@@ -269,25 +269,39 @@ export async function seasonPoster({
         position: "relative",
         background: colour.night,
         color: colour.cream,
-        fontFamily: "Figtree",
+        fontFamily: "Mulish",
+        fontWeight: 700,
       }}
     >
+      {/* The poster across the top, fading into midnight. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- drawn into a picture, not a page */}
       <img
-        src={rangoli}
-        width={620}
+        src={await drawing(picture)}
+        width={1080}
         height={620}
         alt=""
-        style={{ position: "absolute", right: -200, top: 40, opacity: 0.22 }}
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: 1080,
+          height: 620,
+          objectFit: "cover",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: 1080,
+          height: 622,
+          background:
+            "linear-gradient(180deg, rgba(23,24,63,0.45) 0%, rgba(23,24,63,0.78) 55%, #17183f 100%)",
+        }}
       />
       {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
-      <img
-        src={toran}
-        width={1080}
-        height={72}
-        alt=""
-        style={{ marginTop: 6 }}
-      />
+      <img src={toran} width={1080} height={54} alt="" />
       <div
         style={{
           display: "flex",
@@ -296,21 +310,17 @@ export async function seasonPoster({
           padding: "48px 72px 0",
         }}
       >
-        <div style={{ fontSize: 38, fontWeight: 600, color: colour.accent }}>
-          {kicker}
-        </div>
+        <div style={{ fontSize: 38, color: colour.accent }}>{kicker}</div>
         <div
           style={{
-            fontFamily: "Instrument Serif",
+            fontFamily: HEADLINE,
             fontSize: titleSize,
             lineHeight: 1.02,
           }}
         >
           {title}
         </div>
-        <div style={{ fontSize: 36, fontWeight: 600, color: colour.mist }}>
-          {detail}
-        </div>
+        <div style={{ fontSize: 36, color: colour.mist }}>{detail}</div>
       </div>
       <div
         style={{
@@ -323,70 +333,30 @@ export async function seasonPoster({
         }}
       >
         {events.map((e, i) => {
-          const tile = dateTileParts(e.date);
           return (
             <div
               key={i}
               style={{ display: "flex", alignItems: "center", gap: 28 }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  width: 112,
-                  padding: "8px 0 8px",
-                  borderRadius: 24,
-                  background: colour.cream,
-                  color: colour.ink,
-                  flexShrink: 0,
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: 22,
-                    fontWeight: 700,
-                    letterSpacing: 2,
-                    color: colour.kumkum,
-                  }}
-                >
-                  {tile.month}
-                </span>
-                <span
-                  style={{
-                    fontFamily: "Instrument Serif",
-                    fontSize: 60,
-                    lineHeight: 1,
-                  }}
-                >
-                  {tile.day}
-                </span>
-                <span style={{ fontSize: 22, color: colour.muted }}>
-                  {tile.weekday}
-                </span>
-              </div>
+              <DateTile date={e.date} big={false} />
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 <div
                   style={{
                     fontSize: e.title.length > 44 ? 32 : 38,
-                    fontWeight: 700,
+                    fontFamily: HEADLINE,
                     lineHeight: 1.15,
                     maxWidth: 800,
                   }}
                 >
                   {e.title.length > 80 ? `${e.title.slice(0, 78)}…` : e.title}
                 </div>
-                <div
-                  style={{ fontSize: 30, fontWeight: 600, color: colour.mist }}
-                >
-                  {e.time}
-                </div>
+                <div style={{ fontSize: 30, color: colour.mist }}>{e.time}</div>
               </div>
             </div>
           );
         })}
         {more > 0 && (
-          <div style={{ fontSize: 32, fontWeight: 600, color: colour.accent }}>
+          <div style={{ fontSize: 32, color: colour.accent }}>
             {`+ ${more} more on Toran`}
           </div>
         )}
@@ -399,19 +369,13 @@ export async function seasonPoster({
           padding: "0 72px 56px",
         }}
       >
-        <div style={{ fontSize: 30, fontWeight: 600, color: colour.mist }}>
-          {address}
-        </div>
+        <div style={{ fontSize: 30, color: colour.mist }}>{address}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
-          <img src={rangoli} width={48} height={48} alt="" />
-          <span style={{ fontFamily: "Instrument Serif", fontSize: 48 }}>
-            {site.name}
-          </span>
+          <Name wordmark={wordmark} height={32} />
           <span
             style={{
               fontSize: 28,
-              fontWeight: 600,
+
               color: colour.mist,
               marginLeft: 12,
             }}

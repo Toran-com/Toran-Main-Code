@@ -46,7 +46,7 @@ test("My Toran brings together what this phone keeps", async ({ page }) => {
     "href",
     `/mandirs/${SLUG}/events/${kirtanId}`,
   );
-  await expect(coming).toContainText(`${NAME}, Reading · In your plan`);
+  await expect(coming).toContainText(`${NAME}, ReadingIn your plan`);
 
   const mandirs = page.getByRole("region", { name: "My mandirs" });
   await expect(mandirs.getByRole("link", { name: NAME })).toHaveAttribute(

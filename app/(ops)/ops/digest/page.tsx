@@ -36,6 +36,7 @@ export const metadata: Metadata = {
 export default function OpsDigestPage(props: PageProps<"/ops/digest">) {
   return (
     <OpsPage
+      path="/ops/digest"
       title="Weekly digest"
       intro="The weekly email to subscribers, as it would go out."
     >

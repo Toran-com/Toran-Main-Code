@@ -206,7 +206,7 @@ export function SevaExplorer({
               <Tile
                 pressed={!choice.kind}
                 onClick={() => choose({ kind: "" })}
-                icon={<LineIcon name="heart" className="text-peacock size-8" />}
+                icon={<LineIcon name="heart" className="size-8" />}
                 label={t("sevaFind.anything")}
                 count={places(t, sum(byKind))}
               />
@@ -215,12 +215,7 @@ export function SevaExplorer({
                   key={k}
                   pressed={choice.kind === k}
                   onClick={() => choose({ kind: choice.kind === k ? "" : k })}
-                  icon={
-                    <LineIcon
-                      name={KIND_ICONS[k]}
-                      className="text-peacock size-8"
-                    />
-                  }
+                  icon={<LineIcon name={KIND_ICONS[k]} className="size-8" />}
                   label={t(`sevaKind.${k}`)}
                   count={places(t, byKind.get(k) ?? 0)}
                   quiet={!byKind.get(k)}
@@ -514,7 +509,7 @@ function NearMeButton({
 }
 
 const pressedRing =
-  "aria-pressed:border-peacock aria-pressed:bg-peacock/10 aria-pressed:ring-peacock aria-pressed:ring-2";
+  "aria-pressed:border-ink aria-pressed:bg-press/25 aria-pressed:ring-ink aria-pressed:ring-1";
 
 // An option with nothing in it just now: still there to press, but plainer.
 // (Fading it with opacity would make its words too faint to read.)
@@ -735,7 +730,7 @@ function NeedCard({
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen(!open)}
-        className="border-peacock/40 text-peacock hover:bg-peacock/5 flex cursor-pointer items-center justify-between gap-2 rounded-full border px-5 py-2.5 font-semibold transition active:scale-[0.98]"
+        className="border-ink/80 text-ink hover:bg-sunk flex cursor-pointer items-center justify-between gap-2 rounded-full border px-5 py-2.5 font-semibold transition active:scale-[0.98]"
       >
         {open
           ? t("sevaFind.hideShifts")

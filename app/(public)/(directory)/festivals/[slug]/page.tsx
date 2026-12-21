@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Empty } from "@/components/empty";
-import { DateTile } from "@/components/date-tile";
 import { EventList } from "@/components/event-list";
-import { Toran } from "@/components/ornaments";
+import { Countdown } from "@/components/countdown";
+import { PosterHero } from "@/components/poster-hero";
 import { Badge, LoadProblem } from "@/components/public-shell";
 import { cardClass } from "@/components/ui";
 import { ShareButtons } from "@/components/share-buttons";
@@ -82,7 +82,7 @@ export default async function FestivalPage({
 
   const next = festival.dates[0];
   return (
-    <div className="page-wide flex flex-col gap-10 sm:gap-14">
+    <div className="page-wide flex flex-col gap-8 sm:gap-12">
       <JsonLd
         data={breadcrumbData([
           { name: "Toran", url: `${siteUrl()}/` },
@@ -90,41 +90,31 @@ export default async function FestivalPage({
           { name: festival.name, url: `${siteUrl()}/festivals/${slug}` },
         ])}
       />
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
         <Link
           href={localePath("/festivals")}
-          className="text-peacock self-start font-semibold hover:underline"
+          className="text-peacock inline-flex min-h-11 items-center self-start font-bold no-underline hover:underline"
         >
           {t("festival.all")}
         </Link>
-        {/* The page's bold moment: the festival and its next date. */}
-        <header className="own-toran bg-night text-on-night rise relative overflow-hidden rounded-[2rem]">
-          <Toran night />
-          <div
-            aria-hidden="true"
-            className="rangoli-art rangoli-art-night pointer-events-none absolute -top-16 -right-24 size-[22rem] opacity-10 sm:size-[30rem] sm:opacity-20"
-          />
-          <div className="relative flex flex-wrap items-end gap-x-8 gap-y-5 px-5 pt-2 pb-8 sm:px-12 sm:pb-12">
-            {next && (
-              <DateTile
-                date={next.starts_on}
-                label={formatDateRange(next.starts_on, next.ends_on)}
-                size="lg"
-                night
-              />
-            )}
-            <div className="flex min-w-0 flex-[1_1_26rem] flex-col gap-3">
-              <h1 className="font-display text-5xl leading-[1.02] tracking-tight sm:text-7xl">
-                {festival.name}
-              </h1>
-              {festival.summary && (
-                <p className="text-night-muted max-w-prose text-lg sm:text-xl">
-                  {festival.summary}
-                </p>
-              )}
-            </div>
-          </div>
-        </header>
+        <PosterHero slug={festival.slug}>
+          {next && (
+            <p className="flex flex-wrap items-center gap-3">
+              <span className="text-night-accent text-xl font-bold">
+                {formatDateRange(next.starts_on, next.ends_on)}
+              </span>
+              <Countdown date={next.starts_on} night />
+            </p>
+          )}
+          <h1 className="font-display text-[2.5rem] leading-none tracking-tight sm:text-7xl">
+            {festival.name}
+          </h1>
+          {festival.summary && (
+            <p className="text-night-muted max-w-prose text-lg leading-snug sm:text-xl">
+              {festival.summary}
+            </p>
+          )}
+        </PosterHero>
       </div>
 
       <div className="flex flex-wrap items-start gap-x-16 gap-y-12">
@@ -180,7 +170,7 @@ export default async function FestivalPage({
         >
           <h2
             id="events"
-            className="font-display text-4xl leading-tight sm:text-5xl"
+            className="font-display text-[1.75rem] leading-tight sm:text-4xl"
           >
             {t("festival.atMandirs", { name: festival.name })}
           </h2>

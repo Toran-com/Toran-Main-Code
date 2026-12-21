@@ -15,7 +15,7 @@ export function MyToranLink({ label, href }: { label: string; href: string }) {
       aria-current={here ? "page" : undefined}
       aria-label={label}
       title={label}
-      className={`text-on-night hover:bg-on-night/10 hidden h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full px-2.5 whitespace-nowrap no-underline transition-colors min-[1180px]:px-4 lg:inline-flex ${here ? "bg-on-night/15" : ""}`}
+      className={`text-ink hover:bg-sunk hidden h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full px-2.5 whitespace-nowrap no-underline transition-colors min-[1180px]:px-4 lg:inline-flex ${here ? "bg-press/25" : ""}`}
     >
       <svg
         aria-hidden="true"

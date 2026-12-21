@@ -66,7 +66,7 @@ export function MandirFields({ values = {} }: { values?: Values }) {
           className={inputClass}
         />
       </Field>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field label="Town">
           <input
             name="town"
@@ -93,7 +93,7 @@ export function MandirFields({ values = {} }: { values?: Values }) {
           </select>
         </Field>
       </div>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field label="Postcode">
           <input
             name="postcode"
@@ -152,7 +152,7 @@ export function MandirFields({ values = {} }: { values?: Values }) {
           className={inputClass}
         />
       </Field>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field label="Tradition" hint="e.g. Swaminarayan (BAPS)">
           <input
             name="tradition"

@@ -160,7 +160,7 @@ export default function HowItsBuiltPage() {
         <h2 id="numbers" className="sr-only">
           The numbers
         </h2>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SCORES.map((s) => (
             <li
               key={s.label}
@@ -228,7 +228,7 @@ export default function HowItsBuiltPage() {
         >
           What it&apos;s held to
         </h2>
-        <ul className="grid gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
           {PRINCIPLES.map((p) => (
             <li key={p.title} className="reveal flex flex-col gap-3">
               <h3 className="font-display text-3xl leading-tight">{p.title}</h3>

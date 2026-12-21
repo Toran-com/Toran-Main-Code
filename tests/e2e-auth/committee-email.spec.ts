@@ -20,7 +20,8 @@ test("admins preview the weekly committee email before it's switched on", async 
        where m.slug = '${SLUG}' and u.email = '${email}'`,
   );
 
-  await openAdminTool(page, "Committee email");
+  await openAdminTool(page, "Weekly emails");
+  await page.getByRole("link", { name: "To committees" }).click();
   await expect(page).toHaveURL(/\/ops\/committee-email$/);
   await expect(page.getByText(/^Not sending yet\./)).toBeVisible();
   await page

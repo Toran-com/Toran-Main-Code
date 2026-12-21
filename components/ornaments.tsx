@@ -1,54 +1,6 @@
-// Toran's line art: the rangoli mark beside the name, the toran hung under
-// the header and over each page's bold moment, and the diya between long
-// sections. All decoration, so hidden from screen readers.
-
-const PETALS = [0, 45, 90, 135, 180, 225, 270, 315];
-
-// An eight-petal rangoli in fine line: peacock petals, marigold buds and a
-// marigold centre. "night" draws it in gold for the deep peacock bands.
-export function RangoliMark({
-  className = "size-10",
-  night = false,
-}: {
-  className?: string;
-  night?: boolean;
-}) {
-  return (
-    <svg
-      viewBox="0 0 240 240"
-      aria-hidden="true"
-      className={className}
-      fill="none"
-      strokeLinejoin="round"
-    >
-      <g
-        strokeWidth="9"
-        className={night ? "stroke-[#e9c27a]" : "stroke-peacock"}
-      >
-        {PETALS.map((r) => (
-          <path
-            key={r}
-            d="M120 120 C106 96 107 62 120 40 C133 62 134 96 120 120 Z"
-            transform={`rotate(${r} 120 120)`}
-          />
-        ))}
-      </g>
-      <g
-        strokeWidth="8"
-        className={night ? "stroke-[#7fd6cf]" : "stroke-marigold-ink"}
-      >
-        {PETALS.map((r) => (
-          <path
-            key={r}
-            d="M120 120 C112 104 112 86 120 74 C128 86 128 104 120 120 Z"
-            transform={`rotate(${r + 22.5} 120 120)`}
-          />
-        ))}
-      </g>
-      <circle cx="120" cy="120" r="20" className="fill-marigold" />
-    </svg>
-  );
-}
+// Toran's line art: its mark and name, and the garland (the toran itself)
+// hung over the home page's welcome and the foot of every page. All
+// decoration, so hidden from screen readers.
 
 // Toran's mark: a T made of a toran, the garland hung over a mandir's
 // door, with drops hanging from it (DESIGN.md). On light pages it sits in
@@ -82,6 +34,18 @@ export function ToranMark({
   );
 }
 
+// "TORAN", like letters carved over a doorway. Marcellus (its licence is in
+// assets/fonts), drawn as a picture so five letters don't fetch a font.
+export function Wordmark({ className }: { className: string }) {
+  return (
+    <span
+      role="img"
+      aria-label="Toran"
+      className={`wordmark block ${className}`}
+    />
+  );
+}
+
 // The mark and the name, spaced like letters carved over a doorway: the
 // top of every page and the footer.
 export function Logo({
@@ -103,11 +67,13 @@ export function Logo({
             : "size-[34px]"
         }
       />
-      <span
-        className={`font-display leading-none tracking-[0.16em] uppercase ${size === "md" ? "text-[24px] max-[379px]:text-[21px] max-[359px]:text-[19px] sm:text-[27px]" : "text-[24px]"}`}
-      >
-        Toran
-      </span>
+      <Wordmark
+        className={
+          size === "md"
+            ? "h-[17px] max-[379px]:h-[15px] max-[359px]:h-[13.5px] sm:h-[19px]"
+            : "h-[17px]"
+        }
+      />
     </span>
   );
 }

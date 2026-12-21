@@ -62,7 +62,7 @@ async function Outreach({ searchParams }: PageProps<"/ops/outreach">) {
             key={f.href}
             href={f.href}
             aria-current={f.on ? "page" : undefined}
-            className={`rounded-full border px-4 py-1.5 text-base font-semibold no-underline ${f.on ? "border-peacock bg-peacock text-on-peacock" : "border-line-strong text-ink"}`}
+            className={`rounded-full border px-4 py-1.5 text-base font-semibold no-underline ${f.on ? "border-ink bg-ink text-bg" : "border-line-strong text-ink"}`}
           >
             {f.label}
           </Link>
@@ -94,7 +94,7 @@ async function Outreach({ searchParams }: PageProps<"/ops/outreach">) {
               </div>
               <Link
                 href={`/ops/outreach/${m.slug}`}
-                className="bg-peacock text-on-peacock hover:bg-peacock-deep inline-flex min-h-11 items-center rounded-full px-4 py-1.5 text-base font-semibold no-underline"
+                className="bg-press text-on-press hover:bg-press-deep inline-flex min-h-11 items-center rounded-full px-4 py-1.5 text-base font-semibold no-underline"
               >
                 Pitch<span className="sr-only">: {m.name}</span>
               </Link>

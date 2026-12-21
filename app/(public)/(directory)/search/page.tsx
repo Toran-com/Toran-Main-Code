@@ -3,6 +3,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { type ReactNode, Suspense } from "react";
 import { EventList } from "@/components/event-list";
+import { MandirCard } from "@/components/mandir-card";
+import { PosterCard } from "@/components/poster-card";
 import { PageHeading } from "@/components/public-shell";
 import { InstantSearch } from "@/components/instant-search";
 import { Loading } from "@/components/ui";
@@ -115,19 +117,15 @@ async function Results({ searchParams }: PageProps<"/search">) {
           title={t("shell.festivals")}
           count={found.festivals.count}
         >
-          <ul className="divide-line border-line flex flex-col divide-y border-y">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10.25rem),1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]">
             {found.festivals.shown.map((f) => (
-              <li
-                key={f.slug}
-                className="flex flex-wrap justify-between gap-x-4 py-3"
-              >
-                <Link
+              <li key={f.slug}>
+                <PosterCard
+                  slug={f.slug}
+                  name={f.name}
+                  when={f.when}
                   href={localePath(`/festivals/${f.slug}`)}
-                  className="text-peacock font-semibold underline"
-                >
-                  {f.name}
-                </Link>
-                <span className="text-muted">{f.when}</span>
+                />
               </li>
             ))}
           </ul>
@@ -140,19 +138,13 @@ async function Results({ searchParams }: PageProps<"/search">) {
           title={t("shell.mandirs")}
           count={found.mandirs.count}
         >
-          <ul className="divide-line border-line flex flex-col divide-y border-y">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {found.mandirs.shown.map((m) => (
-              <li
-                key={m.slug}
-                className="flex flex-wrap justify-between gap-x-4 py-3"
-              >
-                <Link
+              <li key={m.slug}>
+                <MandirCard
+                  mandir={m}
                   href={localePath(`/mandirs/${m.slug}`)}
-                  className="text-peacock font-semibold underline"
-                >
-                  {m.name}
-                </Link>
-                <span className="text-muted">{m.town}</span>
+                />
               </li>
             ))}
           </ul>

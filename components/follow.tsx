@@ -4,7 +4,11 @@ import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
 import { PushToggle } from "@/components/push-toggle";
 import { sendCount } from "@/components/count-visits";
-import { actionPillClass } from "@/components/ui";
+import {
+  actionPillClass,
+  buttonClass,
+  quietButtonClass,
+} from "@/components/ui";
 import { type Locale, useLocale, useT } from "@/components/use-t";
 import {
   followingSnapshot,
@@ -113,7 +117,13 @@ export function FollowButton({
           keepOffline(locale);
           void syncPushMandirs();
         }}
-        className={`${actionPillClass} self-start ${on ? "border-peacock" : ""}`}
+        className={
+          on
+            ? `${quietButtonClass} w-full`
+            : // The one thing Toran most wants for you here: to hear what's
+              // on at your mandir without looking for it.
+              buttonClass
+        }
       >
         <Star filled={on} />
         {on ? t("follow.following") : t("follow.follow")}

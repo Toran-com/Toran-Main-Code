@@ -214,7 +214,7 @@ export default function CommitteeGuidePage() {
           >
             What it does for your mandir
           </h2>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {BENEFITS.map((b) => (
               <li
                 key={b.title}
@@ -577,7 +577,7 @@ export default function CommitteeGuidePage() {
         </Section>
 
         <Section id="privacy">
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {[
               "No one needs an account to see your events.",
               "Only your events and your mandir's public details are shown. Your committee's email addresses and phone numbers are never public.",

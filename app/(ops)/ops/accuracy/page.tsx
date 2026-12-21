@@ -213,7 +213,7 @@ async function Accuracy({ searchParams }: PageProps<"/ops/accuracy">) {
             aria-current={d === days ? "page" : undefined}
             className={`rounded-full border px-4 py-1.5 text-base font-semibold ${
               d === days
-                ? "border-peacock bg-peacock text-on-peacock"
+                ? "border-ink bg-ink text-bg"
                 : "border-line hover:bg-sunk"
             }`}
           >
@@ -252,7 +252,7 @@ async function Accuracy({ searchParams }: PageProps<"/ops/accuracy">) {
         empty="Nothing read yet."
       />
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Table
           title="Which details people put right"
           head={["Detail", "Was wrong", "Was missing"]}
@@ -278,7 +278,7 @@ async function Accuracy({ searchParams }: PageProps<"/ops/accuracy">) {
         />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Table
           title="Posted by Toran (checks passed, or two sources agreed)"
           head={["", "Count"]}

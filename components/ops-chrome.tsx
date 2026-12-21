@@ -40,13 +40,13 @@ export async function OpsChrome() {
           </Link>
         </div>
       </aside>
-      <header className="bg-night sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-2 lg:hidden">
+      <header className="site-header bg-bg text-ink sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-2 lg:hidden">
         <Link
           href="/ops"
-          className="text-night-accent flex items-center gap-2 no-underline"
+          className="text-ink flex items-center gap-2 no-underline"
         >
-          <Logo size="sm" night />
-          <span className="text-night-muted hidden pt-1 text-base font-semibold min-[26rem]:inline">
+          <Logo size="sm" />
+          <span className="text-muted hidden pt-1 text-base font-semibold min-[26rem]:inline">
             Admin
           </span>
         </Link>

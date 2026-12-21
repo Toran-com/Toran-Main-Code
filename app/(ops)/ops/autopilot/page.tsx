@@ -163,7 +163,7 @@ async function Autopilot({ searchParams }: PageProps<"/ops/autopilot">) {
 
       <section aria-labelledby="jobs" id="jobs" className="flex flex-col gap-3">
         <h2 className="text-2xl font-bold">Automatic jobs</h2>
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {state.jobs.map((j) => (
             <li
               key={j.job.name}

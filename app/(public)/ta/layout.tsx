@@ -15,7 +15,7 @@ export const metadata: Metadata = LOCALES.ta.ready
 export default function TamilLayout({ children }: LayoutProps<"/ta">) {
   setPageLocale("ta");
   return (
-    <div lang="ta" className="contents">
+    <div lang="ta" data-page-lang="ta" className="contents">
       {!LOCALES.ta.ready && (
         <p className="bg-marigold/15 text-marigold-ink px-4 py-2 text-center text-base font-semibold">
           தமிழ் மொழிபெயர்ப்பு இன்னும் சரிபார்க்கப்படுகிறது. This Tamil version is a

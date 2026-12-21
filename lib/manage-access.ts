@@ -12,7 +12,7 @@ export async function requireMandirAccess(slug: string, path: string) {
   if (!supabase) notFound();
   const { data: mandir } = await supabase
     .from("mandirs")
-    .select("id, slug, name, town")
+    .select("id, slug, name, town, tradition, photo_path")
     .eq("slug", slug)
     .maybeSingle();
   if (!mandir) notFound();

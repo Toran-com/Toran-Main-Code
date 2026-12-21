@@ -213,6 +213,11 @@ function addDays(date: string, days: number): string {
     .slice(0, 10);
 }
 
+// The next so many dates, from this one: the row of days on What's on.
+export function nextDays(from: string, count: number): string[] {
+  return Array.from({ length: count }, (_, i) => addDays(from, i));
+}
+
 // The dates (London) a choice covers. This weekend is the coming Saturday
 // and Sunday, or what's left of it on a Saturday or Sunday.
 export function datesFor(when: When, today: string): string[] {

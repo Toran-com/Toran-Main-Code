@@ -32,7 +32,7 @@ export function VisitingFields({
             <legend className="text-muted text-base font-semibold">
               {GROUP_TITLES[group]}
             </legend>
-            <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
               {FACILITY_GROUPS[group].map((facility) => (
                 <label key={facility} className="flex items-start gap-3">
                   <input

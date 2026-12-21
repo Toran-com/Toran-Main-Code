@@ -16,11 +16,31 @@ export type LineIconName =
   | "cleaning"
   | "welcome"
   | "other"
+  | "clothes"
+  | "eye"
+  | "camera"
   | "morning"
   | "afternoon"
   | "evening";
 
 const PATHS: Record<LineIconName, ReactNode> = {
+  // A kurta.
+  clothes: (
+    <path d="M9 3.5 4 6v5h3.5v9.5h9V11H20V6l-5-2.5c-.6 1.6-1.6 2.4-3 2.4S9.6 5.1 9 3.5zM12 6v5" />
+  ),
+  // Darshan: to see and be seen.
+  eye: (
+    <>
+      <path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="2.8" />
+    </>
+  ),
+  camera: (
+    <>
+      <path d="M4 7.5h3.5L9 5h6l1.5 2.5H20a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5V9A1.5 1.5 0 0 1 4 7.5z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </>
+  ),
   // A map pin.
   pin: (
     <>

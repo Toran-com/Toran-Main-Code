@@ -43,7 +43,6 @@ test("What's on can be shown on a map and back as a list", async ({ page }) => {
   }
 
   // Choosing a type of event keeps the map.
-  await page.getByText("Filter").click();
   await page.getByRole("link", { name: "Festival", exact: true }).click();
   await expect(page).toHaveURL(/type=festival/);
   await expect(page).toHaveURL(/view=map/);

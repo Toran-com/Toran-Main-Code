@@ -223,7 +223,7 @@ test("claim, approve, add an event, cancel it", async ({ browser }) => {
     .getByRole("article")
     .filter({ hasText: "Weekly aarti" });
   await expect(weekly).toHaveCount(1);
-  await expect(weekly).toContainText(/Every \w+day · next .*7pm/);
+  await expect(weekly).toContainText(/7pm · Every \w+day/);
   // It's with the classes and regular groups, under its day.
   await member.goto("/whats-on");
   await member

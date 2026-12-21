@@ -1,65 +1,77 @@
-# Toran design system: "Midnight & Gold"
+# Toran design system: "Aarti skies"
 
-Chosen by Milan on 4 November 2026 from three directions (canvas
-"Toran design directions"). Evening aarti: deep midnight blue and gold,
-calm and premium, with a classical carved-stone headline face.
+Asked for by Milan in December 2026 ("a massive revamp of the website
+design"), after "Midnight & Gold" read as calm but plain: pages of words
+in boxes, and nothing to say what an event or a mandir is like
+([decision 0052](docs/decisions/0052-aarti-skies.md)).
+
+**The idea:** a mandir's day is marked by its aartis, and each has its own
+light. So Toran is coloured by the sky of the hour: violet and rose at
+dawn, clear blue by day, indigo, magenta and saffron at dusk, deep blue at
+night. Mandirs are drawn in the style their tradition builds in, every
+festival has a poster, and every kind of event a symbol. The logo, the
+midnight and the gold stay.
 
 The site is for Hindu families of every age, and for mandir committees.
 Every rule here serves three things: **easy to read, obvious what to
 press, and never fussy.** Before changing how anything looks, check it
 against this file. Use the token names in code, never raw values.
 
-UXKIN (a library of real websites) was not connected when this was
-written. The direction comes from Toran's own needs and well-known
-patterns, including Apple's site (looked at on 4 November 2026: a slim
-dark bar, short centred headlines, one filled button and one outline
-button in a single blue, and full-width panels).
+Looked at on a phone while choosing: Luma, Dice, Airbnb, Eventbrite, BAPS
+London, the National Trust and Time Out. What the good ones share: a
+picture on every card, one bold sans, one colour for the main button, days
+and kinds as rows to swipe, and pages that start with what you came for.
+UXKIN (a library of real websites) was not connected.
 
 ## Colour: each colour has one job
 
-| Token (Tailwind name)     | Light                | Dark      | Job                                                                                    |
-| ------------------------- | -------------------- | --------- | -------------------------------------------------------------------------------------- |
-| `bg`                      | `#f6f4ef`            | `#0b1222` | Page background ("stone")                                                              |
-| `surface`                 | `#ffffff`            | `#131c33` | Cards, the menu, inputs                                                                |
-| `sunk`                    | `#eeebe4`            | `#0e1629` | Quiet panels, hover on light                                                           |
-| `ink`                     | `#1a1a22`            | `#eef0f7` | Text and headings                                                                      |
-| `muted`                   | `#55566a`            | `#a9aec4` | Secondary text (6.6:1 on `bg`)                                                         |
-| `line`, `line-strong`     | 12%, 20%             | 12%, 22%  | Dividers and borders                                                                   |
-| `peacock` ("lapis")       | `#1f3a8a`            | `#9db8ff` | **Everything you can press**: buttons, links, the selected tab. Blue means "press it". |
-| `on-peacock`              | `#ffffff`            | `#0b1222` | Text on a lapis button                                                                 |
-| `peacock-deep`            | `#14213d`            | `#c3d3ff` | Hover and pressed state of lapis                                                       |
-| `night` ("midnight")      | `#14213d`            | `#16244a` | The header and each page's one bold band                                               |
-| `on-night`, `night-muted` | `#f6f4ef`, `#c9ccda` | same      | Text on midnight                                                                       |
-| `night-accent` ("gold")   | `#d9a441`            | `#e2b65a` | The main button on a midnight band; highlights and the focus ring on midnight          |
-| `marigold` ("gold")       | `#d9a441`            | `#e2b65a` | The logo and festival marks. **Never small text on a light page.**                     |
-| `marigold-ink`            | `#7a5a12`            | `#e8c477` | Gold-family text on light ("In 4 days")                                                |
-| `kumkum`                  | `#b3261e`            | `#ff7a70` | **Cancelled and errors only**                                                          |
-| `leaf-ink`, `leaf-tint`   | `#2f6a2b`, `#e9f2e7` | `#a6dca1` | "Confirmed by the mandir"                                                              |
-| `tile`, `date`            | `#eef0f7`, `#1f3a8a` | tinted    | Date and time tiles                                                                    |
+| Token (Tailwind name)      | Light                | Dark                 | Job                                                                                                          |
+| -------------------------- | -------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `bg`                       | `#fbf8f3`            | `#0e1026`            | Page background, and the header                                                                              |
+| `surface`                  | `#ffffff`            | `#191c3a`            | Cards, the menu, inputs                                                                                      |
+| `sunk`                     | `#f4eee4`            | `#13152e`            | Quiet panels, action tiles, hover on light                                                                   |
+| `ink`                      | `#18182c`            | `#f3f1fa`            | Text and headings; a chosen chip or tab is filled with it                                                    |
+| `muted`                    | `#56566c`            | `#b3b2cb`            | Secondary text                                                                                               |
+| `press` ("saffron")        | `#f7a823`            | `#ffb938`            | **The main button**, everywhere, on light and on midnight, always with `on-press` text. Never text on light. |
+| `peacock` ("indigo")       | `#2c3a9e`            | `#b0beff`            | Links and the focus ring                                                                                     |
+| `date` ("rani")            | `#ad2160`            | `#ff9ec2`            | When something is: the date and time on every card                                                           |
+| `night` ("midnight")       | `#17183f`            | `#1d2050`            | The footer, a festival's name beside its poster, one bold band to a page                                     |
+| `night-accent` ("gold")    | `#ffc04d`            | same                 | Highlights and the focus ring on midnight                                                                    |
+| `marigold`, `marigold-ink` | `#e0a032`, `#7d520a` | `#ebb457`, `#f0c878` | Small marks ("In 4 days"). `marigold` is never text on light.                                                |
+| `kumkum`                   | `#b3261e`            | `#ff8a80`            | **Cancelled and errors only**                                                                                |
+| `leaf-ink`, `leaf-tint`    | `#2a6428`, `#e7f2e4` | `#a6dca1`            | "Confirmed by the mandir"                                                                                    |
 
-Some token names are older than the colours they hold now: `peacock` is
-lapis blue, `marigold` is gold, `night` is midnight. A high-contrast mode
-(chosen in the menu) darkens text and lines further. All text meets WCAG
-2.2 AA (4.5:1, or 3:1 for large text).
+**The skies** (`.sky .sky-dawn`, `-day`, `-dusk`, `-night`, `-festival`):
+three-colour gradients for pictures only, never behind paragraphs. White
+symbols and headlines sit on the darker top of each. `lib/skies.ts` chooses
+one from the hour (dawn from 4am, day from 10am, dusk from 4pm, night from
+8pm, UK time); a festival has its own. `html[data-sky]` is the hour where
+the visitor is, for the home page's welcome.
 
-**Don't:** add new colours for a single element, use gold for small text
-on light, use red for anything but cancelled or errors, or use gradients
-as decoration.
+Some token names are older than the colours they hold: `peacock` is
+indigo, `marigold` is gold. A high-contrast mode (in the menu) darkens text
+and lines further. All text meets WCAG 2.2 AA (4.5:1, or 3:1 for large
+text).
+
+**Don't:** add new colours for a single element, use saffron or gold as
+text on light, use red for anything but cancelled or errors, or use a sky
+as decoration where it doesn't say what time something is.
 
 ## Typography
 
-- **Headings:** Marcellus (one weight, 400), a classical serif like
-  letters carved over a doorway. Never fake bold (`font-synthesis: none`).
-  Gujarati headings use Noto Serif Gujarati; Hindi uses the phone's own
-  Devanagari font.
-- **Reading:** Mulish, 400/600/700. **17px minimum**, the iPhone's own
+- **Headings** (`font-display`): Anek, bold (700), close-set. One family
+  drawn in India for every language Toran is in, so a Gujarati, Hindi or
+  Tamil page looks as designed as an English one. English fetches one
+  weight; each other script is fetched only by the pages in its language
+  (`[data-page-lang]` in `globals.css`).
+- **Reading:** Mulish, 400–700. **17px minimum**, the iPhone's own
   default text size (the page's `1rem` is 17px; Larger, at the top of the
   menu, is 20px and Largest is 22.5px).
-- **Numbers people act on** (the day and time on a tile, figures in the
-  admin area) are Mulish bold: Marcellus's nought is a full round O, so
-  "30" read as "3O" and "10:30" as "1O:3O".
-- **Wordmark:** "Toran" in Marcellus, uppercase, letter-spaced 0.16em,
-  written in normal case in the HTML so screen readers say the word.
+- **Wordmark:** "TORAN" in Marcellus, like letters carved over a doorway:
+  a picture (`Wordmark`, `public/art/wordmark.svg`), so five letters don't
+  fetch a font. Marcellus is used nowhere else on the site.
+- **No small capitals over headings.** A label above a heading is a pale
+  saffron pill in normal case.
 - **Scale on laptops:** 17 (body) · 19 (lead) · 25 · 32 (day headings) ·
   38–51 (section headings) · 61–96 (page and home headlines).
 - **Scale on phones** (under 640px; `app/globals.css` sets smaller
@@ -76,10 +88,10 @@ as decoration.
   pages.
 - Sections: 64px apart on a phone, 96–112px on a laptop. Generous space
   is part of the look.
-- Header: one row, always at the top. Once the page has scrolled it's a
+- Header: one row on the page's own background, always at the top. Once the page has scrolled it's a
   little see-through with the page blurred behind it; on a phone it slides
   away while you scroll down and comes back the moment you scroll up, so
-  the page has the screen. A thin gold line along its foot shows how far
+  the page has the screen. A thin saffron line along its foot shows how far
   down the page you are. On a phone and an upright tablet (under 1024px),
   four labelled tabs sit along the bottom and never move; the pill behind
   the current one slides across. From 1024px (a sideways tablet, a
@@ -96,24 +108,27 @@ as decoration.
   began.
 - **First screen on a phone:** what the page is for and its main action
   are both above the bar along the bottom. On the home page that's the
-  headline and "Find events near me"; on What's on it's the first event;
-  on an event, "Add to calendar" (its time and place, then the buttons,
-  then getting there and visiting).
+  headline and "Find events near me"; on What's on it's the days and kinds,
+  then the first event; on an event, its picture, name, time, and "Add to
+  calendar".
 - **Content before explanations:** the home page shows festivals and
   what's coming up before "See how Toran works"; Festivals shows the
-  season pages as a row to swipe on a phone, so the dates come next.
+  season pages as a row of round posters, so the dates come next.
 - **Everything you can tap is at least 44px tall** (chips, back links,
   footer links, the logo, "Log in"), with text no smaller than 17px.
 - **Things that follow you:** a day's heading stays under the header
   while its events scroll past (`.sticks`), as does the committee page's
-  section bar. On a phone, What's on has one floating button above the
-  bottom bar to switch to the map (or back to the list).
-- **Rows to swipe** (`.swipe-row`): festival cards, and on a phone the
-  six steps of "See how Toran works". Cards click into place, the next
+  section bar.
+- **What's on, top to bottom:** where (one pill) and Filter, the days (Today,
+  This weekend, then each date, with a dot where something is on), the kinds
+  with their symbols, then how many events and List or Map. Nothing floats
+  over the list.
+- **Rows to swipe:** days, kinds, festival posters and mandirs, and on a
+  phone the six steps of "See how Toran works". Cards click into place, the next
   one peeks in at the edge, and dots show where you are.
-- A page heading (`PageHeading`) has a short gold rule ending in a
-  diamond beneath it. Narrow pages (log in, your account, a form) have a
-  faint rangoli either side on a wide laptop screen, clear of the text.
+- A page heading (`PageHeading`) is large, bold and on its own: no rule or
+  ornament. Narrow pages (log in, your account, a form) stand before the
+  home page's skyline, faint, from laptop size up.
 
 ## Shape and depth
 
@@ -124,29 +139,45 @@ as decoration.
 
 ## Components
 
-- **Primary button** (`buttonClass`): filled lapis, white text, pill
-  shape, 18–20px semibold. **One per screen.** On a midnight band it's
-  gold with midnight text.
-- **Secondary button** (`quietButtonClass`): a 2px lapis outline with
-  lapis text. On midnight: an outline in `on-night`.
-- **Link:** lapis, underlined. Hover makes the underline thicker.
-- **Chips and filters** (`pillButtonClass`): white with a hairline
-  border; the selected one is filled midnight.
+- **Primary button** (`buttonClass`): saffron, midnight text, pill shape,
+  18–20px bold. **One per screen**, the same on light and on midnight.
+- **Secondary button** (`quietButtonClass`): a 2px ink outline.
+- **Action tiles** (`actionTileClass`): a grid of small labelled squares
+  with an icon, under the main button (Follow, Directions, WhatsApp, Add to
+  our plan, Read aloud).
+- **Link:** indigo, bold; underlined inside a paragraph.
+- **Chips and filters** (`chipClass`): white with a hairline border; the
+  chosen one is filled ink.
+- **Event card** (`EventCardView`), the same in every list, on the server and
+  on the phone: its picture (`EventPicture`: its festival's poster, or the
+  sky of the hour with the symbol of its kind), then when, its name, and
+  where. The whole card opens the event.
+- **Mandir card** (`MandirCard`, `MandirCover`): its own photo when the
+  committee has added one, otherwise its drawing; name, town, what's next.
+- **Festival poster** (`PosterCard`): the poster with its name, date and
+  days to go on a dark foot. On a festival's or season's page the poster
+  stands beside the name (`PosterHero`).
+- **Event and mandir pages:** a wide picture with one card beside it holding
+  everything you need to go (when, where, the main button, the tiles); on a
+  phone the card follows the picture.
 - **Sheets** (`components/sheet.tsx`): a form or a choice that comes up
   from the bottom of a phone when its button is pressed, with a handle,
   a title and a close button; Escape or a tap outside closes it. Used
   wherever a form would otherwise fill the screen before anyone needs it.
 - **Cards** (`cardClass`): white, 24px radius, hairline border,
   `shadow-card`; they rise into view on scroll.
-- **Focus:** a 3px lapis ring, 3px from the edge; gold on midnight.
-- **Icons:** `components/line-icons.tsx` and the bottom-bar icons: 24px
+- **Focus:** a 3px indigo ring, 3px from the edge; gold on midnight; white
+  over a picture (`.on-picture`).
+- **Icons:** `components/line-icons.tsx`, `components/kind-icon.tsx` (one
+  for each kind of event) and the bottom-bar icons: 24px
   grid, 2px rounded line, `currentColor`. **No emoji in the interface**
   (text people send on WhatsApp is the only exception).
 - **Logo** (`Logo`, `ToranMark`): a T made of a toran with four hanging
   drops. Gold line work on midnight; on light, a midnight tile with gold.
   App icons are in `public/icons`.
-- **Garland** (`.toran`): a fine gold line with small drops, under the
-  header.
+- **Garland** (`.toran`): marigolds and mango leaves, as hung over a door.
+  Over the home page's welcome and the foot of every page, and nowhere
+  else.
 - **Maps** (`components/uk-map.ts`, shared by the mandirs, What's on and
   Seva maps): a real street map (OpenFreeMap, drawn in the browser;
   decision 0019) in Toran's colours (`components/map-style.ts`): warm
@@ -174,8 +205,8 @@ as decoration.
   list is sorted by distance it's grouped by region under small sticky
   headings. Choosing a pin turns it gold, picks it out in the list (a
   marigold edge) and shows its card over the bottom of the map: name in
-  the heading font, town, tradition and distance, open now, a filled
-  "See what's on" and Directions (Google Maps). Pointing at a mandir in
+  the heading font, its picture, town, tradition and distance, open now, a
+  saffron "See what's on" and Directions (Google Maps). Pointing at a mandir in
   the list lifts its pin; moving the map narrows the list to what's on
   it, nearest the middle first.
 
@@ -187,11 +218,12 @@ colours and type:
 - **Frame:** a midnight side bar on a laptop that stays put between pages
   (`components/ops-chrome.tsx`): the tools in three groups (Overview,
   Content, Messages), each with a line icon (`components/ops-icon.tsx`),
-  and a gold count where something is waiting. The page you're on has a
-  gold edge. On a phone, the same menu opens from "Admin menu".
+  and a count where something is waiting. The page you're on is saffron. On a phone, the same menu opens from "Admin menu".
 - **Pages** (`components/ops-page.tsx`): the tool's name large, one line
-  on what it's for, then the work.
-- **Dashboard:** what's waiting as four numbers you can tap (gold when
+  on what it's for, then the work. Pages that answer the same question share
+  one place in the menu and have tabs along the top: Numbers (Today, This
+  week, By page) and Weekly emails (To families, To committees).
+- **Dashboard:** what's waiting as four numbers you can tap (rani when
   there's something to do), then every tool as a card with what it does.
 - The side bar only appears for an admin signed in with their second
   factor; anyone else sees the site's own header.
@@ -204,7 +236,7 @@ width of the screen:
 Made for a phone first: committees mostly use it on one, so every form
 waits until it's wanted and nothing is wider than the screen.
 
-- **Top:** the mandir's name, its town and a link to its public page, then
+- **Top:** the mandir's picture and name, its town and a link to its public page, then
   three equal parts that always fit: Events (this page), Seva, Numbers.
   Nothing scrolls sideways.
 - **"Add events":** one full-width button. It opens a sheet that asks how
@@ -214,7 +246,7 @@ waits until it's wanted and nothing is wider than the screen.
 - **To do:** one card of rows to tap, setup steps first (with "Set up 2
   of 3"), then what needs doing now. A row opens the part it's about.
 - **Posters waiting for you**, when there are any.
-- **Coming up:** one line per event (date and name; tap to edit) and a
+- **Coming up:** one line per event (picture, date and name; tap to edit) and a
   "⋯" button for a sheet with Still on, Cancel, Duplicate, Add seva and
   Remove. The first six, then "Show more".
 - **Share:** this week's message to send on WhatsApp or copy (the message
@@ -251,11 +283,8 @@ Calm and purposeful, never decoration for its own sake.
   (`components/home-story.tsx`). On a phone the six steps are cards in a
   row to swipe, each with its own phone. The phone is a picture; each
   step says in words what its button does and links to try it.
-- **The welcome:** the lit diya (`components/hero-diya.tsx`) always fits
-  on the first screen. Its flame flickers, leans towards the mouse and
-  sways when the page is scrolled, with sparks rising from it; the warm
-  light it throws across the welcome breathes, drifts after the mouse and
-  grows as you scroll down.
+- **The welcome:** the sky of the hour over a street of terraces with three
+  mandirs, and a warm light behind them that slowly breathes.
 - **Header and bars:** see "Spacing and layout". The header's slide,
   its blur and the progress line follow the scroll
   (`components/scroll-chrome.tsx` marks `<html>`; the line is CSS
@@ -265,9 +294,7 @@ Calm and purposeful, never decoration for its own sake.
 - **Opening things:** the menu slides in from the right while the page
   dims; the filter panel pops open from its button; folded cards grow to
   their height. Jumping to a part of a page glides there.
-- **Headings:** the gold rule under a page heading draws in from the
-  left.
-- **Pointer:** cards lift 3px (`.lift`); rows in a list of events tint;
+- **Pointer:** cards lift 3px (`.lift`) and their picture grows a little;
   buttons rise 1px under the pointer and press in when tapped.
 - **Durations:** 200–450ms, easing `cubic-bezier(0.2, 0.7, 0.2, 1)`; a
   little spring (`cubic-bezier(0.3, 1.35, 0.5, 1)`) only for the tab
@@ -278,6 +305,21 @@ Calm and purposeful, never decoration for its own sake.
 
 ## Imagery
 
-Mandirs' own photos where they've given them (exterior only, no people).
-Otherwise line art in gold on midnight: the diya, the garland and the
-rangoli. No stock photos and no AI-made pictures of people or deities.
+Every list and page has a picture, and none of them pretends to be
+something it isn't.
+
+- **Mandirs:** their own photo when the committee has given one (exterior
+  only, no people). Until then, a drawing in the style their tradition
+  builds in: the north's shikhara (`nagara`), the south's gopuram
+  (`dravida`), Swaminarayan and Vaishnava domes (`domes`), or a hall on an
+  ordinary street (`hall`), under one of four skies. It's a picture of a
+  kind of mandir, never described as that mandir's building.
+- **Festivals:** a poster each, of the thing the festival is known by (a
+  diya, dandiya, a kite, a peacock feather, modak). Never a deity.
+- **How they're made:** `scripts/draw-art.py` draws all of `public/art` as
+  small SVGs (1–5 KB each). To change one, change the script and run it. A
+  new festival needs a poster there and a line in `lib/skies.ts`.
+- **Speed:** a page may download 350 KB in all (`tests/speed.ts`), so
+  pictures below the first screen wait until they're near.
+
+No stock photos and no AI-made pictures of people or deities.

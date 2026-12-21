@@ -45,7 +45,7 @@ const errors: Record<string, string> = {
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <PageShell title="Log in" wide>
+    <PageShell title="Log in" wide scene>
       <Suspense fallback={<Loading />}>
         <LoginDoors searchParams={searchParams} />
       </Suspense>
@@ -143,7 +143,7 @@ async function LoginDoors({
         <section aria-labelledby="door-mandir" className={doorClass}>
           <h2
             id="door-mandir"
-            className="font-display text-3xl leading-tight sm:text-4xl"
+            className="font-display text-2xl leading-tight sm:text-3xl"
           >
             Look after your mandir&apos;s page
           </h2>
@@ -211,12 +211,12 @@ function Doors({ next }: { next: string }) {
         className={`${doorClass} ${FAMILY_ACCOUNTS ? "" : "order-2"}`}
       >
         <div className="flex flex-col gap-2">
-          <p className="text-peacock text-base font-bold tracking-[0.08em] uppercase">
+          <p className="bg-press/20 self-start rounded-full px-3.5 py-1 text-base font-bold">
             For everyone
           </p>
           <h2
             id="door-family"
-            className="font-display text-3xl leading-tight sm:text-4xl"
+            className="font-display text-2xl leading-tight sm:text-3xl"
           >
             {FAMILY_ACCOUNTS
               ? "Create your free account"
@@ -299,15 +299,15 @@ function Doors({ next }: { next: string }) {
       {/* Mandir committees */}
       <section
         aria-labelledby="door-mandir"
-        className={`${doorClass} border-peacock/40 ring-peacock/10 ring-4`}
+        className={`${doorClass} border-press/60 ring-press/15 ring-4`}
       >
         <div className="flex flex-col gap-2">
-          <p className="text-peacock text-base font-bold tracking-[0.08em] uppercase">
+          <p className="bg-press/20 self-start rounded-full px-3.5 py-1 text-base font-bold">
             For mandir committees
           </p>
           <h2
             id="door-mandir"
-            className="font-display text-3xl leading-tight sm:text-4xl"
+            className="font-display text-2xl leading-tight sm:text-3xl"
           >
             Put your mandir&apos;s events on Toran
           </h2>

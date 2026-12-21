@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { RangoliMark, Toran } from "@/components/ornaments";
 import { buttonClass, quietButtonClass } from "@/components/ui";
 import { pageMetadata } from "@/lib/site";
 
 // For mandir committees: what Toran does for them, that it's free, and
-// how to start. The page to link to from outreach emails. Its bold moment
-// is the three steps, on deep peacock under the toran.
+// how to start. The page to link to from outreach emails.
 
 export const metadata: Metadata = pageMetadata(
   "For mandir committees",
@@ -18,7 +16,7 @@ export const metadata: Metadata = pageMetadata(
 const icon = {
   "aria-hidden": true,
   viewBox: "0 0 24 24",
-  className: "text-peacock size-8 shrink-0",
+  className: "text-ink size-8 shrink-0",
   fill: "none",
   stroke: "currentColor",
   strokeWidth: 1.5,
@@ -73,7 +71,7 @@ const HELPS: { title: string; body: string; icon: ReactNode }[] = [
       <span
         aria-hidden="true"
         lang="gu"
-        className="font-display text-peacock w-8 shrink-0 text-center text-[1.625rem] leading-8"
+        className="font-display text-ink w-8 shrink-0 text-center text-[1.625rem] leading-8"
       >
         ગુ
       </span>
@@ -92,15 +90,14 @@ const HELPS: { title: string; body: string; icon: ReactNode }[] = [
 
 export default function ForMandirsPage() {
   return (
-    // Clipped sideways: the rangoli behind the phone is wider than a phone.
-    <div className="page-wide flex flex-col gap-16 overflow-x-clip sm:gap-24">
+    <div className="page-wide flex flex-col gap-14 sm:gap-24">
       <section className="flex flex-wrap items-center gap-x-16 gap-y-12 pt-2 sm:pt-8">
         <div className="rise flex min-w-0 flex-[1_1_30rem] flex-col gap-6">
-          <h1 className="text-marigold-ink text-base font-semibold tracking-[0.12em] uppercase">
+          <h1 className="bg-press/20 text-ink self-start rounded-full px-4 py-1.5 text-base font-bold">
             For mandir committees
           </h1>
           <p className="font-display text-[2.5rem] leading-[0.98] tracking-tight sm:text-7xl lg:text-[5.5rem]">
-            Your events, <em className="text-peacock">where people look.</em>
+            Your events, where people look.
           </p>
           <p className="text-muted max-w-xl text-lg leading-relaxed sm:text-xl">
             Events where people find them, and help with your seva rota. Free
@@ -130,10 +127,8 @@ export default function ForMandirsPage() {
         <div className="relative flex min-w-0 flex-[1_1_20rem] justify-center">
           <span
             aria-hidden="true"
-            className="absolute -top-10 left-1/2 -translate-x-1/2 opacity-[0.14]"
-          >
-            <RangoliMark className="size-[30rem]" />
-          </span>
+            className="sky sky-dusk absolute inset-x-0 top-1/4 -bottom-4 rounded-[2.5rem] sm:inset-x-6"
+          />
           <figure className="relative w-full max-w-[21rem]">
             <div
               aria-hidden="true"
@@ -151,7 +146,7 @@ export default function ForMandirsPage() {
                     <span className="font-semibold">
                       Check 2 posters sent in for your mandir
                     </span>
-                    <span className="bg-peacock text-on-peacock rounded-full px-4 py-1 text-base font-semibold">
+                    <span className="bg-press text-on-press rounded-full px-4 py-1 text-base font-bold">
                       Check them
                     </span>
                   </li>
@@ -174,7 +169,7 @@ export default function ForMandirsPage() {
                 </ul>
               </div>
             </div>
-            <figcaption className="text-muted pt-4 text-center text-base">
+            <figcaption className="px-4 pt-4 pb-2 text-center text-base font-semibold text-white">
               Your committee&apos;s page says what needs doing next.
             </figcaption>
           </figure>
@@ -183,10 +178,9 @@ export default function ForMandirsPage() {
 
       <section
         aria-labelledby="start"
-        className="own-toran bg-night text-on-night relative overflow-hidden rounded-[2rem]"
+        className="bg-night text-on-night relative overflow-hidden rounded-[2rem]"
       >
-        <Toran night />
-        <div className="relative flex flex-col gap-10 px-6 pt-4 pb-12 sm:px-12 sm:pb-16">
+        <div className="relative flex flex-col gap-10 px-6 py-8 sm:px-12 sm:py-14">
           <h2
             id="start"
             className="font-display max-w-3xl text-[1.875rem] leading-[1.05] tracking-tight sm:text-6xl"
@@ -197,7 +191,7 @@ export default function ForMandirsPage() {
             <li className="border-on-night/20 flex flex-col gap-2 border-t pt-6">
               <span
                 aria-hidden="true"
-                className="font-display text-night-accent text-6xl leading-none"
+                className="font-display text-night-accent text-5xl leading-none"
               >
                 1
               </span>
@@ -216,7 +210,7 @@ export default function ForMandirsPage() {
             <li className="border-on-night/20 flex flex-col gap-2 border-t pt-6">
               <span
                 aria-hidden="true"
-                className="font-display text-night-accent text-6xl leading-none"
+                className="font-display text-night-accent text-5xl leading-none"
               >
                 2
               </span>
@@ -229,7 +223,7 @@ export default function ForMandirsPage() {
             <li className="border-on-night/20 flex flex-col gap-2 border-t pt-6">
               <span
                 aria-hidden="true"
-                className="font-display text-night-accent text-6xl leading-none"
+                className="font-display text-night-accent text-5xl leading-none"
               >
                 3
               </span>
@@ -249,10 +243,15 @@ export default function ForMandirsPage() {
         >
           Everything a busy committee needs
         </h2>
-        <ul className="grid gap-x-12 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           {HELPS.map((h) => (
-            <li key={h.title} className="border-line flex gap-5 border-t py-7">
-              {h.icon}
+            <li
+              key={h.title}
+              className="border-line bg-surface shadow-card flex gap-4 rounded-3xl border p-5"
+            >
+              <span className="bg-press/20 grid size-14 shrink-0 place-items-center rounded-2xl">
+                {h.icon}
+              </span>
               <div className="flex flex-col gap-1.5">
                 <h3 className="text-xl font-semibold">{h.title}</h3>
                 <p className="text-muted">{h.body}</p>
@@ -269,7 +268,7 @@ export default function ForMandirsPage() {
         >
           <h2
             id="guide"
-            className="font-display text-4xl leading-tight sm:text-5xl"
+            className="font-display text-[1.75rem] leading-tight sm:text-5xl"
           >
             The committee guide
           </h2>
@@ -292,7 +291,7 @@ export default function ForMandirsPage() {
         >
           <h2
             id="keep"
-            className="font-display text-4xl leading-tight sm:text-5xl"
+            className="font-display text-[1.75rem] leading-tight sm:text-5xl"
           >
             What we keep, and what we don&apos;t
           </h2>

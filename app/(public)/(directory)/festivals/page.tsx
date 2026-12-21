@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { DateTile } from "@/components/date-tile";
-import { Toran } from "@/components/ornaments";
+import { PosterCard } from "@/components/poster-card";
 import { Badge, LoadProblem, PageHeading } from "@/components/public-shell";
 import { FestivalsSkeleton } from "@/components/skeletons";
 import { SubscribeCalendar } from "@/components/subscribe-calendar";
@@ -11,6 +10,7 @@ import { listFestivalDates, type FestivalDate } from "@/lib/directory";
 import { calendarLabel, formatDateRange, monthOf } from "@/lib/format";
 import { pageMetadata } from "@/lib/site";
 import { seasonDays } from "@/lib/festival-season";
+import { festivalPoster } from "@/lib/skies";
 import { SEASONS } from "@/lib/seasons";
 import { festivalText, localePath, pageT, seasonText } from "@/lib/i18n/page";
 
@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function FestivalsPage() {
   const t = pageT();
   return (
-    <div className="page-wide flex flex-col gap-10 sm:gap-14">
+    <div className="page-wide flex flex-col gap-6 sm:gap-10">
       <PageHeading title={t("shell.festivals")} intro={t("festivals.intro")} />
       <Suspense fallback={<FestivalsSkeleton />}>
         <Festivals />
@@ -82,75 +82,70 @@ async function Festivals() {
 
   return (
     <>
+      {/* Each season's own page, as a row of small round posters. */}
       {seasons.length > 0 && (
-        <section
-          aria-labelledby="seasons"
-          className="own-toran bg-night text-on-night relative overflow-hidden rounded-[2rem]"
-        >
-          <Toran night />
-          <div
-            aria-hidden="true"
-            className="rangoli-art rangoli-art-night pointer-events-none absolute -top-16 -right-24 size-[26rem] opacity-10 sm:opacity-20"
-          />
-          <div className="relative flex flex-col gap-4 px-5 pt-2 pb-8 sm:px-10 sm:pb-10">
-            <h2
-              id="seasons"
-              className="font-display text-4xl leading-tight sm:text-5xl"
-            >
-              {t("festivals.seasons")}
-            </h2>
-            <p className="text-night-muted max-w-prose">
-              {t("festivals.seasonsIntro")}
-            </p>
-            {/* On a phone, a row to swipe (the next season peeks in at the
-                edge), so the festival dates below are on the first screen
-                or two rather than under seven cards; from tablet size up,
-                a grid. */}
-            <ul className="-mx-5 flex snap-x snap-mandatory scroll-px-5 [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain px-5 pt-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
-              {seasons.map(({ season, main }) => (
-                <li
-                  key={season.slug}
-                  className="w-[15.5rem] flex-none snap-start sm:w-auto"
+        <section aria-labelledby="seasons" className="flex flex-col gap-3">
+          <h2
+            id="seasons"
+            className="font-display text-2xl leading-tight sm:text-3xl"
+          >
+            {t("festivals.seasons")}
+          </h2>
+          <ul className="-mx-4 flex snap-x scroll-px-4 [scrollbar-width:none] gap-1 overflow-x-auto px-4 pb-1 sm:-mx-8 sm:gap-3 sm:px-8 lg:-mx-12 lg:px-12">
+            {seasons.map(({ season }) => (
+              <li
+                key={season.slug}
+                className="w-28 shrink-0 snap-start sm:w-32"
+              >
+                <Link
+                  href={localePath(`/${season.slug}`)}
+                  // Said in full, since the festival's own poster is below.
+                  aria-label={t("festival.atMandirs", {
+                    name: seasonText(season).name,
+                  })}
+                  className="text-ink group flex flex-col items-center gap-2 text-center no-underline"
                 >
-                  <Link
-                    href={localePath(`/${season.slug}`)}
-                    className="bg-on-night/5 hover:bg-on-night/10 text-on-night flex h-full flex-col rounded-2xl px-5 py-4 no-underline transition-colors"
-                  >
-                    <span className="text-lg font-semibold">
-                      {t("festival.atMandirs", {
-                        name: seasonText(season).name,
-                      })}{" "}
-                      <span aria-hidden="true" className="text-night-accent">
-                        →
-                      </span>
-                    </span>
-                    <span className="text-night-muted">
-                      {formatDateRange(main.starts_on, main.ends_on)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+                  <span className="border-press rounded-full border-[3px] p-1 transition-transform group-hover:scale-105">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={festivalPoster(season.main)}
+                      alt=""
+                      loading="lazy"
+                      className="size-20 rounded-full object-cover sm:size-24"
+                    />
+                  </span>
+                  <span className="text-base leading-tight font-bold">
+                    {seasonText(season).name}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       <div className="flex flex-wrap items-start gap-x-16 gap-y-12">
-        <div className="flex min-w-0 flex-[999_1_34rem] flex-col gap-10">
+        <div className="flex min-w-0 flex-[999_1_34rem] flex-col gap-8 sm:gap-10">
           {sayOnce && <Notice>{t("festivals.datesVary")}</Notice>}
-          {[...months.entries()].map(([month, dates]) => (
-            <section key={month} className="flex flex-col">
-              <h2 className="font-display mb-1 text-4xl leading-tight sm:text-5xl">
-                {month}
-              </h2>
-              <ul className="divide-line flex flex-col divide-y">
-                {dates.map((date) => (
-                  <li key={date.id}>
-                    <FestivalCard date={date} sayUnsure={!sayOnce} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          {/* A month is as wide as its posters, so short months share a row. */}
+          <div className="flex flex-col gap-8 sm:flex-row sm:flex-wrap sm:gap-x-5 sm:gap-y-10">
+            {[...months.entries()].map(([month, dates]) => (
+              <section
+                key={month}
+                className="flex min-w-0 flex-col gap-3 sm:max-w-full"
+              >
+                <h2 className="font-display text-[1.75rem] leading-tight">
+                  {month}
+                </h2>
+                <ul className="poster-grid grid grid-cols-[repeat(auto-fill,minmax(min(100%,9.25rem),1fr))] gap-x-3 gap-y-6 sm:flex sm:flex-wrap sm:gap-x-4">
+                  {dates.map((date) => (
+                    <li key={date.id} className="sm:w-52">
+                      <FestivalCard date={date} sayUnsure={!sayOnce} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
         </div>
         <aside className="flex min-w-0 flex-[1_1_20rem] flex-col lg:sticky lg:top-28">
           {subscribe}
@@ -160,6 +155,7 @@ async function Festivals() {
   );
 }
 
+// A festival as its poster, with its date and a line on what it is.
 function FestivalCard({
   date,
   sayUnsure,
@@ -173,38 +169,25 @@ function FestivalCard({
     slug: date.festival.slug,
     ...festivalText(date.festival.slug, date.festival),
   };
+  const when = formatDateRange(date.starts_on, date.ends_on);
   return (
-    <article className="has-card-link group hover:bg-surface -mx-3 flex gap-4 rounded-2xl px-3 py-5 transition-colors duration-200 sm:gap-6">
-      <DateTile
-        date={date.starts_on}
-        label={formatDateRange(date.starts_on, date.ends_on)}
-      />
-      {/* A long word (a festival's name in Tamil, at the largest text)
-          wraps, rather than widening the page. */}
-      <div className="flex min-w-0 flex-1 flex-col gap-1 break-words">
-        <h3 className="text-xl leading-snug font-semibold">
-          {festival ? (
-            <Link
-              href={localePath(`/festivals/${festival.slug}`)}
-              className="card-link group-hover:text-peacock no-underline"
-            >
-              {festival.name}
-            </Link>
-          ) : (
-            t("kind.festival")
-          )}
-        </h3>
-        <p className="text-muted">
-          {formatDateRange(date.starts_on, date.ends_on)}
-          {calendar && ` · ${calendar}`}
+    <PosterCard
+      slug={festival?.slug ?? ""}
+      name={festival?.name ?? t("kind.festival")}
+      when={calendar ? `${when} · ${calendar}` : when}
+      date={date.starts_on}
+      href={
+        festival
+          ? localePath(`/festivals/${festival.slug}`)
+          : localePath("/festivals")
+      }
+    >
+      {festival?.summary && <p className="leading-snug">{festival.summary}</p>}
+      {sayUnsure && !date.verified && (
+        <p>
+          <Badge tone="marigold">{t("festival.dateNotChecked")}</Badge>
         </p>
-        {festival?.summary && <p>{festival.summary}</p>}
-        {sayUnsure && !date.verified && (
-          <p className="pt-1">
-            <Badge tone="marigold">{t("festival.dateNotChecked")}</Badge>
-          </p>
-        )}
-      </div>
-    </article>
+      )}
+    </PosterCard>
   );
 }

@@ -44,7 +44,7 @@ export function TabBar({
                 aria-current={here ? "page" : undefined}
                 className={`group relative flex flex-col items-center gap-0.5 px-0.5 pt-2 pb-2.5 text-center text-[18px] leading-tight whitespace-nowrap no-underline transition-colors max-[389px]:text-[17px] max-[389px]:tracking-tight ${
                   here
-                    ? "text-peacock font-semibold"
+                    ? "text-ink font-bold"
                     : "text-muted hover:text-ink font-medium"
                 }`}
               >

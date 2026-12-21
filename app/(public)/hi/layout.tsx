@@ -15,7 +15,7 @@ export const metadata: Metadata = LOCALES.hi.ready
 export default function HindiLayout({ children }: LayoutProps<"/hi">) {
   setPageLocale("hi");
   return (
-    <div lang="hi" className="contents">
+    <div lang="hi" data-page-lang="hi" className="contents">
       {!LOCALES.hi.ready && (
         <p className="bg-marigold/15 text-marigold-ink px-4 py-2 text-center text-base font-semibold">
           हिन्दी अनुवाद अभी जाँचा जा रहा है। This Hindi version is a draft being

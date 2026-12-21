@@ -76,7 +76,7 @@ async function Plan({ searchParams }: PageProps<"/plan">) {
             href={`https://wa.me/?text=${encodeURIComponent(message)}`}
             target="_blank"
             rel="noopener"
-            className="bg-peacock text-on-peacock hover:bg-peacock-deep flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-full px-6 py-3 text-lg font-semibold no-underline transition active:scale-[0.98] [&_svg]:size-6"
+            className="bg-press text-on-press hover:bg-press-deep flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-full px-6 py-3 text-lg font-semibold no-underline transition active:scale-[0.98] [&_svg]:size-6"
           >
             <WhatsAppIcon />
             {t("plan.send")}
@@ -92,10 +92,10 @@ async function Plan({ searchParams }: PageProps<"/plan">) {
           <section
             key={day}
             // Hidden once its last event is taken out.
-            className="flex flex-col [&:not(:has(li))]:hidden"
+            className="flex flex-col gap-3 [&:not(:has(li))]:hidden"
           >
             <h2 className={dayHeadingClass}>{heading}</h2>
-            <ul className="divide-line flex flex-col divide-y">
+            <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
               {all.map((e) => (
                 <PlanEntry key={e.id} id={e.id} shown={shown}>
                   <EventCard event={e} />

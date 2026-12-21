@@ -9,7 +9,13 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { actionPillClass, quietButtonClass } from "@/components/ui";
+import { KindIcon } from "@/components/kind-icon";
+import {
+  actionPillClass,
+  actionTileClass,
+  buttonClass,
+  quietButtonClass,
+} from "@/components/ui";
 import { useLocale, useT } from "@/components/use-t";
 import { enPlan } from "@/lib/i18n/client/plan";
 import { withLocale } from "@/lib/i18n/paths";
@@ -55,18 +61,30 @@ function Check({ on }: { on: boolean }) {
 }
 
 // "Add to our plan" on an event; once added, a way to the plan.
-export function PlanButton({ id, at }: Planned) {
+export function PlanButton({
+  id,
+  at,
+  tile = false,
+}: Planned & { tile?: boolean }) {
   const t = useT(enPlan);
   const locale = useLocale();
   const plan = usePlan();
   const on = plan.some((p) => p.id === id);
   return (
-    <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-2">
+    <span
+      className={
+        tile ? "contents" : "inline-flex flex-wrap items-center gap-x-3 gap-y-2"
+      }
+    >
       <button
         type="button"
         aria-pressed={on}
         onClick={() => setPlanned({ id, at }, !on)}
-        className={`${actionPillClass} ${on ? "border-peacock bg-peacock/10" : ""}`}
+        className={
+          tile
+            ? `${actionTileClass} ${on ? "bg-press/30!" : ""}`
+            : `${actionPillClass} ${on ? "border-peacock bg-peacock/10" : ""}`
+        }
       >
         <Check on={on} />
         {on ? t("plan.added") : t("plan.add")}
@@ -77,7 +95,7 @@ export function PlanButton({ id, at }: Planned) {
             locale,
             plan.map((p) => p.id),
           )}
-          className="text-peacock text-base font-semibold"
+          className={`text-peacock inline-flex min-h-11 items-center text-base font-bold ${tile ? "order-last col-span-full" : ""}`}
         >
           {t("plan.see", { count: plan.length })} →
         </Link>
@@ -118,11 +136,24 @@ export function PlanFromPhone() {
   }, [ids, locale, router]);
   if (ids) return <p className="text-muted">{t("plan.opening")}</p>;
   return (
-    <div className="bg-sunk flex flex-col gap-3 rounded-3xl p-6">
-      <p>{t("plan.empty")}</p>
+    <div className="bg-sunk flex max-w-2xl flex-col items-start gap-4 rounded-3xl p-6 sm:p-8">
+      <span className="flex -space-x-4" aria-hidden="true">
+        {(["dawn", "day", "dusk"] as const).map((sky, i) => (
+          <span
+            key={sky}
+            className={`sky sky-${sky} border-sunk grid size-16 place-items-center rounded-2xl border-4 text-white`}
+          >
+            <KindIcon
+              kind={["aarti", "class", "bhajan"][i]}
+              className="size-7"
+            />
+          </span>
+        ))}
+      </span>
+      <p className="text-lg">{t("plan.empty")}</p>
       <Link
         href={withLocale("/whats-on", locale)}
-        className="text-peacock font-semibold"
+        className={`${buttonClass} text-center no-underline sm:w-auto`}
       >
         {t("plan.find")}
       </Link>
@@ -150,7 +181,7 @@ export function PlanEntry({
   const [gone, setGone] = useState(false);
   if (gone) return null;
   return (
-    <li className="flex flex-col pb-4">
+    <li className="flex flex-col gap-1">
       {children}
       <button
         type="button"
@@ -165,7 +196,7 @@ export function PlanEntry({
             ),
           );
         }}
-        className="text-muted cursor-pointer text-base font-semibold underline"
+        className="text-muted min-h-11 cursor-pointer self-start px-3 text-base font-semibold underline"
       >
         {t("plan.remove")}
       </button>

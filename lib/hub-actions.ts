@@ -22,6 +22,9 @@ export type HubMandir = {
   name: string;
   town: string;
   path: string;
+  // For its picture (components/mandir-cover.tsx).
+  tradition: string | null;
+  photo_path: string | null;
   hours: {
     sessions: Session[];
     times: Record<string, string>;
@@ -36,6 +39,8 @@ export type HubEvent = {
   town: string;
   slug: string;
   path: string;
+  kind: string;
+  allDay: boolean;
   cancelled: boolean;
 };
 
@@ -123,6 +128,8 @@ export async function loadHub(
       name: m.name,
       town: m.town,
       path: localePath(`/mandirs/${m.slug}`),
+      tradition: m.tradition,
+      photo_path: m.photo_path,
       hours: sessions.length
         ? {
             sessions,
@@ -154,6 +161,8 @@ export async function loadHub(
       town: e.mandir.town,
       slug: e.mandir.slug,
       path: localePath(eventPath(e.mandir.slug, e.id)),
+      kind: e.kind,
+      allDay: e.all_day,
       cancelled: e.status === "cancelled",
     };
   }

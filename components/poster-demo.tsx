@@ -81,7 +81,7 @@ export function PosterDemo({
         <legend className="font-display mb-4 text-3xl leading-tight">
           1. Choose a poster
         </legend>
-        <div className="grid gap-3 sm:grid-cols-3 sm:gap-6">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-6">
           {posters.map((p) => (
             <label
               key={p.id}
