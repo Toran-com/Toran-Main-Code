@@ -2,6 +2,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   alerts,
   type Alert,
+  FOUND_ORIGINS,
+  PEOPLE_ORIGINS,
+  type Standing,
+  waitingKind,
   type FailingSource,
   JOBS,
   jobHealth,
@@ -143,4 +147,74 @@ export async function ranRecently(
   return (
     !!run && now.getTime() - Date.parse(run.ran_at) < withinMinutes * 60_000
   );
+}
+
+const DAY_MS = 24 * 3_600_000;
+const VISIBLE = ["listed", "claimed"];
+
+// Where Toran stands (lib/autopilot.ts Standing, decision 0048), read from
+// the events and the queue themselves.
+export async function loadStanding(
+  db: Db,
+  now: Date = new Date(),
+): Promise<Standing> {
+  const at = now.toISOString();
+  const since = new Date(now.getTime() - DAY_MS).toISOString();
+  const [mandirs, oneOffs, repeating, found, byPeople, waiting] =
+    await Promise.all([
+      db
+        .from("mandirs")
+        .select("id", { count: "exact", head: true })
+        .in("status", VISIBLE),
+      db
+        .from("events")
+        .select("id, mandir_id, mandir:mandirs!inner (status)")
+        .eq("status", "published")
+        .is("recurrence", null)
+        .gte("starts_at", at)
+        .in("mandir.status", VISIBLE)
+        .limit(20000),
+      db
+        .from("events")
+        .select(
+          "id, mandir_id, mandir:mandirs!inner (status), event_occurrences!inner (starts_at)",
+        )
+        .eq("status", "published")
+        .not("recurrence", "is", null)
+        .gte("event_occurrences.starts_at", at)
+        .in("mandir.status", VISIBLE)
+        .limit(1, { referencedTable: "event_occurrences" })
+        .limit(20000),
+      db
+        .from("events")
+        .select("id", { count: "exact", head: true })
+        .gte("created_at", since)
+        .eq("status", "published")
+        .in("origin", [...FOUND_ORIGINS]),
+      db
+        .from("events")
+        .select("id", { count: "exact", head: true })
+        .gte("created_at", since)
+        .neq("status", "removed")
+        .in("origin", [...PEOPLE_ORIGINS]),
+      db
+        .from("event_claims")
+        .select("proposed")
+        .eq("status", "pending")
+        .limit(20000),
+    ]);
+  const upcoming = new Map<string, string>();
+  for (const e of [...(oneOffs.data ?? []), ...(repeating.data ?? [])]) {
+    upcoming.set(e.id, e.mandir_id);
+  }
+  const piles = { website: 0, ai: 0, people: 0 };
+  for (const c of waiting.data ?? []) piles[waitingKind(c.proposed)] += 1;
+  return {
+    mandirs: mandirs.count ?? 0,
+    withEvents: new Set(upcoming.values()).size,
+    events: upcoming.size,
+    found: found.count ?? 0,
+    byPeople: byPeople.count ?? 0,
+    waiting: piles,
+  };
 }
