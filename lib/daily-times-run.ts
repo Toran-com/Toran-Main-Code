@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { syncAartiEvents } from "@/lib/aarti-events";
 import { type AiFault, stopsReading } from "@/lib/ai-fault";
+import { recordSpend } from "@/lib/ai-spend";
 import type { Database } from "@/lib/database.types";
 import {
   cleanTimes,
@@ -9,12 +10,7 @@ import {
   readDailyTimes,
 } from "@/lib/daily-times";
 import { readAartis, readSessions } from "@/lib/opening-hours";
-import {
-  costPence,
-  mostOneReadCosts,
-  pageModel,
-  wordsHash,
-} from "@/lib/page-text";
+import { mostOneReadCosts, pageModel, wordsHash } from "@/lib/page-text";
 import { posterReadingOn } from "@/lib/poster-reader";
 import { fetchTimesPages } from "@/lib/website-check";
 import { aiBudgetLeft } from "@/lib/website-connect";
@@ -111,18 +107,7 @@ export async function checkDailyTimes(
     url: withTimes[0].url,
     model,
   });
-  if (result.usage) {
-    const pence = costPence(result.usage);
-    budget.left -= pence;
-    await db.from("ai_spend").insert({
-      job: "daily_times",
-      model: result.usage.model.slice(0, 60),
-      input_tokens: result.usage.input_tokens,
-      output_tokens: result.usage.output_tokens,
-      pence,
-      at: now.toISOString(),
-    });
-  }
+  await recordSpend(db, "daily_times", result.usage, budget, now);
   // A failed read is tried again next time; a declined one isn't, until
   // the words change.
   if (!result.ok) {

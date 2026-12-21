@@ -439,11 +439,15 @@ export function alerts(
 // themselves, so it can't say "0 added" while nothing reaches the site, or
 // the reverse (decision 0048).
 export type Standing = {
-  // Mandirs families can see, and those with an upcoming event.
+  // Mandirs families can see, and those with an upcoming event people can
+  // go to: one that says what time it starts.
   mandirs: number;
   withEvents: number;
-  // Upcoming events, a repeating one once.
+  // Upcoming events with a time, a repeating one once.
   events: number;
+  // Festival names and calendar days with only a date ("Holi", "Purnima"),
+  // counted apart: they made coverage look half as good again as it is.
+  dateOnly: number;
   // Went live in the last day: found by Toran (a website, a poster, a
   // page), and added by mandirs and visitors themselves.
   found: number;
@@ -472,7 +476,7 @@ export function standingLines(st: Standing): string[] {
     st.waiting.people ? `${st.waiting.people} sent by people` : "",
   ].filter(Boolean);
   return [
-    `${st.withEvents} of ${st.mandirs} mandirs have upcoming events on Toran (${plural(st.events, "event")} in all).`,
+    `${st.withEvents} of ${st.mandirs} mandirs have an event with a time coming up (${plural(st.events, "event")} in all${st.dateOnly ? `, and ${st.dateOnly} listed with only a date` : ""}).`,
     `${plural(st.found, "event")} Toran found went live in the last day${st.byPeople ? `, and mandirs and visitors added ${st.byPeople}` : ""}.`,
     waiting
       ? `${plural(waiting, "event")} waiting for a person in the review queue (${parts.join(", ")}).`

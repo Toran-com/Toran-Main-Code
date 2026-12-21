@@ -22,8 +22,11 @@ The morning email and /ops/autopilot start with **Where Toran stands**,
 read from the events and the queue themselves rather than from the jobs'
 own counts:
 
-- how many of the mandirs families can see have an upcoming event, and how
-  many upcoming events there are (a repeating event once);
+- how many of the mandirs families can see have an upcoming event with a
+  time, and how many such events there are (a repeating event once).
+  Festival names and calendar days with only a date are counted apart
+  (changed 21 December 2026: counting them, coverage read 38 to 40 of 106
+  mandirs when 25 had something with a time to go to);
 - how many events went live in the last day: found by Toran (from a
   website, or a poster or page), and added by mandirs and visitors
   themselves;

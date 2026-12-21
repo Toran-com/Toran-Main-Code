@@ -2,11 +2,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 import { type AiFault, stopsReading } from "@/lib/ai-fault";
 import { readingFor } from "@/lib/ai-lessons";
+import { recordSpend } from "@/lib/ai-spend";
 import { queueRead } from "@/lib/poster-queue";
 import {
-  costPence,
   monthStart,
   mostOneReadCosts,
+  mostOnePosterCosts,
   pageModel,
   wordsHash,
 } from "@/lib/page-text";
@@ -332,18 +333,7 @@ export async function readWebsiteTexts(
       url: text.url,
       model,
     });
-    if (result.usage) {
-      const pence = costPence(result.usage);
-      budget.left -= pence;
-      await db.from("ai_spend").insert({
-        job: "page_text",
-        model: result.usage.model.slice(0, 60),
-        input_tokens: result.usage.input_tokens,
-        output_tokens: result.usage.output_tokens,
-        pence,
-        at: now.toISOString(),
-      });
-    }
+    await recordSpend(db, "page_text", result.usage, budget, now);
     // A failed read is tried again next time; one that worked, or that
     // was declined, isn't, until the page changes.
     if (!result.ok && result.error === "failed") {
@@ -421,12 +411,15 @@ export async function readWebsitePosters(
     fetchDoc = fetchDocument,
     read = readPoster,
     now = new Date(),
+    budget,
   }: {
     max?: number;
     timeLeft?: () => boolean;
     fetchDoc?: typeof fetchDocument;
     read?: typeof readPoster;
     now?: Date;
+    // This month's AI budget: no poster is started that might not fit.
+    budget?: { left: number };
   } = {},
 ): Promise<{
   read: number;
@@ -435,8 +428,11 @@ export async function readWebsitePosters(
   problem?: string;
   unread: number;
   fault?: AiFault;
+  capped?: boolean;
 }> {
   if (!posterReadingOn()) return { read: 0, added: 0, failed: 0, unread: 0 };
+  const left = budget ?? { left: await aiBudgetLeft(db, now) };
+  let capped = false;
   let done = 0;
   let added = 0;
   let failed = 0;
@@ -447,6 +443,10 @@ export async function readWebsitePosters(
   let reading: Awaited<ReturnType<typeof readingFor>> | undefined;
   for (const poster of posters) {
     if (done + unread >= max || !timeLeft()) break;
+    if (left.left < mostOnePosterCosts()) {
+      capped = true;
+      break;
+    }
     const file = await fetchDoc(poster.url, MAX_POSTER_BYTES);
     if (!file.ok || !isPosterType(file.type)) continue;
     reading ??= await readingFor(db, mandir, now);
@@ -454,6 +454,7 @@ export async function readWebsitePosters(
       { data: file.data, type: file.type },
       reading.context,
     );
+    await recordSpend(db, "poster", result.usage, left, now);
     // A failed read is tried again next time; one that worked, or that
     // was declined, isn't.
     if (!result.ok && result.error === "failed") {
@@ -489,6 +490,7 @@ export async function readWebsitePosters(
     ...(problem ? { problem } : {}),
     unread,
     ...(fault ? { fault } : {}),
+    ...(capped ? { capped } : {}),
   };
 }
 
@@ -581,6 +583,7 @@ export async function runWebsiteSync(
       if (
         left > 0 &&
         summary.postersLeft.length &&
+        !tally.capped &&
         !stopsReading(tally.fault)
       ) {
         const posters = await readWebsitePosters(
@@ -593,6 +596,7 @@ export async function runWebsiteSync(
             fetchDoc,
             read,
             now,
+            budget,
           },
         );
         tally.postersRead += posters.read;
@@ -601,6 +605,7 @@ export async function runWebsiteSync(
         tally.problem ??= posters.problem;
         tally.unread += posters.unread;
         tally.fault = posters.fault ?? tally.fault;
+        tally.capped ||= posters.capped ?? false;
       }
       const pagesLeft = PAGES_PER_RUN - tally.pagesRead;
       if (

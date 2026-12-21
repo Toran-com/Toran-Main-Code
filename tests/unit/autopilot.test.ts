@@ -234,6 +234,7 @@ describe("where Toran stands", () => {
     mandirs: 106,
     withEvents: 38,
     events: 412,
+    dateOnly: 200,
     found: 41,
     byPeople: 3,
     waiting: { website: 12, ai: 30, people: 2 },
@@ -249,7 +250,7 @@ describe("where Toran stands", () => {
 
   it("says what families find, what went live and what waits", () => {
     expect(standingLines(standing)).toEqual([
-      "38 of 106 mandirs have upcoming events on Toran (412 events in all).",
+      "38 of 106 mandirs have an event with a time coming up (412 events in all, and 200 listed with only a date).",
       "41 events Toran found went live in the last day, and mandirs and visitors added 3.",
       "44 events waiting for a person in the review queue (12 from websites, 30 read by AI, 2 sent by people).",
     ]);

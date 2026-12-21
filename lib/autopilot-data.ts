@@ -168,7 +168,7 @@ export async function loadStanding(
         .in("status", VISIBLE),
       db
         .from("events")
-        .select("id, mandir_id, mandir:mandirs!inner (status)")
+        .select("id, mandir_id, all_day, mandir:mandirs!inner (status)")
         .eq("status", "published")
         .is("recurrence", null)
         .gte("starts_at", at)
@@ -177,7 +177,7 @@ export async function loadStanding(
       db
         .from("events")
         .select(
-          "id, mandir_id, mandir:mandirs!inner (status), event_occurrences!inner (starts_at)",
+          "id, mandir_id, all_day, mandir:mandirs!inner (status), event_occurrences!inner (starts_at)",
         )
         .eq("status", "published")
         .not("recurrence", "is", null)
@@ -204,8 +204,10 @@ export async function loadStanding(
         .limit(20000),
     ]);
   const upcoming = new Map<string, string>();
+  const dateOnly = new Set<string>();
   for (const e of [...(oneOffs.data ?? []), ...(repeating.data ?? [])]) {
-    upcoming.set(e.id, e.mandir_id);
+    if (e.all_day) dateOnly.add(e.id);
+    else upcoming.set(e.id, e.mandir_id);
   }
   const piles = { website: 0, ai: 0, people: 0 };
   for (const c of waiting.data ?? []) piles[waitingKind(c.proposed)] += 1;
@@ -213,6 +215,7 @@ export async function loadStanding(
     mandirs: mandirs.count ?? 0,
     withEvents: new Set(upcoming.values()).size,
     events: upcoming.size,
+    dateOnly: dateOnly.size,
     found: found.count ?? 0,
     byPeople: byPeople.count ?? 0,
     waiting: piles,
