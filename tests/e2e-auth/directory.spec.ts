@@ -56,7 +56,11 @@ test("upcoming festival dates show, marked as dates that may vary", async ({
   // shape rather than a particular festival.
   const first = page.getByRole("article").first();
   await expect(first).toContainText(/(19|20)\d\d/);
-  await expect(first).toContainText("Date may vary: check with your mandir");
+  // Said once above them, not on every festival.
+  await expect(
+    page.getByText("Some of these dates may vary: check with your mandir."),
+  ).toHaveCount(1);
+  await expect(first).not.toContainText("Date may vary");
 });
 
 test("a festival card opens the festival's own page", async ({ page }) => {
