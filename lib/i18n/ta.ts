@@ -86,7 +86,6 @@ export const ta: Record<MessageKey, string> = {
   "story.mockTaken": "{places} இல் {taken} எடுக்கப்பட்டது",
   "story.mockTake": "இந்த இடத்தை எடு",
   "story.mockKitchen": "சமையலறைச் சேவை",
-  "home.comingSoon": "விரைவில் வருகிறது",
   "home.committeesTitle": "குழுக்களுக்கு இது எப்படி வேலை செய்கிறது",
   "home.committeesHeading": "மக்கள் ஏற்கனவே பார்க்கும் இடத்தில், உங்கள் நிகழ்வுகள்.",
   "home.mandirCount": "UK முழுவதும் {count} கோயில்கள்",
@@ -151,6 +150,7 @@ export const ta: Record<MessageKey, string> = {
   "whatsOn.onDay": " {day} அன்று",
   "whatsOn.everyDay": "எல்லா நாட்களையும் பாருங்கள்",
   "whatsOn.moreOnDay": "{day} அன்று உள்ள {count} ஐயும் பாருங்கள் →",
+  "whatsOn.later": "பிந்தைய தேதிகளைக் காட்டு",
   "whatsOn.chooseArea": "உங்கள் பகுதியைத் தேர்ந்தெடுக்கவும்",
   "whatsOn.allAreas": "எல்லாப் பகுதிகளும்",
   "whatsOn.lookupFailed":
@@ -338,6 +338,7 @@ export const ta: Record<MessageKey, string> = {
   "festivals.description":
     "UK இல் நவராத்திரி, தீபாவளி, ஹோலி மற்றும் பிற இந்துப் பண்டிகைகளின் தேதிகள்.",
   "festivals.intro": "UK க்கான பண்டிகைத் தேதிகள். உங்கள் கோயிலிடமும் சரிபாருங்கள்.",
+  "festivals.datesVary": "இவற்றில் சில தேதிகள் மாறலாம்: உங்கள் கோயிலிடம் சரிபாருங்கள்.",
   "festivals.seasons": "கோயில்களில் பண்டிகைக் காலங்கள்",
   "festivals.seasonsIntro":
     "பெரிய பண்டிகைகளுக்கான எல்லாக் கோயில்களின் நிகழ்வுகளும், ஒரே இடத்தில்.",

@@ -42,7 +42,7 @@ export function DateTileView({
       >
         {month}
       </span>
-      <span aria-hidden="true" className={`font-display ${number}`}>
+      <span aria-hidden="true" className={`font-bold ${number}`}>
         {day}
       </span>
       <span
@@ -73,7 +73,7 @@ export function TimeTileView({
         <>
           <span
             aria-hidden="true"
-            className={`font-display ${parts.clock.length > 2 ? "text-[1.375rem] leading-[1.5rem] sm:text-[1.875rem] sm:leading-[2rem]" : "text-[1.875rem] leading-[1.875rem] sm:text-[2.5rem] sm:leading-[2.375rem]"}`}
+            className={`font-bold ${parts.clock.length > 2 ? "text-[1.375rem] leading-[1.5rem] sm:text-[1.875rem] sm:leading-[2rem]" : "text-[1.875rem] leading-[1.875rem] sm:text-[2.5rem] sm:leading-[2.375rem]"}`}
           >
             {parts.clock}
           </span>

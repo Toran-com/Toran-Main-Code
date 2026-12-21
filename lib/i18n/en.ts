@@ -85,7 +85,6 @@ export const en = {
   "story.mockTaken": "{taken} of {places} taken",
   "story.mockTake": "Take this slot",
   "story.mockKitchen": "Kitchen seva",
-  "home.comingSoon": "Coming soon",
   "home.committeesTitle": "How it works for committees",
   "home.committeesHeading": "Your events, where people already look.",
   "home.mandirCount": "{count} mandirs across the UK",
@@ -210,6 +209,7 @@ export const en = {
   "whatsOn.onDay": " on {day}",
   "whatsOn.everyDay": "See every day",
   "whatsOn.moreOnDay": "See all {count} on {day} →",
+  "whatsOn.later": "Show later dates",
   "whatsOn.chooseArea": "Choose your area",
   "whatsOn.allAreas": "All areas",
   "whatsOn.lookupFailed":
@@ -421,6 +421,8 @@ export const en = {
   "festivals.description":
     "Dates of Navratri, Diwali, Holi and other Hindu festivals in the UK.",
   "festivals.intro": "Festival dates for the UK. Check with your mandir too.",
+  "festivals.datesVary":
+    "Some of these dates may vary: check with your mandir.",
   "festivals.seasons": "Festival seasons at mandirs",
   "festivals.seasonsIntro":
     "Every mandir's events for the big festivals, in one place.",

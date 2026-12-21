@@ -29,6 +29,24 @@ test("Log in in the header opens a door for everyone and one for mandirs", async
   await expect(page).toHaveURL(/\/join$/);
 });
 
+test("someone looking after a mandir gets one door, back to that mandir", async ({
+  page,
+}) => {
+  // With the family door first, its link went to My Toran instead and the
+  // mandir was lost on the way.
+  await page.goto(`/mandirs/${SLUG}/claim`);
+  await expect(
+    page.getByRole("heading", { name: "Look after your mandir's page" }),
+  ).toBeVisible();
+  await expect(page.getByRole("textbox")).toHaveCount(1);
+  const email = `committee-${Date.now()}@example.com`;
+  await page.getByLabel("Email address").fill(email);
+  await page.getByRole("button", { name: "Email me a login link" }).click();
+  await expect(page.getByText("Check your email")).toBeVisible();
+  await followLoginLink(page, await latestLoginLink(email));
+  await expect(page).toHaveURL(new RegExp(`/mandirs/${SLUG}/claim`));
+});
+
 test("a family's mandirs and plan follow them to another device", async ({
   browser,
 }) => {

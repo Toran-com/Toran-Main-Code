@@ -10,7 +10,7 @@ import { PlanLink } from "@/components/plan";
 import { PlacePicker } from "@/components/place-picker";
 import { LoadProblem, PageHeading } from "@/components/public-shell";
 import { WhatsOnSkeleton } from "@/components/skeletons";
-import { Notice, pillButtonClass } from "@/components/ui";
+import { Notice, pillButtonClass, quietButtonClass } from "@/components/ui";
 import { EVENT_KINDS, isEventKind, kindLabel } from "@/lib/event-kinds";
 import { londonDate } from "@/lib/format";
 import { cleanSlugs } from "@/lib/follow";
@@ -27,6 +27,7 @@ import { listUpcomingEvents, positionForSearch } from "@/lib/whats-on";
 import {
   datesFor,
   dayFrom,
+  firstDays,
   LONG_LIST,
   longDayHeading,
   nearestFirstEachDay,
@@ -93,6 +94,9 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
     near ? positionForSearch(near) : Promise.resolve(null),
   ]);
 
+  // Past the first week of a long list, when asked for.
+  const later = query.later === "1";
+
   // Links that change one choice and keep the others.
   const here = (change: {
     type?: string;
@@ -104,6 +108,7 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
     mandirs?: string;
     near?: string;
     within?: number;
+    later?: boolean;
   }) => {
     const params = new URLSearchParams();
     const n = change.near ?? near;
@@ -124,6 +129,7 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
     if ((change.view ?? view) === "map") params.set("view", "map");
     const m = change.mandirs ?? mandirs.join(",");
     if (m) params.set("mandirs", m);
+    if (change.later) params.set("later", "1");
     const q = params.toString().replace(/%2C/g, ",");
     return q ? `${localePath("/whats-on")}?${q}` : localePath("/whats-on");
   };
@@ -202,6 +208,13 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
     !when &&
     !mandirs.length &&
     events.length > LONG_LIST;
+
+  // A long list stops after its first week, unless the rest is asked for
+  // or a day is chosen.
+  const soon =
+    events.length > LONG_LIST && !day && !when && !later
+      ? firstDays(events)
+      : events;
 
   // What narrows the list, each with a way to take it off.
   const active = [
@@ -320,7 +333,7 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
           <PlanLink />
           <Link
             href={localePath("/regular")}
-            className="text-peacock font-semibold underline"
+            className="text-peacock inline-flex min-h-11 items-center font-semibold underline"
           >
             {t("whatsOn.regular")}
           </Link>
@@ -347,15 +360,26 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
         {events.length && view === "map" ? (
           <EventsMapView pins={pinsFor(events)} origin={position} />
         ) : events.length ? (
-          <EventList
-            events={events}
-            now={new Date()}
-            more={
-              long
-                ? { perDay: PER_DAY, href: (d) => here({ day: d }) }
-                : undefined
-            }
-          />
+          <>
+            <EventList
+              events={soon}
+              now={new Date()}
+              more={
+                long
+                  ? { perDay: PER_DAY, href: (d) => here({ day: d }) }
+                  : undefined
+              }
+            />
+            {soon.length < events.length && (
+              <Link
+                href={here({ later: true })}
+                scroll={false}
+                className={`${quietButtonClass} self-start`}
+              >
+                {t("whatsOn.later")}
+              </Link>
+            )}
+          </>
         ) : (
           <Empty
             title={

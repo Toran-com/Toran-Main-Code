@@ -55,6 +55,9 @@ as decoration.
 - **Reading:** Mulish, 400/600/700. **17px minimum**, the iPhone's own
   default text size (the page's `1rem` is 17px; Larger, at the top of the
   menu, is 20px and Largest is 22.5px).
+- **Numbers people act on** (the day and time on a tile, figures in the
+  admin area) are Mulish bold: Marcellus's nought is a full round O, so
+  "30" read as "3O" and "10:30" as "1O:3O".
 - **Wordmark:** "Toran" in Marcellus, uppercase, letter-spaced 0.16em,
   written in normal case in the HTML so screen readers say the word.
 - **Scale on laptops:** 17 (body) · 19 (lead) · 25 · 32 (day headings) ·

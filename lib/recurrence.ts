@@ -110,22 +110,34 @@ export function parseRule(rule: string): Parsed | null {
   return null;
 }
 
-// "Sat 10 Oct", for the end of a festival's run.
+// "Sat 10 Oct 2026", for the end of a festival's run: with the year, since
+// a page can't know how far off "Wed 1 Dec" is, and nor can its reader.
 function untilDay(until: string): string {
   const locale = pageLocale();
   return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : `${locale}-IN`, {
     weekday: "short",
     day: "numeric",
     month: "short",
+    year: "numeric",
     timeZone: "UTC",
-  }).format(dateOnly(until));
+  })
+    .format(dateOnly(until))
+    .replace(",", "");
 }
 
 // "Every Saturday", "Every other Sunday", "First Saturday of the month",
-// "Every day until Sat 10 Oct".
-export function describeRule(rule: string): string | null {
+// "Every day until Sat 10 Oct 2026". A mandir's daily aarti (origin
+// "aarti") goes on: its last date is only how far ahead Toran has put it,
+// so it's "Every day".
+export function describeRule(
+  rule: string,
+  origin?: string | null,
+): string | null {
   const parsed = parseRule(rule);
   if (!parsed) return null;
+  if (parsed.repeat.kind === "daily" && origin === "aarti") {
+    return sharedT()("repeat.everyDay");
+  }
   if (parsed.repeat.kind === "daily") {
     const until = untilDay(parsed.until);
     return pageLocale() !== "en"

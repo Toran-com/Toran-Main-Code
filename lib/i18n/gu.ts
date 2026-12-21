@@ -86,7 +86,6 @@ export const gu: Record<MessageKey, string> = {
   "story.mockTaken": "{places}માંથી {taken} લેવાયા",
   "story.mockTake": "આ સ્લોટ લો",
   "story.mockKitchen": "રસોડા સેવા",
-  "home.comingSoon": "ટૂંક સમયમાં",
   "home.committeesTitle": "સમિતિઓ માટે તે કેવી રીતે કામ કરે છે",
   "home.committeesHeading": "તમારા કાર્યક્રમો, જ્યાં લોકો પહેલેથી જુએ છે.",
   "home.mandirCount": "યુકેમાં {count} મંદિરો",
@@ -202,6 +201,7 @@ export const gu: Record<MessageKey, string> = {
   "whatsOn.onDay": ", {day}ના રોજ",
   "whatsOn.everyDay": "બધા દિવસો જુઓ",
   "whatsOn.moreOnDay": "{day}ના બધા {count} કાર્યક્રમો જુઓ →",
+  "whatsOn.later": "પછીની તારીખો બતાવો",
   "whatsOn.chooseArea": "તમારો વિસ્તાર પસંદ કરો",
   "whatsOn.allAreas": "બધા વિસ્તારો",
   "whatsOn.lookupFailed":
@@ -409,6 +409,7 @@ export const gu: Record<MessageKey, string> = {
   "festivals.description":
     "યુકેમાં નવરાત્રિ, દિવાળી, હોળી અને બીજા હિન્દુ તહેવારોની તારીખો.",
   "festivals.intro": "યુકે માટે તહેવારોની તારીખો. તમારા મંદિરમાં પણ પૂછી લો.",
+  "festivals.datesVary": "આમાંની કેટલીક તારીખો બદલાઈ શકે: તમારા મંદિરને પૂછો.",
   "festivals.seasons": "મંદિરોમાં તહેવારોની મોસમ",
   "festivals.seasonsIntro": "મોટા તહેવારો માટે દરેક મંદિરના કાર્યક્રમો, એક જ જગ્યાએ.",
   "festivals.calendarTitle": "તહેવારોની તારીખો તમારા કેલેન્ડરમાં",

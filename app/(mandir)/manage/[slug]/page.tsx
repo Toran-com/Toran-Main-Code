@@ -817,7 +817,8 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
         className="hover:bg-sunk text-ink flex min-w-0 flex-1 flex-col rounded-2xl px-3 py-2.5 no-underline transition"
       >
         <span className="text-marigold-ink text-base font-semibold">
-          {event.recurrence && `${describeRule(event.recurrence)} · next `}
+          {event.recurrence &&
+            `${describeRule(event.recurrence, event.origin)} · next `}
           {formatEventStart(event.next_starts_at, event.all_day)}
         </span>
         <span className="line-clamp-2 leading-snug font-semibold">

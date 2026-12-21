@@ -18,7 +18,7 @@ export function FigureTile({
   return (
     <div className={`${cardClass} flex flex-col gap-1 p-4`}>
       <dt className="text-muted text-base">{label}</dt>
-      <dd className="font-display text-4xl tabular-nums">
+      <dd className="text-4xl font-bold tabular-nums">
         {typeof value === "number" ? value.toLocaleString("en-GB") : value}
       </dd>
       {note && <dd className="text-muted text-base">{note}</dd>}

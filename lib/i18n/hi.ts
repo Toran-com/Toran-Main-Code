@@ -86,7 +86,6 @@ export const hi: Record<MessageKey, string> = {
   "story.mockTaken": "{places} में से {taken} लिए गए",
   "story.mockTake": "यह स्लॉट लें",
   "story.mockKitchen": "रसोई सेवा",
-  "home.comingSoon": "जल्द आ रहा है",
   "home.committeesTitle": "समितियों के लिए यह कैसे काम करता है",
   "home.committeesHeading": "आपके कार्यक्रम, वहाँ जहाँ लोग पहले से देखते हैं।",
   "home.mandirCount": "पूरे UK में {count} मंदिर",
@@ -205,6 +204,7 @@ export const hi: Record<MessageKey, string> = {
   "whatsOn.onDay": " {day} को",
   "whatsOn.everyDay": "हर दिन देखें",
   "whatsOn.moreOnDay": "{day} के सभी {count} देखें →",
+  "whatsOn.later": "आगे की तारीख़ें दिखाएँ",
   "whatsOn.chooseArea": "अपना इलाका चुनें",
   "whatsOn.allAreas": "सभी इलाके",
   "whatsOn.lookupFailed":
@@ -399,6 +399,7 @@ export const hi: Record<MessageKey, string> = {
   "festivals.description":
     "UK में नवरात्रि, दिवाली, होली और दूसरे हिंदू त्योहारों की तारीख़ें।",
   "festivals.intro": "UK के लिए त्योहारों की तारीख़ें। अपने मंदिर से भी पूछ लें।",
+  "festivals.datesVary": "इनमें से कुछ तारीख़ें बदल सकती हैं: अपने मंदिर से पूछें।",
   "festivals.seasons": "मंदिरों में त्योहारों का मौसम",
   "festivals.seasonsIntro": "बड़े त्योहारों के लिए हर मंदिर के कार्यक्रम, एक जगह।",
   "festivals.calendarTitle": "त्योहारों की तारीख़ें आपके कैलेंडर में",

@@ -103,7 +103,7 @@ export default async function PrintPage({
                   </h2>
                   <p className="text-muted">
                     {event.recurrence &&
-                      `${describeRule(event.recurrence)} · next `}
+                      `${describeRule(event.recurrence, event.origin)} · next `}
                     {formatEventStart(event.next_starts_at, event.all_day)}
                   </p>
                   {event.summary && <p>{event.summary}</p>}

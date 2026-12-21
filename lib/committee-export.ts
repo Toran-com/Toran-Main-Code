@@ -17,6 +17,7 @@ export type ExportEvent = {
   ends_at: string | null;
   all_day: boolean;
   recurrence: string | null;
+  origin?: string | null;
   status: string;
   seva_open: boolean;
 };
@@ -97,7 +98,7 @@ export function exportRows({
         kindLabel(e.kind) ??
           EVENT_KINDS[e.kind as keyof typeof EVENT_KINDS] ??
           e.kind,
-        (e.recurrence && describeRule(e.recurrence)) ?? "",
+        (e.recurrence && describeRule(e.recurrence, e.origin)) ?? "",
         STATUS[e.status] ?? e.status,
         e.seva_open ? "Open" : "",
         `${origin}${eventPath(slug, e.id)}`,

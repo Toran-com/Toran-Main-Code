@@ -14,6 +14,7 @@ type ShareableEvent = {
   next_starts_at: string;
   all_day: boolean;
   recurrence: string | null;
+  origin?: string | null;
 };
 
 // "Diwali celebrations at Reading Hindu Temple, Reading: Sun 8 Nov, 6:30pm"
@@ -23,7 +24,7 @@ export function eventShareText(
 ): string {
   const t = sharedT();
   const next = formatEventStart(event.next_starts_at, event.all_day);
-  const rule = event.recurrence && describeRule(event.recurrence);
+  const rule = event.recurrence && describeRule(event.recurrence, event.origin);
   return t("share.event", {
     title: event.title,
     name: mandir.name,

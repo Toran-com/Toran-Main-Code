@@ -113,7 +113,15 @@ describe("a festival's run of days", () => {
     const rule = toRule({ kind: "daily" }, "2026-10-02", "2026-10-10");
     expect(rule).toBe("RRULE:FREQ=DAILY;UNTIL=20261010");
     expect(parseRule(rule)?.repeat).toEqual({ kind: "daily" });
-    expect(describeRule(rule)).toBe("Every day until Sat 10 Oct");
+    expect(describeRule(rule)).toBe("Every day until Sat 10 Oct 2026");
+  });
+
+  it("doesn't give a mandir's daily aarti an end", () => {
+    const rule = toRule({ kind: "daily" }, "2026-12-01", "2027-12-01");
+    expect(describeRule(rule, "aarti")).toBe("Every day");
+    expect(describeRule(rule, "website")).toBe(
+      "Every day until Wed 1 Dec 2027",
+    );
   });
 
   it("lists every night, from the first to the last", () => {
