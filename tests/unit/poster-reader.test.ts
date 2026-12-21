@@ -168,6 +168,7 @@ describe("readPoster", () => {
     expect(await readPoster(picture, context, client)).toEqual({
       ok: false,
       error: "failed",
+      fault: { kind: "busy", said: "network" },
     });
   });
 });

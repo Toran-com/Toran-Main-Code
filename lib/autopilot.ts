@@ -1,3 +1,5 @@
+import { FAULT_WORDS, type AiFaultKind } from "@/lib/ai-fault";
+
 // The autopilot control room (decision 0041): Toran updates mandirs' pages
 // by itself every night, so it has to notice when that goes wrong and say
 // so, rather than leave a job that ran and did nothing to be found by
@@ -111,6 +113,37 @@ const plural = (n: number, one: string, many = `${one}s`) =>
 const BUDGET =
   "This month's AI budget ran out before everything was read: raise it on /ops/websites, or it goes on next month.";
 
+// The AI couldn't read: the account being stopped is said however few reads
+// it stopped (none are tried after the first), anything else only when it
+// was most of them, since one odd page is normal (decision 0051).
+const AI_STOPPED = "ai-stopped";
+function aiWarnings(
+  s: Summary,
+  unread: number,
+  tried: number,
+  what: string,
+): Warning[] {
+  const fault = (s.fault ?? {}) as Summary;
+  const kind = text(fault, "kind") as AiFaultKind;
+  const words = FAULT_WORDS[kind];
+  if (["credit", "limit", "key", "model"].includes(kind)) {
+    return [
+      {
+        code: AI_STOPPED,
+        text: `AI reading has stopped: ${words}. Until then, no new posters, pages or daily times are read.`,
+      },
+    ];
+  }
+  if (unread < 2 || unread * 2 < tried) return [];
+  const said = kind === "request" ? text(fault, "said") : "";
+  return [
+    {
+      code: "failed-ai",
+      text: `The AI couldn't read ${unread} of the ${what}${words ? `: ${words}` : ""}${said ? ` (“${said}”)` : ""}.`,
+    },
+  ];
+}
+
 function nightly(s: Summary): { did: string; warnings: Warning[] } {
   const part = (key: string) => (s[key] ?? {}) as Summary;
   const websites = part("websites");
@@ -174,6 +207,16 @@ function websites(
     });
   }
   if (s.capped === true) warnings.push({ code: "budget", text: BUDGET });
+  const unread = num(s, "unread");
+  const tried = unread + num(s, "postersRead") + num(s, "pagesRead");
+  warnings.push(
+    ...aiWarnings(
+      s,
+      unread,
+      tried,
+      plural(tried, "poster or page", "posters and pages"),
+    ),
+  );
   const did = [
     `Read ${plural(sites, "connected website")}`,
     `${plural(num(s, "published"), "event")} added`,
@@ -206,12 +249,9 @@ function times(
       text: `Looked at no mandirs, though ${plural(context.mayFill, "mandir has", "mandirs have")} a website and no times.`,
     });
   }
-  if (failed >= 2 && failed * 2 >= sites) {
-    warnings.push({
-      code: "failed",
-      text: `The AI couldn't read ${failed} of the ${plural(sites, "website")} it looked at.`,
-    });
-  }
+  warnings.push(
+    ...aiWarnings(s, failed, sites, `${plural(sites, "website")} it looked at`),
+  );
   if (num(s, "capped")) warnings.push({ code: "budget", text: BUDGET });
   const did = [
     `Looked at ${plural(sites, "mandir's website", "mandirs' websites")}`,
@@ -334,6 +374,18 @@ export function alerts(
   now: Date = new Date(),
 ): Alert[] {
   const out: Alert[] = [];
+  // The AI account being stopped stops every job's reading: said once, and
+  // first.
+  const stopped = jobs
+    .flatMap((j) => j.warnings)
+    .find((w) => w.code === AI_STOPPED);
+  if (stopped) {
+    out.push({
+      key: AI_STOPPED,
+      text: stopped.text,
+      link: "/ops/autopilot#jobs",
+    });
+  }
   for (const j of jobs) {
     // A job that updates pages should have run; the others may simply
     // not be set up yet.
@@ -351,6 +403,7 @@ export function alerts(
       });
     }
     for (const w of j.warnings) {
+      if (w.code === AI_STOPPED) continue;
       out.push({
         key: `${j.job.name}:${w.code}`,
         text: `${j.job.label}: ${w.text}`,

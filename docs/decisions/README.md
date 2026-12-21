@@ -65,3 +65,4 @@ that replaces it and mark the old one Superseded.
 | 0048 | [The morning report leads with where Toran stands](0048-where-toran-stands.md)                                     | Accepted           |
 | 0049 | [Calendar days come off What's on, and special events come first](0049-calendar-days-and-daily-aarti.md)           | Accepted           |
 | 0050 | [Toran's pages are open to search engines](0050-open-to-search-engines.md)                                         | Accepted           |
+| 0051 | [Say when AI reading stops, and why](0051-say-when-ai-reading-stops.md)                                            | Accepted           |

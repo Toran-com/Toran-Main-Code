@@ -76,7 +76,7 @@ describe("jobHealth", () => {
     ]);
     expect(
       health("times", { sites: 6, failed: 4 }).warnings.map((w) => w.code),
-    ).toEqual(["failed"]);
+    ).toEqual(["failed-ai"]);
     // One failure in twelve is normal.
     expect(health("times", { sites: 12, failed: 1 }).state).toBe("ok");
   });

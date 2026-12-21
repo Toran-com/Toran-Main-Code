@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
+import { type AiFault, stopsReading } from "@/lib/ai-fault";
 import { readingFor } from "@/lib/ai-lessons";
 import { queueRead } from "@/lib/poster-queue";
 import {
@@ -269,7 +270,9 @@ export async function aiBudgetLeft(db: Db, now = new Date()): Promise<number> {
 // Reads the changed pages of one website with AI, while the month's
 // budget allows a whole read. What they show waits under "Posters waiting
 // for you"; each page's fingerprint is kept, so it's only read again when
-// its words change. "budget.left" goes down as it spends.
+// its words change. "budget.left" goes down as it spends. A read the AI
+// couldn't do isn't counted as read, and when the account itself is
+// stopped (lib/ai-fault.ts), no more are tried.
 export async function readWebsiteTexts(
   db: Db,
   mandir: ConnectedMandir,
@@ -294,19 +297,24 @@ export async function readWebsiteTexts(
   capped: boolean;
   failed: number;
   problem?: string;
+  unread: number;
+  fault?: AiFault;
 }> {
   if (!posterReadingOn(env)) {
-    return { read: 0, added: 0, capped: false, failed: 0 };
+    return { read: 0, added: 0, capped: false, failed: 0, unread: 0 };
   }
   const model = pageModel(env);
   let done = 0;
   let added = 0;
   let failed = 0;
   let problem: string | undefined;
+  // Reads the AI couldn't do, and why the last of them failed.
+  let unread = 0;
+  let fault: AiFault | undefined;
   // What the committee's corrections taught, fetched before the first read.
   let reading: Awaited<ReturnType<typeof readingFor>> | undefined;
   for (const text of texts) {
-    if (done >= max || !timeLeft()) break;
+    if (done + unread >= max || !timeLeft()) break;
     if (budget.left < mostOneReadCosts(model)) {
       return {
         read: done,
@@ -314,9 +322,10 @@ export async function readWebsiteTexts(
         capped: true,
         failed,
         ...(problem ? { problem } : {}),
+        unread,
+        ...(fault ? { fault } : {}),
       };
     }
-    done += 1;
     reading ??= await readingFor(db, mandir, now);
     const result = await read(text.words, {
       ...reading.context,
@@ -337,7 +346,13 @@ export async function readWebsiteTexts(
     }
     // A failed read is tried again next time; one that worked, or that
     // was declined, isn't, until the page changes.
-    if (!result.ok && result.error === "failed") continue;
+    if (!result.ok && result.error === "failed") {
+      unread += 1;
+      fault = result.fault ?? NO_ANSWER;
+      if (stopsReading(fault)) break;
+      continue;
+    }
+    done += 1;
     let events = 0;
     if (result.ok) {
       const queued = await queueRead(
@@ -367,8 +382,13 @@ export async function readWebsiteTexts(
     capped: false,
     failed,
     ...(problem ? { problem } : {}),
+    unread,
+    ...(fault ? { fault } : {}),
   };
 }
+
+// The AI answered, but not in a way that could be used.
+const NO_ANSWER: AiFault = { kind: "answer", said: "" };
 
 // The posters and patrikas not read before.
 async function unreadPosters(
@@ -408,18 +428,27 @@ export async function readWebsitePosters(
     read?: typeof readPoster;
     now?: Date;
   } = {},
-): Promise<{ read: number; added: number; failed: number; problem?: string }> {
-  if (!posterReadingOn()) return { read: 0, added: 0, failed: 0 };
+): Promise<{
+  read: number;
+  added: number;
+  failed: number;
+  problem?: string;
+  unread: number;
+  fault?: AiFault;
+}> {
+  if (!posterReadingOn()) return { read: 0, added: 0, failed: 0, unread: 0 };
   let done = 0;
   let added = 0;
   let failed = 0;
   let problem: string | undefined;
+  // Reads the AI couldn't do, and why the last of them failed.
+  let unread = 0;
+  let fault: AiFault | undefined;
   let reading: Awaited<ReturnType<typeof readingFor>> | undefined;
   for (const poster of posters) {
-    if (done >= max || !timeLeft()) break;
+    if (done + unread >= max || !timeLeft()) break;
     const file = await fetchDoc(poster.url, MAX_POSTER_BYTES);
     if (!file.ok || !isPosterType(file.type)) continue;
-    done += 1;
     reading ??= await readingFor(db, mandir, now);
     const result = await read(
       { data: file.data, type: file.type },
@@ -427,7 +456,13 @@ export async function readWebsitePosters(
     );
     // A failed read is tried again next time; one that worked, or that
     // was declined, isn't.
-    if (!result.ok && result.error === "failed") continue;
+    if (!result.ok && result.error === "failed") {
+      unread += 1;
+      fault = result.fault ?? NO_ANSWER;
+      if (stopsReading(fault)) break;
+      continue;
+    }
+    done += 1;
     let events = 0;
     if (result.ok) {
       const queued = await queueRead(
@@ -447,7 +482,14 @@ export async function readWebsitePosters(
       .from("website_reads")
       .upsert({ mandir_id: mandir.id, url: poster.url, events });
   }
-  return { read: done, added, failed, ...(problem ? { problem } : {}) };
+  return {
+    read: done,
+    added,
+    failed,
+    ...(problem ? { problem } : {}),
+    unread,
+    ...(fault ? { fault } : {}),
+  };
 }
 
 // The nightly run over every connected website (/api/cron/websites),
@@ -511,6 +553,10 @@ export async function runWebsiteSync(
     // first: reported every morning, never quiet (decision 0047).
     failedWrites: 0,
     problem: undefined as string | undefined,
+    // Posters and pages the AI couldn't read, and why (lib/ai-fault.ts):
+    // when it's the account, no more are tried tonight.
+    unread: 0,
+    fault: undefined as AiFault | undefined,
   };
   // This month's AI budget, spent as pages are read.
   const budget = {
@@ -532,7 +578,11 @@ export async function runWebsiteSync(
       tally.failedWrites += summary.failedWrites;
       tally.problem ??= summary.problem;
       const left = POSTERS_PER_RUN - tally.postersRead;
-      if (left > 0 && summary.postersLeft.length) {
+      if (
+        left > 0 &&
+        summary.postersLeft.length &&
+        !stopsReading(tally.fault)
+      ) {
         const posters = await readWebsitePosters(
           db,
           mandir,
@@ -549,9 +599,16 @@ export async function runWebsiteSync(
         tally.postersAdded += posters.added;
         tally.failedWrites += posters.failed;
         tally.problem ??= posters.problem;
+        tally.unread += posters.unread;
+        tally.fault = posters.fault ?? tally.fault;
       }
       const pagesLeft = PAGES_PER_RUN - tally.pagesRead;
-      if (pagesLeft > 0 && summary.textsLeft.length && !tally.capped) {
+      if (
+        pagesLeft > 0 &&
+        summary.textsLeft.length &&
+        !tally.capped &&
+        !stopsReading(tally.fault)
+      ) {
         const pages = await readWebsiteTexts(
           db,
           mandir,
@@ -570,6 +627,8 @@ export async function runWebsiteSync(
         tally.failedWrites += pages.failed;
         tally.problem ??= pages.problem;
         tally.capped ||= pages.capped;
+        tally.unread += pages.unread;
+        tally.fault = pages.fault ?? tally.fault;
       }
     } catch (error) {
       console.error("Reading a connected website failed", error);
