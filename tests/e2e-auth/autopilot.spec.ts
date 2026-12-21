@@ -137,6 +137,9 @@ test("where Toran stands is read from the events and the queue themselves", asyn
     returning id`);
   sql(`insert into public.event_occurrences (event_id, starts_at)
     values ('${weekly}', now() - interval '6 days'), ('${weekly}', now() + interval '1 day')`);
+  // A festival's name with only a date is counted apart.
+  sql(`insert into public.events (mandir_id, title, starts_at, status, origin, all_day)
+    values ('${id}', 'E2E Stands Holi', now() + interval '5 days', 'published', 'mandir', true)`);
   // Two waiting: one from a website's data, one the AI read.
   sql(`insert into public.event_claims (mandir_id, proposed)
     values ('${id}', '{"title": "E2E Stands Site", "from": "website"}'),
@@ -145,7 +148,8 @@ test("where Toran stands is read from the events and the queue themselves", asyn
   const after = await loadStanding(db!);
   expect(after.events - before.events).toBe(2);
   expect(after.found - before.found).toBe(1);
-  expect(after.byPeople - before.byPeople).toBe(2);
+  expect(after.dateOnly - before.dateOnly).toBe(1);
+  expect(after.byPeople - before.byPeople).toBe(3);
   expect(after.waiting.website - before.waiting.website).toBe(1);
   expect(after.waiting.ai - before.waiting.ai).toBe(1);
   expect(after.mandirs).toBe(before.mandirs);

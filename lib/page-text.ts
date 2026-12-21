@@ -110,6 +110,16 @@ export function mostOneReadCosts(model: string): number {
   return costPence({ model, input_tokens: 6000, output_tokens: 8000 });
 }
 
+// The most one poster or patrika could cost: a PDF of several pages in, and
+// the longest answer it's allowed (lib/poster-reader.ts) out.
+export function mostOnePosterCosts(): number {
+  return costPence({
+    model: DEFAULT_PAGE_MODEL,
+    input_tokens: 30_000,
+    output_tokens: 16_000,
+  });
+}
+
 // The first moment of this month in London, as an ISO time, for adding up
 // this month's spending.
 export function monthStart(now = new Date()): string {

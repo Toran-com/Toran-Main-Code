@@ -108,10 +108,14 @@ async function Autopilot({ searchParams }: PageProps<"/ops/autopilot">) {
         </h2>
         <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <FigureTile
-            label="Mandirs with events"
+            label="Mandirs with a timed event"
             value={`${standing.withEvents} of ${standing.mandirs}`}
           />
-          <FigureTile label="Upcoming events" value={standing.events} />
+          <FigureTile
+            label="Upcoming events with a time"
+            value={standing.events}
+            note={`${standing.dateOnly} more with only a date`}
+          />
           <FigureTile
             label="Went live in the last day"
             value={standing.found + standing.byPeople}
