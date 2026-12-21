@@ -2,10 +2,10 @@
 -- mandirs had no position, so they weren't on the map and never came up in
 -- "Find events near me", however close they were.
 --
--- Each postcode is the one the mandir gives on its own website, except
--- three without one there: Harrow (Sithi Vinayagar) and Bolton (Maninagar
--- Gadi), whose temple buildings are in the Charity Commission's register,
--- and ISKCON Belfast, whose temple is in Companies House's. Where the only
+-- Each postcode is the one the mandir gives on its own website, except four
+-- without one there. Harrow (Sithi Vinayagar) and Bolton (Maninagar Gadi)
+-- have their temple's address in the Charity Commission's register; ISKCON
+-- Belfast and ISKCON Birmingham in ISKCON's own list of centres. Where the only
 -- address found could be somebody's home, it's left out (decision 0006);
 -- those mandirs still have no position. Positions are from postcodes.io
 -- (ONS Postcode Directory), as when an admin saves a postcode.
