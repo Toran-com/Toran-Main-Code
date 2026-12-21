@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { aiFault, type AiFault } from "@/lib/ai-fault";
 import {
   AARTI_NAME_MAX,
   isClock,
@@ -338,7 +339,9 @@ function instructions(mandir: string): string {
 }
 
 export type TimesResult = (
-  { ok: true; times: ReadTimes } | { ok: false; error: "refused" | "failed" }
+  | { ok: true; times: ReadTimes }
+  // Why it failed, when the AI couldn't be asked (lib/ai-fault.ts).
+  | { ok: false; error: "refused" | "failed"; fault?: AiFault }
 ) & { usage?: Usage };
 
 export async function readDailyTimes(
@@ -365,7 +368,7 @@ export async function readDailyTimes(
     });
   } catch (error) {
     console.error("Reading a mandir's daily times failed", error);
-    return { ok: false, error: "failed" };
+    return { ok: false, error: "failed", fault: aiFault(error) };
   }
   const usage: Usage | undefined = response.usage && {
     model: response.model,

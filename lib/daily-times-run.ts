@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { syncAartiEvents } from "@/lib/aarti-events";
+import { type AiFault, stopsReading } from "@/lib/ai-fault";
 import type { Database } from "@/lib/database.types";
 import {
   cleanTimes,
@@ -69,11 +70,14 @@ export async function checkDailyTimes(
     read = readDailyTimes,
     now = new Date(),
     env = process.env,
+    onFault = () => {},
   }: {
     fetchPages?: typeof fetchTimesPages;
     read?: typeof readDailyTimes;
     now?: Date;
     env?: Record<string, string | undefined>;
+    // Told why, when the AI couldn't be asked.
+    onFault?: (fault: AiFault) => void;
   } = {},
 ): Promise<TimesOutcome> {
   const checked = { times_checked_at: now.toISOString() };
@@ -122,6 +126,10 @@ export async function checkDailyTimes(
   // A failed read is tried again next time; a declined one isn't, until
   // the words change.
   if (!result.ok) {
+    if (result.fault) onFault(result.fault);
+    // The account is stopped, not this website: it keeps its place in the
+    // line for when reading starts again.
+    if (stopsReading(result.fault)) return "failed";
     return result.error === "failed"
       ? done("failed")
       : done("nothing read", { times_hash: hash });
@@ -193,6 +201,9 @@ export async function runDailyTimes(
     sites: number;
     // Why no mandirs could be looked at, when the list couldn't be read.
     problem?: string;
+    // Why the AI couldn't read (lib/ai-fault.ts): when it's the account,
+    // no more are tried tonight.
+    fault?: AiFault;
   } = {
     sites: 0,
     unreachable: 0,
@@ -237,13 +248,16 @@ export async function runDailyTimes(
         read,
         now,
         env,
+        onFault: (fault) => {
+          tally.fault = fault;
+        },
       });
       tally.sites += 1;
       tally[outcome] += 1;
       if (outcome === "filled" || outcome === "updated") {
         changed.push(mandir.slug);
       }
-      if (outcome === "capped") break;
+      if (outcome === "capped" || stopsReading(tally.fault)) break;
     } catch (error) {
       console.error("Looking for a mandir's daily times failed", error);
       tally.failed += 1;

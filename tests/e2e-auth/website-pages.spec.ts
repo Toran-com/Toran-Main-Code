@@ -104,7 +104,13 @@ test("dates written on a website's pages are read once each time they change, wi
     now: THEN,
     env,
   });
-  expect(pages).toEqual({ read: 1, added: 1, capped: false, failed: 0 });
+  expect(pages).toEqual({
+    read: 1,
+    added: 1,
+    capped: false,
+    failed: 0,
+    unread: 0,
+  });
   expect(budget.left).toBeCloseTo(1000 - 0.07, 2);
   expect(
     sql(
@@ -140,7 +146,13 @@ test("dates written on a website's pages are read once each time they change, wi
     { left: 0.05 },
     { read, now: THEN, env },
   );
-  expect(pages).toEqual({ read: 0, added: 0, capped: true, failed: 0 });
+  expect(pages).toEqual({
+    read: 0,
+    added: 0,
+    capped: true,
+    failed: 0,
+    unread: 0,
+  });
   expect(asked).toHaveLength(1);
 
   // What's left of a month's budget: the limit less what was spent.

@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { aiFault, type AiFault } from "@/lib/ai-fault";
 import type { EventInput } from "@/lib/event-form";
 import type { ReadNotes } from "@/lib/ai-checks";
 import { EVENT_KINDS, guessKind, isEventKind } from "@/lib/event-kinds";
@@ -58,7 +59,9 @@ export type ReadEvent = EventInput & { notes?: ReadNotes };
 export type ReadContext = { mandir: string; today: string; lessons?: string };
 
 export type ReadResult = (
-  { ok: true; events: ReadEvent[] } | { ok: false; error: "refused" | "failed" }
+  | { ok: true; events: ReadEvent[] }
+  // Why it failed, when the AI couldn't be asked (lib/ai-fault.ts).
+  | { ok: false; error: "refused" | "failed"; fault?: AiFault }
 ) & { usage?: Usage };
 
 const SCHEMA = {
@@ -341,7 +344,7 @@ async function read(
     });
   } catch (error) {
     console.error("Reading a poster or message failed", error);
-    return { ok: false, error: "failed" };
+    return { ok: false, error: "failed", fault: aiFault(error) };
   }
   const usage: Usage | undefined = response.usage && {
     model: response.model,
