@@ -8,9 +8,10 @@ export const site = {
   description:
     "Toran brings together events from mandirs across the UK in one place, with a simple seva rota for mandir committees.",
   locale: "en-GB",
-  // Until launch, ask search engines not to list any page, so half-finished
-  // listings don't appear in search results. Set to true at launch.
-  launched: false,
+  // Search engines may list the pages, and /sitemap.xml lists them
+  // (switched on 16 December 2026, decision 0050). Admin pages, search
+  // results and translations not yet checked are never listed.
+  launched: true,
   // The privacy notice and terms (docs/legal) are checked and final
   // (16 November 2026). While false, their pages say they're drafts and
   // highlight every [bracket]; a test refuses true while a bracket is left.

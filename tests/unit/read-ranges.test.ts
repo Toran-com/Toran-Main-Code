@@ -42,8 +42,11 @@ describe("toEventInputs: an event held every day across a range", () => {
       repeat: "daily",
       until: "2027-01-13",
     });
-    // And it's an event Toran can publish.
-    expect(checkEvent(e as EventInput).ok).toBe(true);
+    // And it's an event Toran can publish, on the day it was read (the
+    // real clock would make it a past event once 16 December has gone).
+    expect(checkEvent(e as EventInput, new Date(`${TODAY}T12:00:00Z`)).ok).toBe(
+      true,
+    );
   });
 
   it("is a one-day event when the last day is missing, before it, or too far", () => {

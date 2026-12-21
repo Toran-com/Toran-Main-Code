@@ -1007,16 +1007,17 @@ committee and admin pages link to Privacy, Terms and Contact.
   address, put it in `CONTACT_EMAIL` in `lib/site.ts` and the page shows
   it for privacy requests.
 
-### Ready for Google (switched off until launch)
+### Ready for Google (switched on 16 December 2026, decision 0050)
 
-Until launch every page says "don't list me", `/sitemap.xml` is empty and
-`/robots.txt` offers no sitemap. Admin pages (`/ops`, `/manage`, `/account`)
-are always off-limits to search engines. Each event on a mandir's page
-already carries the schema.org description Google uses for event listings.
+`launched: true` in `lib/site.ts`: public pages may be listed, and
+`/robots.txt` offers `/sitemap.xml`. Admin pages (`/ops`, `/manage`,
+`/account`), search results and translations not yet checked are never
+listed. Each event on a mandir's page carries the schema.org description
+Google uses for event listings.
 
-**At launch** (a decision for you and your partner, not before):
+**Still to do, once it's merged:**
 
-1. In `lib/site.ts`, change `launched: false` to `launched: true` and merge.
+1. (Done in code: `launched: true`.)
 2. In [Google Search Console](https://search.google.com/search-console),
    add the site, then submit `https://<your domain>/sitemap.xml`.
 3. Paste a mandir page with events into Google's
