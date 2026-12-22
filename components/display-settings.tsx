@@ -68,7 +68,7 @@ export function DisplayControls() {
         <legend className="text-muted mb-2 text-base font-semibold">
           {t("display.size")}
         </legend>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-2">
           {TEXT_SIZES.map((size) => (
             <button
               key={size}
@@ -77,7 +77,7 @@ export function DisplayControls() {
               onClick={() => choose({ ...display, text: size })}
               className={`flex cursor-pointer flex-col items-center gap-0.5 rounded-2xl border px-2 py-3 ${
                 display.text === size
-                  ? "border-peacock bg-peacock text-on-peacock"
+                  ? "border-ink bg-ink text-bg"
                   : "border-line-strong bg-surface text-ink hover:border-peacock/60"
               }`}
             >

@@ -1,78 +1,175 @@
 @import "tailwindcss";
 
-/* Colours: "Midnight & Gold" (DESIGN.md). Light mode is the default; dark
-   mode follows the device setting on screen, and printouts are always light.
+/* Colours: "Aarti skies" (DESIGN.md). Light mode is the default; dark mode
+   follows the device setting on screen, and printouts are always light.
    Use the Tailwind names (bg-surface, text-peacock, …) in components rather
    than raw hex values. Some names are older than the colours they now hold:
-   "peacock" is the colour of everything you can press (lapis blue),
-   "marigold" is gold and "night" is midnight. */
+   "peacock" is the indigo of links and of what's chosen, "marigold" is gold
+   and "night" is midnight. "press" is the saffron of the main button. */
 :root {
-  --bg: #f6f4ef;
+  --bg: #fbf8f3;
   --surface: #ffffff;
-  --sunk: #eeebe4;
-  --ink: #1a1a22;
-  --muted: #55566a;
-  --line: rgba(20, 33, 61, 0.12);
-  /* Buttons and links: one blue, so "blue means you can press it". */
-  --peacock: #1f3a8a;
+  --sunk: #f4eee4;
+  --ink: #18182c;
+  --muted: #56566c;
+  --line: rgba(24, 24, 60, 0.11);
+  /* The main button, on every page and in both modes. */
+  --press: #f7a823;
+  --on-press: #1b1436;
+  --press-deep: #ec9410;
+  /* Links, and what's chosen. */
+  --peacock: #2c3a9e;
   --on-peacock: #ffffff;
-  --peacock-deep: #14213d;
+  --peacock-deep: #1d2670;
   /* Gold: highlights and the logo, never small text on a light page. */
-  --marigold: #d9a441;
-  --marigold-ink: #7a5a12;
+  --marigold: #e0a032;
+  --marigold-ink: #7d520a;
   /* Cancelled and errors only. */
   --kumkum: #b3261e;
   --leaf: #2f6a2b;
   --card-shadow:
-    0 1px 2px rgba(20, 33, 61, 0.05), 0 12px 32px -14px rgba(20, 33, 61, 0.16);
+    0 1px 2px rgba(40, 28, 70, 0.05), 0 10px 28px -14px rgba(40, 28, 70, 0.2);
   --lift-shadow:
-    0 2px 4px rgba(20, 33, 61, 0.06), 0 24px 48px -18px rgba(20, 33, 61, 0.28);
-  /* Midnight: the header and each page's bold moment, with gold on it. */
-  --night: #14213d;
-  --on-night: #f6f4ef;
-  --night-muted: #c9ccda;
-  --night-accent: #d9a441;
-  /* Date tiles: a cool page, the month in lapis. */
-  --tile: #eef0f7;
-  --tile-line: rgba(31, 58, 138, 0.16);
-  --date: #1f3a8a;
-  --line-strong: rgba(20, 33, 61, 0.2);
+    0 2px 6px rgba(40, 28, 70, 0.08), 0 28px 56px -20px rgba(40, 28, 70, 0.34);
+  /* Midnight: the foot of the page and bold moments, with gold on it. */
+  --night: #17183f;
+  --on-night: #fbf6ec;
+  --night-muted: #cfcde2;
+  --night-accent: #ffc04d;
+  /* Date tiles: warm paper, the month in rani pink. */
+  --tile: #fff4e2;
+  --tile-line: rgba(176, 108, 20, 0.2);
+  --date: #ad2160;
+  --line-strong: rgba(24, 24, 60, 0.2);
   /* "Confirmed by the mandir". */
-  --leaf-tint: #e9f2e7;
-  --leaf-ink: #2f6a2b;
+  --leaf-tint: #e7f2e4;
+  --leaf-ink: #2a6428;
 }
 
 @media screen and (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b1222;
-    --surface: #131c33;
-    --sunk: #0e1629;
-    --ink: #eef0f7;
-    --muted: #a9aec4;
-    --line: rgba(238, 240, 247, 0.12);
+    --bg: #0e1026;
+    --surface: #191c3a;
+    --sunk: #13152e;
+    --ink: #f3f1fa;
+    --muted: #b3b2cb;
+    --line: rgba(238, 236, 255, 0.12);
+    --press: #ffb938;
+    --on-press: #1b1436;
+    --press-deep: #ffcb69;
     /* A light blue needs dark text to be readable (WCAG AA). */
-    --peacock: #9db8ff;
-    --on-peacock: #0b1222;
-    --peacock-deep: #c3d3ff;
-    --marigold: #e2b65a;
-    --marigold-ink: #e8c477;
-    --kumkum: #ff7a70;
+    --peacock: #b0beff;
+    --on-peacock: #0e1026;
+    --peacock-deep: #cdd6ff;
+    --marigold: #ebb457;
+    --marigold-ink: #f0c878;
+    --kumkum: #ff8a80;
     --leaf: #8fd18a;
     --card-shadow:
       0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 30px -18px rgba(0, 0, 0, 0.7);
     --lift-shadow:
       0 2px 4px rgba(0, 0, 0, 0.3), 0 24px 48px -18px rgba(0, 0, 0, 0.8);
-    --night: #16244a;
-    --on-night: #f6f4ef;
-    --night-muted: #c9ccda;
-    --night-accent: #e2b65a;
-    --tile: rgba(157, 184, 255, 0.1);
-    --tile-line: rgba(157, 184, 255, 0.25);
-    --date: #9db8ff;
-    --line-strong: rgba(238, 240, 247, 0.22);
-    --leaf-tint: rgba(143, 209, 138, 0.12);
+    --night: #1d2050;
+    --on-night: #fbf6ec;
+    --night-muted: #cfcde2;
+    --night-accent: #ffc04d;
+    --tile: rgba(255, 192, 77, 0.12);
+    --tile-line: rgba(255, 192, 77, 0.28);
+    --date: #ff9ec2;
+    --line-strong: rgba(238, 236, 255, 0.24);
+    --leaf-tint: rgba(143, 209, 138, 0.14);
     --leaf-ink: #a6dca1;
   }
+}
+
+/* The light of each part of the day (lib/skies.ts), the same skies as the
+   pictures in public/art: what an event's picture and a page's cover are
+   painted with. White text sits on the darker top of each. */
+.sky-dawn {
+  --sky-1: #4f4c97;
+  --sky-2: #b5506e;
+  --sky-3: #f3a878;
+}
+.sky-day {
+  --sky-1: #11568b;
+  --sky-2: #1f78b4;
+  --sky-3: #7cc3e6;
+}
+.sky-dusk {
+  --sky-1: #2a2466;
+  --sky-2: #a8316a;
+  --sky-3: #f08a45;
+}
+.sky-night {
+  --sky-1: #0b1330;
+  --sky-2: #1f2f70;
+  --sky-3: #46539c;
+}
+.sky-festival {
+  --sky-1: #7a1148;
+  --sky-2: #c42a5a;
+  --sky-3: #f59a35;
+}
+/* The home page's welcome has the sky of the hour it is where the visitor
+   is (html[data-sky], set before the page is drawn): dusk until then. */
+html[data-sky="dawn"] .hero-sky {
+  --sky-1: #4f4c97;
+  --sky-2: #b5506e;
+  --sky-3: #f3a878;
+  --skyline: url("/art/skyline-dawn.svg");
+  --street: #6b4274;
+}
+html[data-sky="day"] .hero-sky {
+  --sky-1: #11568b;
+  --sky-2: #1f78b4;
+  --sky-3: #a9dbee;
+  --skyline: url("/art/skyline-day.svg");
+  --street: #3c7d62;
+}
+html[data-sky="night"] .hero-sky {
+  --sky-1: #0b1330;
+  --sky-2: #1f2f70;
+  --sky-3: #46539c;
+  --skyline: url("/art/skyline-night.svg");
+  --street: #0a1029;
+}
+.hero-sky {
+  --skyline: url("/art/skyline-dusk.svg");
+  --street: #2b1a48;
+}
+.skyline {
+  height: clamp(13.5rem, 27.9vw, 27rem);
+  background: var(--skyline) repeat-x center bottom / auto 100%;
+}
+/* The light behind the mandir breathes. */
+.hero-glow {
+  position: absolute;
+  bottom: -30%;
+  left: 50%;
+  width: min(120vw, 70rem);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, #ffd98a 62%, transparent),
+    transparent
+  );
+  animation: hero-glow 7s ease-in-out infinite;
+}
+@keyframes hero-glow {
+  50% {
+    scale: 1.08;
+    opacity: 0.75;
+  }
+}
+.sky {
+  background-image: linear-gradient(
+    180deg,
+    var(--sky-1),
+    var(--sky-2) 58%,
+    var(--sky-3)
+  );
 }
 
 /* Higher contrast, chosen in the menu: darker grey text and lines on a
@@ -84,8 +181,9 @@ html[data-contrast="high"] {
   --muted: #2f2d3d;
   --line: rgba(11, 10, 20, 0.35);
   --line-strong: rgba(11, 10, 20, 0.6);
-  --peacock: #142a6b;
-  --peacock-deep: #0b1840;
+  --peacock: #1a2470;
+  --peacock-deep: #0d1445;
+  --date: #7d0f40;
   --marigold-ink: #5a3b00;
   --leaf-ink: #1d4a1a;
 }
@@ -99,8 +197,9 @@ html[data-contrast="high"] {
     --muted: #dedcea;
     --line: rgba(255, 255, 255, 0.4);
     --line-strong: rgba(255, 255, 255, 0.65);
-    --peacock: #c3d3ff;
-    --peacock-deep: #dfe8ff;
+    --peacock: #ccd6ff;
+    --peacock-deep: #e4eaff;
+    --date: #ffc4da;
     --marigold-ink: #ffd27a;
     --leaf-ink: #b6eaa9;
   }
@@ -115,6 +214,9 @@ html[data-contrast="high"] {
   --color-line: var(--line);
   --color-peacock: var(--peacock);
   --color-on-peacock: var(--on-peacock);
+  --color-press: var(--press);
+  --color-on-press: var(--on-press);
+  --color-press-deep: var(--press-deep);
   --color-marigold: var(--marigold);
   --color-marigold-ink: var(--marigold-ink);
   --color-kumkum: var(--kumkum);
@@ -133,8 +235,10 @@ html[data-contrast="high"] {
   --shadow-card: var(--card-shadow);
   --shadow-lift: var(--lift-shadow);
   --font-display:
-    var(--font-marcellus), var(--font-gujarati-serif), Georgia, serif;
-  --font-sans: var(--font-mulish), "Segoe UI", system-ui, sans-serif;
+    var(--font-anek), var(--script), "Segoe UI", system-ui, sans-serif;
+  --font-sans:
+    var(--font-mulish), var(--script), "Segoe UI", system-ui, sans-serif;
+  /* The name "Toran" only (components/ornaments.tsx). */
 }
 
 /* 17px body text minimum, the iPhone's own default text size
@@ -171,16 +275,41 @@ html[data-text="xl"] {
   }
 }
 
+/* Pages in Gujarati, Hindi and Tamil bring the letters of their language
+   in Anek, and only their own. A line of Gujarati on an English page (an
+   event's other name) uses the phone's own, so it doesn't fetch a font. */
+:root {
+  --script: "Segoe UI";
+}
+[data-page-lang="gu"] {
+  --script: var(--font-anek-gujarati);
+}
+[data-page-lang="hi"] {
+  --script: var(--font-anek-devanagari);
+}
+[data-page-lang="ta"] {
+  --script: var(--font-anek-tamil);
+}
+@layer base {
+  [data-page-lang] {
+    font-family:
+      var(--font-mulish), var(--script), "Segoe UI", system-ui, sans-serif;
+  }
+}
+
 body {
   background: var(--bg);
   color: var(--ink);
+  /* A long word breaks rather than spilling off a small screen. */
+  overflow-wrap: break-word;
 }
-
-/* Hindi pages leave the Gujarati serif out of the headings: its letters
-   include the danda (।), so a Hindi heading would download all 37 KB of
-   it for that one mark. Devanagari already uses the phone's own font. */
-.font-display:lang(hi) {
-  font-family: var(--font-marcellus), Georgia, serif;
+/* Tamil words are the longest of the four: headlines a step smaller on a
+   phone. */
+@media (width < 40rem) {
+  [data-page-lang="ta"] h1.font-display {
+    font-size: min(2.25rem, 9vw);
+    line-height: 1.2;
+  }
 }
 
 /* On a phone and an upright tablet (under 1024px) the main places sit in
@@ -211,10 +340,13 @@ body:has(.site-menu[open]) .tab-bar {
   display: none;
 }
 
-/* The headline serif has one weight: never let the browser fake a bold
-   one, whatever weight a heading asks for. */
-.font-display {
-  font-synthesis: none;
+/* Headings are bold and close-set (DESIGN.md). In the base layer, so a
+   heading can ask for another weight. */
+@layer base {
+  .font-display {
+    font-weight: 700;
+    letter-spacing: -0.012em;
+  }
 }
 
 a {
@@ -234,8 +366,10 @@ a:hover {
   outline: 3px solid var(--peacock);
   outline-offset: 3px;
 }
-/* On midnight (the header, bold bands) the focus ring is gold. */
-.bg-night :focus-visible {
+/* On midnight and over a picture the focus ring is gold. */
+.bg-night :focus-visible,
+.sky :focus-visible,
+.on-picture :focus-visible {
   outline-color: var(--night-accent);
 }
 
@@ -407,8 +541,8 @@ html {
   transition: opacity 200ms ease;
 }
 html[data-scrolled] .site-header {
-  background-color: color-mix(in srgb, var(--night) 88%, transparent);
-  box-shadow: 0 12px 32px -18px rgb(0 0 0 / 0.5);
+  background-color: color-mix(in srgb, var(--bg) 86%, transparent);
+  box-shadow: 0 1px 0 var(--line);
 }
 html[data-scrolled] .site-header::before {
   opacity: 1;
@@ -434,7 +568,7 @@ html:has(.site-menu[open]) .site-header {
   position: absolute;
   inset: auto 0 0;
   height: 2px;
-  background: var(--night-accent);
+  background: var(--press);
   transform-origin: left;
   transform: scaleX(0);
   pointer-events: none;
@@ -489,37 +623,7 @@ html:has(.site-menu[open]) .site-header {
   width: 3.5rem;
   height: 2rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--peacock) 13%, transparent);
-}
-
-/* Under a page's heading: a short gold rule ending in a diamond, drawn
-   from the left as the page opens. Decoration only. */
-.heading-mark {
-  position: relative;
-  display: block;
-  width: 3.5rem;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--marigold);
-  transform-origin: left;
-  animation: heading-mark 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms both;
-}
-.heading-mark::after {
-  content: "";
-  position: absolute;
-  right: -0.75rem;
-  top: 50%;
-  width: 0.45rem;
-  height: 0.45rem;
-  translate: 0 -50%;
-  rotate: 45deg;
-  border-radius: 1px;
-  background: var(--marigold);
-}
-@keyframes heading-mark {
-  from {
-    transform: scaleX(0);
-  }
+  background: color-mix(in srgb, var(--press) 26%, transparent);
 }
 
 /* The menu slides in from the right while the page behind it dims; a
@@ -642,23 +746,9 @@ html:has(.sheet[open]) {
 /* A row to swipe sideways (festival cards, the steps of "See how Toran
    works" on a phone): each card clicks into place, the next one peeks in
    at the edge so it's plain there's more, and no scrollbar shows. The
-   row can also be moved with the keyboard's arrow keys when focused. */
-.swipe-row {
-  display: flex;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.swipe-row::-webkit-scrollbar {
-  display: none;
-}
-.swipe-row > * {
-  flex: none;
-  scroll-snap-align: center;
-}
-/* The same, on phones and tablets only: from laptop size up the row's
-   own layout applies (.swipe-row-small). */
+   row can also be moved with the keyboard's arrow keys when focused. On
+   phones and tablets only: from laptop size up the row's own layout
+   applies. */
 @media (width < 64rem) {
   .swipe-row-small {
     display: flex;
@@ -689,10 +779,6 @@ html:has(.sheet[open]) {
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .swipe-row.swipe-settle > * {
-      animation: swipe-settle linear both;
-      animation-timeline: view(inline);
-    }
     @media (width < 64rem) {
       .swipe-row-small.swipe-settle > * {
         animation: swipe-settle linear both;
@@ -781,6 +867,31 @@ html:has(.sheet[open]) {
   }
 }
 
+/* Two posters to a row on a phone; one left over takes the whole row,
+   lying on its side. */
+@media (width < 40rem) {
+  .poster-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .poster-grid > :last-child:nth-child(odd) .poster-face {
+    aspect-ratio: 16 / 11;
+  }
+}
+
+/* The name "TORAN" (public/art/wordmark.svg), in the text's own colour. */
+.wordmark {
+  aspect-ratio: 405.2 / 73;
+  background: currentColor;
+  mask: url("/art/wordmark.svg") no-repeat center / contain;
+}
+/* High contrast in Windows paints backgrounds away: keep the letters. */
+@media (forced-colors: active) {
+  .wordmark {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
 /* A card anywhere inside can be opened by its main link (.card-link): the
    link stretches over the whole card. */
 .has-card-link {
@@ -796,39 +907,22 @@ html:has(.sheet[open]) {
 /* The toran: mango leaves and marigolds on a string, drawn in fine line
    (public/art), hung under the header and over each page's bold moment. */
 .toran {
-  height: 24px;
-  background: url("/art/toran.svg") repeat-x 0 0 / 48px 24px;
+  height: 40px;
+  background: url("/art/toran.svg") repeat-x 50% 0 / 100px 40px;
 }
 .toran-night {
   background-image: url("/art/toran-night.svg");
 }
 @media (min-width: 40rem) {
   .toran {
-    height: 32px;
-    background-size: 64px 32px;
+    height: 56px;
+    background-size: 140px 56px;
   }
-}
-
-/* One toran on a screen: a page that hangs its own over its bold moment
-   at the top (.own-toran) doesn't also get the one under the header. */
-body:has(.own-toran) .site-toran {
-  display: none;
-}
-
-/* A large, faint rangoli behind headings and in bold moments. */
-.rangoli-art {
-  background: url("/art/rangoli.svg") no-repeat center / contain;
-}
-.rangoli-art-night {
-  background-image: url("/art/rangoli-night.svg");
 }
 
 @media screen and (prefers-color-scheme: dark) {
   .toran {
     background-image: url("/art/toran-night.svg");
-  }
-  .rangoli-art {
-    background-image: url("/art/rangoli-night.svg");
   }
 }
 
@@ -1086,7 +1180,6 @@ body:has(.own-toran) .site-toran {
 
   /* Paper has no use for the header, the bars or the footer. */
   .site-header,
-  .site-toran,
   .tab-bar,
   .site-footer {
     display: none;

@@ -1,7 +1,7 @@
 import { pageT } from "@/lib/i18n/page";
 
 // What a page shows for the moment its list is on the way: the shape of
-// what's coming (date tiles and lines, a map, cards) in soft grey, so the
+// what's coming (cards, a map, posters) in soft grey, so the
 // page doesn't jump when it arrives and it's clear something is loading.
 // Screen readers hear "Loading…" once. The shimmer stops when the phone
 // asks for less motion.
@@ -20,49 +20,55 @@ function Loading({ children }: { children: React.ReactNode }) {
   );
 }
 
-// One event row: a date tile, then its name and two lines under it.
-function EventRow({ wide = 70 }: { wide?: number }) {
+// One event's card: its picture, then its time, name and place.
+function EventShape({ wide = 70 }: { wide?: number }) {
   return (
-    <div className="flex gap-4 py-5 sm:gap-6 sm:py-6">
-      <div className={`${block} h-[5.25rem] w-[4.25rem] shrink-0 sm:w-20`} />
-      <div className="flex flex-1 flex-col gap-3 pt-1">
+    <div className="border-line bg-surface flex items-center gap-3.5 rounded-3xl border p-3 sm:gap-4 sm:p-3.5">
+      <div className={`${block} size-[5.25rem] shrink-0 sm:size-24`} />
+      <div className="flex flex-1 flex-col gap-2.5">
+        <div className={`${block} h-4 w-1/3`} />
         <div className={`${block} h-6`} style={{ width: `${wide}%` }} />
-        <div className={`${block} h-5 w-1/2`} />
-        <div className={`${block} h-5 w-1/3`} />
+        <div className={`${block} h-4 w-1/2`} />
       </div>
     </div>
   );
 }
 
-function EventRows({ count = 4 }: { count?: number }) {
+function EventShapes({ count = 4 }: { count?: number }) {
   const widths = [72, 58, 80, 64, 70, 52];
   return (
-    <div className="flex flex-col">
-      <div className={`${block} mb-2 h-9 w-48`} />
-      <div className="divide-line flex flex-col divide-y">
+    <div className="flex flex-col gap-3">
+      <div className={`${block} h-8 w-48`} />
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
         {widths.slice(0, count).map((w) => (
-          <EventRow key={w} wide={w} />
+          <EventShape key={w} wide={w} />
         ))}
       </div>
     </div>
   );
 }
 
-// What's on: the choices on the left from laptop size up, events beside.
+// What's on: the place, the days and the kinds in rows, then events.
 export function WhatsOnSkeleton() {
   return (
     <Loading>
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(19rem,24rem)_minmax(0,1fr)] lg:items-start lg:gap-12">
-        <div className="flex flex-col gap-3">
-          <div className={`${block} h-14 rounded-full`} />
-          <div className="flex gap-2">
-            <div className={`${block} h-10 w-28 rounded-full`} />
-            <div className={`${block} h-10 w-24 rounded-full`} />
-          </div>
-          <div className={`${block} h-5 w-24`} />
+      <div className="flex flex-col gap-4">
+        <div className={`${block} h-14 max-w-xl rounded-full`} />
+        <div className="flex gap-2 overflow-hidden">
+          {Array.from({ length: 12 }, (_, i) => (
+            <div key={i} className={`${block} h-16 w-16 shrink-0`} />
+          ))}
         </div>
-        <EventRows count={5} />
+        <div className="flex gap-2 overflow-hidden">
+          {Array.from({ length: 7 }, (_, i) => (
+            <div
+              key={i}
+              className={`${block} h-11 w-28 shrink-0 rounded-full`}
+            />
+          ))}
+        </div>
       </div>
+      <EventShapes count={6} />
     </Loading>
   );
 }
@@ -71,7 +77,7 @@ export function WhatsOnSkeleton() {
 export function EventListSkeleton({ count = 4 }: { count?: number }) {
   return (
     <Loading>
-      <EventRows count={count} />
+      <EventShapes count={count} />
     </Loading>
   );
 }
@@ -103,20 +109,27 @@ export function MandirsSkeleton() {
   );
 }
 
-// Festivals: a month heading over rows with a date tile each.
+// Festivals: the round seasons, then a month's posters.
 export function FestivalsSkeleton() {
   return (
     <Loading>
-      {[0, 1].map((month) => (
-        <div key={month} className="flex flex-col gap-2">
-          <div className={`${block} h-9 w-44`} />
-          <div className="divide-line flex flex-col divide-y">
-            {[66, 48, 74].map((w) => (
-              <EventRow key={w} wide={w} />
-            ))}
-          </div>
-        </div>
-      ))}
+      <div className="flex gap-4 overflow-hidden">
+        {Array.from({ length: 7 }, (_, i) => (
+          <div
+            key={i}
+            className={`${block} size-24 shrink-0 rounded-full sm:size-28`}
+          />
+        ))}
+      </div>
+      <div className={`${block} h-8 w-44`} />
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:gap-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className={`${block} aspect-[4/5] rounded-3xl sm:w-52`}
+          />
+        ))}
+      </div>
     </Loading>
   );
 }
@@ -125,7 +138,7 @@ export function FestivalsSkeleton() {
 export function CardsSkeleton({ count = 3 }: { count?: number }) {
   return (
     <Loading>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {Array.from({ length: count }, (_, i) => (
           <div
             key={i}

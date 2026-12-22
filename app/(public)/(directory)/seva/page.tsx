@@ -209,17 +209,17 @@ function NeedBand({
   return (
     <section
       aria-label={t("sevaList.title")}
-      className="bg-night text-on-night rise relative overflow-hidden rounded-[2rem] px-6 py-7 sm:px-10 sm:py-9"
+      className="sky sky-night text-on-night rise relative overflow-hidden rounded-3xl px-5 py-6 sm:px-10 sm:py-9"
     >
-      <div
-        aria-hidden="true"
-        className="rangoli-art rangoli-art-night pointer-events-none absolute -top-16 -right-24 size-[20rem] opacity-20 sm:size-[26rem]"
+      <LineIcon
+        name="heart"
+        className="text-night-accent pointer-events-none absolute -right-6 -bottom-8 size-40 opacity-25 sm:right-6 sm:-bottom-12 sm:size-60"
       />
       <div className="relative flex flex-col gap-1">
         <p className="flex flex-wrap items-baseline gap-x-3">
           <span
             aria-hidden="true"
-            className="count-up font-display text-night-accent text-7xl leading-none sm:text-8xl"
+            className="count-up font-display text-night-accent text-6xl leading-none sm:text-8xl"
             style={{ "--to": totals.places } as CSSProperties}
           />
           <span className="sr-only">{totals.places}</span>

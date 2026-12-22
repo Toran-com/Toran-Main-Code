@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 
-// "Log in" in the header, gold so it's easy to find: it opens the way in
+// "Log in" in the header, outlined: nobody needs it to find an event, so
+// the page's own saffron button comes first. It opens the way in
 // for families and for mandir committees (/login). Once logged in it's a
 // person in a circle, for "Your account". The login session's cookie
 // (sb-…-auth-token) says which; until the page has loaded in the browser
@@ -41,7 +42,7 @@ export function HeaderLogin({
         href="/account"
         aria-label={account}
         title={account}
-        className="border-night-accent/70 text-night-accent hover:bg-on-night/10 inline-flex h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-[8px] rounded-full border-2 px-[10px] text-[18px] font-semibold no-underline transition-colors"
+        className="border-line-strong text-ink hover:bg-sunk inline-flex h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-[8px] rounded-full border-2 px-[10px] text-[18px] font-semibold no-underline transition-colors"
       >
         {PERSON}
         <span className="hidden whitespace-nowrap xl:inline">{account}</span>
@@ -51,7 +52,7 @@ export function HeaderLogin({
     <Link
       href="/login"
       title={logIn}
-      className="bg-night-accent text-night inline-flex h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-[6px] rounded-full px-[14px] text-[18px] font-bold whitespace-nowrap no-underline shadow-[0_6px_18px_rgba(0,0,0,0.25)] transition hover:brightness-105 active:scale-[0.97] max-[359px]:px-[9px]"
+      className="border-line-strong text-ink hover:bg-sunk inline-flex h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-[6px] rounded-full border-2 px-[14px] text-[18px] font-semibold whitespace-nowrap no-underline transition active:scale-[0.97] max-[359px]:px-[9px]"
     >
       <span className="hidden max-[359px]:inline-flex">{PERSON}</span>
       <span className="max-[359px]:sr-only">{logIn}</span>

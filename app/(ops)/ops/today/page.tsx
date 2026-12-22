@@ -27,6 +27,7 @@ export const metadata: Metadata = {
 export default function OpsTodayPage() {
   return (
     <OpsPage
+      path="/ops/today"
       title="Today"
       intro="Visits, new events and the nightly job, today."
     >
@@ -155,7 +156,7 @@ async function Today() {
         </Link>
       </p>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <FigureTable
           title="Busiest pages today"
           head={["Page", "Views"]}

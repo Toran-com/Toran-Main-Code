@@ -31,7 +31,7 @@ export function CommitteeBar({
               aria-current={here ? "page" : undefined}
               className={`flex min-h-11 items-center justify-center rounded-full px-3 py-2 text-base font-semibold no-underline transition ${
                 here
-                  ? "bg-surface text-ink shadow-card"
+                  ? "bg-ink text-bg shadow-card"
                   : "text-muted hover:text-ink"
               }`}
             >

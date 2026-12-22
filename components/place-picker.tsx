@@ -159,7 +159,7 @@ export function PlacePicker({
 
   return (
     <>
-      <div className="border-line bg-surface shadow-card flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[1.75rem] border py-2 pr-2 pl-5">
+      <div className="border-line bg-surface shadow-card flex h-full flex-wrap items-center justify-between gap-x-2 gap-y-2 rounded-[1.75rem] border py-2 pr-2 pl-4 sm:pl-5">
         <p className="min-w-0 font-semibold break-words">
           <LineIcon
             name="pin"
@@ -176,7 +176,7 @@ export function PlacePicker({
             popUp(box.current);
           }}
           aria-haspopup="dialog"
-          className={`${pillButtonClass} shrink-0`}
+          className={`${pillButtonClass} shrink-0 max-sm:px-3`}
         >
           {near && placed ? t("place.change") : t("place.choose")}
         </a>

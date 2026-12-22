@@ -18,7 +18,7 @@ export function FigureTile({
   return (
     <div className={`${cardClass} flex flex-col gap-1 p-4`}>
       <dt className="text-muted text-base">{label}</dt>
-      <dd className="text-4xl font-bold tabular-nums">
+      <dd className="font-display text-4xl leading-none tabular-nums">
         {typeof value === "number" ? value.toLocaleString("en-GB") : value}
       </dd>
       {note && <dd className="text-muted text-base">{note}</dd>}
@@ -39,7 +39,7 @@ export function FigureTable({
 }) {
   return (
     <section className={`${cardClass} flex flex-col gap-3 p-5`}>
-      <h2 className="text-xl font-bold">{title}</h2>
+      <h2 className="font-display text-xl leading-tight">{title}</h2>
       {rows.length ? (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-base">

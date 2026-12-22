@@ -52,7 +52,9 @@ test("Toran publishes a poster for a mandir with no committee", async ({
   await expect(event).toContainText("8pm");
   await expect(event.locator('[lang="gu"]').first()).toHaveText("નવરાત્રી ગરબા");
   await expect(event).not.toContainText("Confirmed by the mandir");
-  await expect(event).toContainText("From a poster or message");
+  // Its own page says where it came from.
+  await event.getByRole("link").first().click();
+  await expect(page.getByText("From a poster or message")).toBeVisible();
 });
 
 test("the review queue keeps one copy of each event, and a poster can be fixed first", async ({

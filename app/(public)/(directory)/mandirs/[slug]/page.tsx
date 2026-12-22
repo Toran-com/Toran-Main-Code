@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Morph, morphName } from "@/components/morph";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { DateTile } from "@/components/date-tile";
+import { EventCardView } from "@/components/event-card-view";
+import { MandirCover } from "@/components/mandir-cover";
 import { AskToPost } from "@/components/ask-to-post";
 import { FollowButton } from "@/components/follow";
 import { MandirNotices } from "@/components/mandir-notices";
@@ -18,7 +19,8 @@ import { SubscribeCalendar } from "@/components/subscribe-calendar";
 import { OpeningTimes, OpenNowBadge } from "@/components/opening-times";
 import { VisitingInfo } from "@/components/visiting-info";
 import {
-  actionPillClass,
+  actionTileClass,
+  actionTilesClass,
   buttonClass,
   quietButtonClass,
 } from "@/components/ui";
@@ -33,7 +35,6 @@ import {
   dateLocale,
   formatEventStart,
   formatSpokenStart,
-  formatTimeOfDay,
   websiteLabel,
 } from "@/lib/format";
 import { readingText } from "@/lib/read-aloud";
@@ -113,51 +114,57 @@ export default async function MandirPage({
           { name: mandir.name, url: `${siteUrl()}/mandirs/${mandir.slug}` },
         ])}
       />
-      <header className="border-line relative flex flex-col gap-5 border-b pb-10 sm:pb-14">
-        <div
-          aria-hidden="true"
-          className="rangoli-art pointer-events-none absolute -top-6 right-0 hidden size-80 opacity-[0.12] md:block"
-        />
+      {/* Its picture across the page (its own photo, or a drawing in its
+          tradition's style), then its name and what people come for. */}
+      <header className="flex flex-col gap-4">
         <Link
           href={localePath("/mandirs")}
-          className="text-peacock relative self-start font-semibold hover:underline"
+          className="text-peacock inline-flex min-h-11 items-center self-start font-bold no-underline hover:underline"
         >
           {t("mandir.all")}
         </Link>
-        {mandir.photo_path && (
-          <MandirPhoto
-            path={mandir.photo_path}
-            alt={t("mandir.photoAlt", { name: mandir.name })}
-          />
-        )}
-        <div className="rise relative flex max-w-4xl flex-col gap-4">
-          <div className="flex flex-wrap items-start gap-x-4 gap-y-3 sm:gap-x-6">
-            <Morph name={morphName.mandir(mandir.slug)}>
-              <h1
-                lang={storedLang()}
-                className="font-display min-w-0 flex-1 text-5xl leading-[1.02] tracking-tight sm:text-7xl"
-              >
-                {mandir.name}
-              </h1>
-            </Morph>
-            <FollowButton slug={mandir.slug} beside />
+        <div className="grid grid-cols-1 gap-x-12 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(24rem,28rem)] lg:items-center xl:gap-x-16">
+          {mandir.photo_path ? (
+            <MandirPhoto
+              path={mandir.photo_path}
+              alt={t("mandir.photoAlt", { name: mandir.name })}
+            />
+          ) : (
+            <MandirCover
+              mandir={mandir}
+              eager
+              className="-mx-4 -mt-3 aspect-[16/9] w-[calc(100%+2rem)] max-w-none sm:mx-0 sm:mt-0 sm:w-full sm:rounded-3xl"
+            />
+          )}
+          <div className="rise flex min-w-0 flex-col gap-4">
+            <div className="flex flex-col gap-2.5">
+              <Morph name={morphName.mandir(mandir.slug)}>
+                <h1
+                  lang={storedLang()}
+                  className="font-display text-[2.25rem] leading-[1.02] tracking-tight break-words sm:text-5xl"
+                >
+                  {mandir.name}
+                </h1>
+              </Morph>
+              <p className="text-muted text-lg leading-snug">
+                {mandir.town}, {regionName(mandir.region)}
+                {mandir.tradition && ` · ${mandir.tradition}`}
+              </p>
+              <div className="flex flex-wrap items-center gap-2 empty:hidden">
+                {mandir.status === "claimed" && (
+                  <Badge tone="leaf">
+                    <span aria-hidden="true">✓ </span>
+                    {t("mandir.runByCommittee")}
+                  </Badge>
+                )}
+                <OpenNowBadge hours={mandir.opening_hours} />
+              </div>
+            </div>
+            {/* Before the buttons: "Closed today" matters before Directions. */}
+            <MandirNotices notices={mandir.notices} />
+            <FollowButton slug={mandir.slug} />
+            <QuickLinks mandir={mandir} />
           </div>
-          <p className="text-muted flex flex-wrap items-center gap-x-4 gap-y-2 text-lg sm:text-xl">
-            <span>
-              {mandir.town}, {regionName(mandir.region)}
-            </span>
-            {mandir.tradition && <span>{mandir.tradition}</span>}
-            {mandir.status === "claimed" && (
-              <Badge tone="leaf">
-                <span aria-hidden="true">✓ </span>
-                {t("mandir.runByCommittee")}
-              </Badge>
-            )}
-          </p>
-          <OpenNowBadge hours={mandir.opening_hours} />
-          {/* Before the buttons: "Closed today" matters before Directions. */}
-          <MandirNotices notices={mandir.notices} />
-          <QuickLinks mandir={mandir} />
         </div>
       </header>
 
@@ -168,12 +175,12 @@ export default async function MandirPage({
         >
           <h2
             id="whats-on"
-            className="font-display mb-2 text-4xl leading-tight sm:text-5xl"
+            className="font-display mb-4 text-[1.75rem] leading-tight sm:text-4xl"
           >
             {t("shell.whatsOn")}
           </h2>
           {mandir.events.length ? (
-            <ul className="divide-line flex flex-col divide-y">
+            <ul className="grid gap-3">
               {mandir.events.map((event) => (
                 <li key={event.id}>
                   <EventRow event={event} mandir={mandir} />
@@ -244,7 +251,6 @@ export default async function MandirPage({
             path={`/mandirs/${mandir.slug}/calendar.ics`}
             title={t("mandir.calendarTitle")}
             body={t("mandir.calendarBody", { name: mandir.name })}
-            night
           />
           <Facts mandir={mandir} />
           <OpeningTimes
@@ -436,56 +442,51 @@ function Facts({ mandir }: { mandir: MandirDetails }) {
 }
 
 // The things people most often want, in one tap: directions and a call
-// as big buttons, then one row for the mandir's own website, its live
-// stream, sharing the page and hearing it read aloud.
+// first, then its own website, its live stream, giving, sharing the page
+// and hearing it read aloud, as tiles.
 function QuickLinks({ mandir }: { mandir: MandirDetails }) {
   const t = pageT();
   return (
-    <div className="flex flex-col gap-3 pt-1">
+    <div className={actionTilesClass}>
       <CallAndDirections mandir={mandir} />
-      <div className="flex flex-wrap items-start gap-2">
-        {mandir.website && (
-          <a href={mandir.website} rel="noopener" className={actionPillClass}>
-            <GlobeIcon />
-            {t("mandir.website")}
-          </a>
-        )}
-        {mandir.live_url && (
-          <a href={mandir.live_url} rel="noopener" className={actionPillClass}>
-            <PlayIcon />
-            {isYouTube(mandir.live_url)
-              ? t("mandir.watchYouTube")
-              : t("mandir.watchLive")}
-          </a>
-        )}
-        {mandir.donate_url && (
-          <a
-            href={mandir.donate_url}
-            rel="noopener"
-            className={actionPillClass}
+      {mandir.website && (
+        <a href={mandir.website} rel="noopener" className={actionTileClass}>
+          <GlobeIcon />
+          {t("mandir.website")}
+        </a>
+      )}
+      {mandir.live_url && (
+        <a href={mandir.live_url} rel="noopener" className={actionTileClass}>
+          <PlayIcon />
+          {isYouTube(mandir.live_url)
+            ? t("mandir.watchYouTube")
+            : t("mandir.watchLive")}
+        </a>
+      )}
+      {mandir.donate_url && (
+        <a href={mandir.donate_url} rel="noopener" className={actionTileClass}>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="size-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinejoin="round"
           >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="size-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinejoin="round"
-            >
-              <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
-            </svg>
-            {t("mandir.give")}
-          </a>
-        )}
-        <ShareButtons
-          label={t("mandir.share")}
-          text={t("mandir.shareText", { name: mandir.name, town: mandir.town })}
-          path={localePath(`/mandirs/${mandir.slug}`)}
-          copy={false}
-        />
-        <ReadAloud text={spokenMandir(mandir)} />
-      </div>
+            <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+          </svg>
+          {t("mandir.give")}
+        </a>
+      )}
+      <ShareButtons
+        label={t("mandir.share")}
+        text={t("mandir.shareText", { name: mandir.name, town: mandir.town })}
+        path={localePath(`/mandirs/${mandir.slug}`)}
+        copy={false}
+        tile
+      />
+      <ReadAloud text={spokenMandir(mandir)} tile />
     </div>
   );
 }
@@ -515,91 +516,58 @@ function EventRow({
     });
   const summary = (pageLocale() === "gu" && event.summary_gu) || event.summary;
   return (
-    <article
-      id={`event-${event.id}`}
-      className="has-card-link group hover:bg-surface -mx-3 flex scroll-mt-28 gap-4 rounded-2xl px-3 py-5 transition-colors duration-200 sm:gap-6 sm:py-6"
+    <EventCardView
+      id={event.id}
+      id2={`event-${event.id}`}
+      href={localePath(eventPath(mandir.slug, event.id))}
+      title={event.title}
+      titleGu={event.title_gu}
+      kind={event.kind}
+      at={event.next_starts_at}
+      allDay={event.all_day}
+      when={formatEventStart(event.next_starts_at, event.all_day)}
+      rule={rule}
+      cancelled={cancelled}
+      lang={storedLang()}
     >
-      <Morph name={morphName.eventDate(event.id)}>
-        <DateTile
-          date={event.next_starts_at}
-          label={formatEventStart(event.next_starts_at, true)}
-        />
-      </Morph>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <Morph name={morphName.eventTitle(event.id)}>
-          <h3
-            className={`text-xl leading-snug font-semibold ${cancelled ? "line-through" : ""}`}
-          >
-            <Link
-              href={localePath(eventPath(mandir.slug, event.id))}
-              className="card-link group-hover:text-peacock no-underline"
-            >
-              {event.title}
-            </Link>
-          </h3>
-        </Morph>
-        {event.title_gu && (
-          <p lang="gu" className="font-semibold">
-            {event.title_gu}
-          </p>
-        )}
-        <p className="text-muted">
-          {event.recurrence
-            ? `${t("event.repeatNext", { rule: rule ?? "" })}${formatEventStart(event.next_starts_at, event.all_day)}`
-            : formatTimeOfDay(event.next_starts_at, event.all_day)}
+      {event.venue_name && (
+        <p className="font-semibold">
+          {t("event.atVenue", { venue: event.venue_name })}
         </p>
-        {event.venue_name && (
-          <p className="font-semibold">
-            {t("event.atVenue", { venue: event.venue_name })}
-          </p>
-        )}
-        {summary && <p className="text-muted line-clamp-2">{summary}</p>}
-        {(cancelled ||
-          confirmed ||
-          kind ||
-          event.tickets_needed ||
-          sourceLabel(event)) && (
-          <p className="mt-1 flex flex-wrap items-center gap-2">
-            {cancelled && <Badge tone="kumkum">{t("event.cancelled")}</Badge>}
-            {confirmed ? (
-              <Badge tone="leaf">
-                <span aria-hidden="true">✓ </span>
-                {confirmed}
-              </Badge>
-            ) : (
-              sourceLabel(event) && (
-                <span className="text-muted text-base">
-                  {sourceLabel(event)}
-                </span>
-              )
-            )}
-            {kind && <Badge>{kind}</Badge>}
-            {event.tickets_needed && (
-              <Badge tone="marigold">{t("event.bookFirstBadge")}</Badge>
-            )}
-          </p>
-        )}
-        <JsonLd
-          data={eventData(
-            event,
-            mandir,
-            `${siteUrl()}${eventPath(mandir.slug, event.id)}`,
+      )}
+      {summary && <p className="text-muted line-clamp-2">{summary}</p>}
+      {(cancelled || confirmed || kind || event.tickets_needed) && (
+        <p className="mt-0.5 flex flex-wrap items-center gap-2 text-base">
+          {cancelled && <Badge tone="kumkum">{t("event.cancelled")}</Badge>}
+          {event.tickets_needed && (
+            <Badge tone="marigold">{t("event.bookFirstBadge")}</Badge>
           )}
-        />
-      </div>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="text-peacock mt-1 size-6 shrink-0 transition-transform group-hover:translate-x-1"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M5 12h14M13 6l6 6-6 6" />
-      </svg>
-    </article>
+          {kind && <span className="text-muted">{kind}</span>}
+          {kind && (confirmed || sourceLabel(event)) && (
+            <span aria-hidden="true" className="text-muted -mx-0.5">
+              ·
+            </span>
+          )}
+          {confirmed ? (
+            <span className="text-leaf-ink font-semibold">
+              <span aria-hidden="true">✓ </span>
+              {confirmed}
+            </span>
+          ) : (
+            sourceLabel(event) && (
+              <span className="text-muted">{sourceLabel(event)}</span>
+            )
+          )}
+        </p>
+      )}
+      <JsonLd
+        data={eventData(
+          event,
+          mandir,
+          `${siteUrl()}${eventPath(mandir.slug, event.id)}`,
+        )}
+      />
+    </EventCardView>
   );
 }
 
@@ -678,7 +646,7 @@ function MandirPhoto({ path, alt }: { path: string; alt: string }) {
   const large = photoUrl(path, 1200);
   if (!small || !large) return null;
   return (
-    <picture className="relative block">
+    <picture className="relative -mx-4 -mt-3 block sm:mx-0 sm:mt-0">
       <source media="(min-width: 1024px)" srcSet={large} />
       <img
         src={small}
@@ -686,7 +654,7 @@ function MandirPhoto({ path, alt }: { path: string; alt: string }) {
         width={640}
         height={360}
         decoding="async"
-        className="bg-sunk aspect-[16/9] w-full rounded-3xl object-cover lg:aspect-[21/8] lg:max-h-[26rem]"
+        className="bg-sunk aspect-[16/9] w-full object-cover sm:rounded-3xl"
       />
     </picture>
   );

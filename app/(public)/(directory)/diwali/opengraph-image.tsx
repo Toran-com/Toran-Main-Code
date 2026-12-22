@@ -1,4 +1,5 @@
 import { cardSize, shareCard } from "@/lib/share-card";
+import { festivalPoster } from "@/lib/skies";
 import { DIWALI } from "@/lib/seasons";
 
 export const alt = "Diwali at mandirs across the UK";
@@ -10,5 +11,6 @@ export default function Image() {
     kicker: DIWALI.name,
     title: `${DIWALI.name} at mandirs across the UK`,
     detail: DIWALI.cardDetail,
+    picture: festivalPoster(DIWALI.main),
   });
 }

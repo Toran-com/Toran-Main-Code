@@ -7,7 +7,7 @@ import { Countdown } from "@/components/countdown";
 import { EventList, POSTCODE_CREDIT } from "@/components/event-list";
 import { JsonLd } from "@/components/json-ld";
 import { DateTile } from "@/components/date-tile";
-import { Toran } from "@/components/ornaments";
+import { PosterHero } from "@/components/poster-hero";
 import { PlacePicker } from "@/components/place-picker";
 import { LoadProblem } from "@/components/public-shell";
 import { ShareButtons } from "@/components/share-buttons";
@@ -67,25 +67,17 @@ export function SeasonPage({
           },
         ])}
       />
-      {/* The page's bold moment: the season and its days under a toran. */}
-      <header className="own-toran bg-night text-on-night rise relative overflow-hidden rounded-[2rem]">
-        <Toran night />
-        <div
-          aria-hidden="true"
-          className="rangoli-art rangoli-art-night pointer-events-none absolute -top-10 -right-28 size-[24rem] opacity-10 sm:size-[30rem] sm:opacity-20"
-        />
-        <div className="relative flex flex-col gap-4 px-5 pt-2 pb-8 sm:px-10 sm:pb-10">
-          <h1 className="font-display text-5xl leading-[1.02] tracking-tight sm:text-6xl">
-            {text.title}
-          </h1>
-          <p className="text-night-muted max-w-prose text-lg leading-relaxed">
-            {text.intro}
-          </p>
-          <Suspense fallback={null}>
-            <SeasonDays season={season} />
-          </Suspense>
-        </div>
-      </header>
+      <PosterHero slug={season.main}>
+        <h1 className="font-display text-[2.375rem] leading-[1.02] tracking-tight sm:text-6xl">
+          {text.title}
+        </h1>
+        <p className="text-night-muted max-w-prose text-lg leading-snug">
+          {text.intro}
+        </p>
+        <Suspense fallback={null}>
+          <SeasonDays season={season} />
+        </Suspense>
+      </PosterHero>
       <Suspense fallback={<EventListSkeleton />}>
         <SeasonBody season={season} searchParams={searchParams} />
       </Suspense>
@@ -116,7 +108,7 @@ export async function SeasonDays({ season }: { season: Season }) {
         </h2>
         <Countdown date={main.starts_on} night />
       </div>
-      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid grid-cols-1 gap-2 xl:grid-cols-2">
         {days.map((d) => (
           <li
             key={d.slug}
@@ -149,7 +141,7 @@ export async function SeasonDays({ season }: { season: Season }) {
       </ul>
       {days.some((d) => !d.verified) && (
         <p className="text-night-muted text-base">
-          <span className="bg-night-accent/15 text-night-accent rounded-full px-3 py-0.5 font-semibold">
+          <span className="bg-night-accent/15 text-night-accent inline-block w-fit rounded-2xl px-3 py-0.5 font-semibold">
             {t("festival.dateNotChecked")}
           </span>
         </p>
@@ -266,7 +258,7 @@ async function SeasonBody({
           <section aria-labelledby="events" className="flex flex-col gap-4">
             <h2
               id="events"
-              className="font-display text-3xl leading-tight sm:text-4xl"
+              className="font-display text-[1.75rem] leading-tight sm:text-4xl"
             >
               {t("festival.atMandirs", { name: text.name })}
             </h2>
@@ -342,7 +334,7 @@ async function SeasonBody({
                   <Link
                     href={localePath(`/${season.slug}/${town.slug}`)}
                     prefetch={false}
-                    className="border-line-strong bg-surface text-ink hover:border-peacock/60 inline-flex items-baseline gap-2 rounded-full border px-4 py-1.5 text-base font-medium no-underline"
+                    className="border-line bg-surface text-ink hover:border-line-strong inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-1.5 text-base font-semibold no-underline"
                   >
                     {town.town}
                     <span className="text-muted tabular-nums">

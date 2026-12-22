@@ -12,12 +12,15 @@ export type HubMandirRow = {
   name: string;
   town: string;
   opening_hours: Json | null;
+  tradition: string | null;
+  photo_path: string | null;
 };
 
 export type HubEventRow = {
   id: string;
   title: string;
   title_gu: string | null;
+  kind: string;
   all_day: boolean;
   status: string;
   mandir: { slug: string; name: string; town: string };
@@ -48,7 +51,7 @@ export async function mandirsForHub(
   if (!slugs.length) return { state: "ok", data: [] };
   const { data, error } = await db
     .from("mandirs")
-    .select("slug, name, town, opening_hours")
+    .select("slug, name, town, opening_hours, tradition, photo_path")
     .in("slug", slugs);
   if (error) {
     cacheLife("minutes");
@@ -78,7 +81,7 @@ export async function eventsForHub(
   const { data, error } = await db
     .from("events")
     .select(
-      "id, title, title_gu, all_day, status, mandir:mandirs!inner (slug, name, town)",
+      "id, title, title_gu, kind, all_day, status, mandir:mandirs!inner (slug, name, town)",
     )
     .in("id", ids)
     .in("status", ["published", "cancelled"]);

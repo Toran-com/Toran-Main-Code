@@ -112,7 +112,7 @@ async function Numbers({
             aria-current={p === period ? "page" : undefined}
             className={`rounded-full border px-4 py-1.5 text-base font-semibold ${
               p === period
-                ? "border-peacock bg-peacock text-on-peacock"
+                ? "border-ink bg-ink text-bg"
                 : "border-line hover:bg-sunk"
             }`}
           >

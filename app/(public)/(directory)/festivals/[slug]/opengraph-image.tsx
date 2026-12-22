@@ -1,6 +1,7 @@
 import { getFestival } from "@/lib/directory";
 import { formatDateRange } from "@/lib/format";
 import { cardSize, shareCard } from "@/lib/share-card";
+import { festivalPoster } from "@/lib/skies";
 import { site } from "@/lib/site";
 
 export const alt = "The festival's name and UK dates";
@@ -27,5 +28,6 @@ export default async function Image({
     title: festival.name,
     detail: next ? formatDateRange(next.starts_on, next.ends_on) : undefined,
     date: next?.starts_on,
+    picture: festivalPoster(festival.slug),
   });
 }

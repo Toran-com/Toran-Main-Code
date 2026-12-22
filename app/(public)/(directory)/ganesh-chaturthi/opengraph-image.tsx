@@ -1,4 +1,5 @@
 import { cardSize, shareCard } from "@/lib/share-card";
+import { festivalPoster } from "@/lib/skies";
 import { GANESH_CHATURTHI } from "@/lib/seasons";
 
 export const alt = "Ganesh Chaturthi at mandirs across the UK";
@@ -10,5 +11,6 @@ export default function Image() {
     kicker: GANESH_CHATURTHI.name,
     title: `${GANESH_CHATURTHI.name} at mandirs across the UK`,
     detail: GANESH_CHATURTHI.cardDetail,
+    picture: festivalPoster(GANESH_CHATURTHI.main),
   });
 }

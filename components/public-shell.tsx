@@ -47,9 +47,9 @@ export const wideClass = "mx-auto w-full max-w-[88rem] px-4 sm:px-8 lg:px-12";
 // turns a little see-through, with the page blurred behind it, and on a
 // phone it slides away while you scroll down and comes back as soon as
 // you scroll up (components/scroll-chrome.tsx and app/globals.css). A thin
-// gold line along its foot shows how far down the page you are. The toran
-// hangs below it, except where the page hangs its own over a bold moment.
-export function SiteHeader({ toran = true }: { toran?: boolean }) {
+// saffron line along its foot shows how far down the page you are. The
+// garland hangs over the home page's welcome and the foot of every page.
+export function SiteHeader() {
   const t = pageT();
   // English, the translations that have been checked, and the page's own
   // language (so a draft page links back to English).
@@ -72,7 +72,7 @@ export function SiteHeader({ toran = true }: { toran?: boolean }) {
     <>
       <ScrollChrome />
       <FamilySync />
-      <header className="site-header bg-night text-on-night sticky top-0 z-30">
+      <header className="site-header bg-bg text-ink sticky top-0 z-30">
         <span aria-hidden="true" className="scroll-progress" />
         <div
           className={`${wideClass} flex items-center justify-between gap-x-3 py-2.5 sm:gap-x-6 sm:py-3`}
@@ -80,21 +80,21 @@ export function SiteHeader({ toran = true }: { toran?: boolean }) {
           <Link
             href={localePath("/")}
             aria-label={t("shell.home")}
-            className="text-on-night inline-flex min-h-[44px] shrink-0 items-center no-underline"
+            className="text-ink inline-flex min-h-[44px] shrink-0 items-center no-underline"
           >
-            <Logo night />
+            <Logo />
           </Link>
           <SiteNav links={places} />
           {/* The header's buttons keep their size whatever the text size
               (at least 18px), so the row always fits a phone; the page
-              below grows. A gold "Log in" is always there; on phones under
+              below grows. "Log in" is always there; on phones under
               430px wide Search is in the menu only, to make room for it. */}
           <div className="ml-auto flex items-center gap-[4px] sm:gap-[8px]">
             <Link
               href={localePath("/search")}
               aria-label={t("shell.search")}
               title={t("shell.search")}
-              className="text-on-night hover:bg-on-night/10 inline-flex size-[44px] shrink-0 items-center justify-center rounded-full no-underline transition-colors max-[429px]:hidden"
+              className="text-ink hover:bg-sunk inline-flex size-[44px] shrink-0 items-center justify-center rounded-full no-underline transition-colors max-[429px]:hidden"
             >
               <svg
                 aria-hidden="true"
@@ -156,7 +156,6 @@ export function SiteHeader({ toran = true }: { toran?: boolean }) {
           </div>
         </div>
       </header>
-      {toran && <Toran className="site-toran" />}
       {/* Tab names of their own: in some languages (Tamil) the page
           names are too long for a quarter of a small phone. */}
       <TabBar
@@ -280,13 +279,10 @@ export function PageHeading({
   intro?: ReactNode;
 }) {
   return (
-    <div className="rise flex flex-col gap-2 pt-1 sm:gap-4 sm:pt-6">
-      <h1 className="font-display text-[2.125rem] leading-[1.05] tracking-tight sm:text-6xl">
+    <div className="rise flex flex-col gap-1.5 pt-2 sm:gap-3 sm:pt-8">
+      <h1 className="font-display text-[2.25rem] leading-[1.02] tracking-tight sm:text-6xl">
         {title}
       </h1>
-      {/* A short gold rule with a diamond, drawn in as the page opens:
-          the same mark as beside a town in the lists. */}
-      <span aria-hidden="true" className="heading-mark" />
       {intro && (
         <p className="text-muted max-w-prose text-lg leading-relaxed">
           {intro}

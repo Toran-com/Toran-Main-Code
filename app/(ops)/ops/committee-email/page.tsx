@@ -36,6 +36,7 @@ export default function CommitteeEmailPage(
 ) {
   return (
     <OpsPage
+      path="/ops/committee-email"
       title="Weekly committee email"
       intro="The weekly email to each mandir's committee, with last week's numbers drawn as pictures."
     >

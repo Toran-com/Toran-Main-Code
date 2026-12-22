@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   type ReactNode,
@@ -10,16 +11,9 @@ import {
 } from "react";
 import { countFollow, Star, useFollowing } from "@/components/follow";
 import { sendCount } from "@/components/count-visits";
-import { CalendarIcon, ClockIcon, WhatsAppIcon } from "@/components/icons";
-import { OpenNow } from "@/components/open-now";
+import { CalendarIcon, ClockIcon } from "@/components/icons";
 import { usePlan } from "@/components/plan";
-import {
-  addSlots,
-  type MySlot,
-  MySlotItem,
-  slotMandir,
-  useMySlots,
-} from "@/components/seva-slots";
+import { type MySlot, slotMandir, useMySlots } from "@/components/my-slots";
 import {
   actionPillClass,
   cardClass,
@@ -27,15 +21,10 @@ import {
   pillButtonClass,
   quietButtonClass,
 } from "@/components/ui";
-import { PushToggle } from "@/components/push-toggle";
-import { SubscribeCalendar } from "@/components/subscribe-calendar";
-import { useOrigin } from "@/components/use-origin";
 import { type Locale, useLocale, useT } from "@/components/use-t";
 import { withLocale } from "@/lib/i18n/paths";
 import {
-  clearVisits,
   forgetVisit,
-  mergeVisits,
   notePlanned,
   onVisitsChange,
   parseVisits,
@@ -43,45 +32,56 @@ import {
   setWent,
   visitsSnapshot,
 } from "@/lib/event-history";
-import {
-  clearFollowing,
-  followingSnapshot,
-  mergeFollowing,
-  parseFollowing,
-  setFollowing,
-} from "@/lib/follow";
+import { setFollowing } from "@/lib/follow";
 import { loadHub, type HubDetails } from "@/lib/hub-actions";
-import {
-  comingUp,
-  decodeMove,
-  encodeMove,
-  hubPath,
-  type MoveData,
-  yearTotals,
-} from "@/lib/hub";
+import { comingUp, yearTotals } from "@/lib/hub";
 import { enHub } from "@/lib/i18n/client/hub";
-import { syncPushMandirs, turnOff } from "@/lib/push-client";
+import { syncPushMandirs } from "@/lib/push-client";
 import { londonDate } from "@/lib/london";
-import { readSaved, savePlace } from "@/lib/place-memory";
-import { clearPlan, mergePlan, planHref } from "@/lib/plan";
+import { planHref } from "@/lib/plan";
 import {
-  clearDone,
   doneSnapshot,
   forgetDone,
-  keepEnded,
   onDoneChange,
   parseDone,
   shiftHours,
+  keepEnded,
 } from "@/lib/seva-history";
-import { whatsAppLink } from "@/lib/whatsapp";
 import { FAMILY_ACCOUNTS } from "@/lib/family-flag";
+
+// Fetched only once this phone has something to show in them, so an empty
+// My Toran stays light.
+const Settings = dynamic(() =>
+  import("@/components/hub-settings").then((m) => m.Settings),
+);
+const MoveIn = dynamic(() =>
+  import("@/components/hub-move-in").then((m) => m.MoveIn),
+);
+const MySlotItem = dynamic(() =>
+  import("@/components/seva-slots").then((m) => m.MySlotItem),
+);
+const OpenNow = dynamic(() =>
+  import("@/components/open-now").then((m) => m.OpenNow),
+);
+const EventCardView = dynamic(() =>
+  import("@/components/event-card-view").then((m) => m.EventCardView),
+);
+const PushToggle = dynamic(() =>
+  import("@/components/push-toggle").then((m) => m.PushToggle),
+);
+const SubscribeCalendar = dynamic(() =>
+  import("@/components/subscribe-calendar").then((m) => m.SubscribeCalendar),
+);
+const MandirCover = dynamic(() =>
+  import("@/components/mandir-cover").then((m) => m.MandirCover),
+);
 
 // My Toran: everything this phone keeps, in one place, with big tiles at
 // the top to jump to each part. Nothing here is stored by Toran: the
 // mandirs, plan, past events and seva come from the phone's storage, and
 // only their ids are sent to look up names (lib/hub-actions.ts).
 
-type T = (
+export type HubT = (
   key: keyof typeof enHub,
   values?: Record<string, string | number>,
 ) => string;
@@ -144,7 +144,7 @@ function useDetails(
 }
 
 // "Today" or "Tomorrow" for a time, in UK days.
-function soon(at: string, now: Date, t: T): string | null {
+function soon(at: string, now: Date, t: HubT): string | null {
   const day = londonDate(new Date(at));
   const today = londonDate(now);
   if (day === today) return t("hub.today");
@@ -165,7 +165,13 @@ function plainDate(at: string, locale: string): string {
 type Part = "coming" | "mandirs" | "seva" | "past" | "plan";
 
 export function Hub() {
-  const t = useT(enHub) as T;
+  const t = useT(enHub) as HubT;
+  // Opened from a "move to a new phone" link.
+  const [moving] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.location.hash.startsWith("#move="),
+  );
   const locale = useLocale();
   const minute = useSyncExternalStore(subscribeMinute, thisMinute, notYet);
   const following = useFollowing();
@@ -303,7 +309,7 @@ export function Hub() {
 
   return (
     <div id="top" className="flex flex-col gap-10 sm:gap-12">
-      <MoveIn t={t} />
+      {moving && <MoveIn t={t} />}
       {/* With family accounts on, the note above the hub says where things
           are kept instead (components/family-account-note.tsx). */}
       {!FAMILY_ACCOUNTS && (
@@ -314,22 +320,20 @@ export function Hub() {
         <Welcome t={t} locale={locale} />
       ) : (
         <nav aria-label={t("hub.parts")}>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-3 lg:grid-cols-6">
             {tiles
               .filter((tile) => tile.show)
               .map((tile) => (
                 <li key={tile.href}>
                   <a
                     href={tile.href}
-                    className={`${cardClass} hover:border-peacock/60 flex h-full min-h-28 flex-col justify-between gap-2 p-4 no-underline transition active:scale-[0.98] sm:p-5`}
+                    className={`${cardClass} hover:shadow-lift flex h-full items-center gap-3 p-3 no-underline transition active:scale-[0.98] sm:gap-4 sm:p-4`}
                   >
-                    <span className="text-peacock [&_svg]:size-7">
+                    <span className="bg-press/20 text-ink grid size-11 shrink-0 place-items-center rounded-2xl [&_svg]:size-6">
                       {tile.icon}
                     </span>
-                    <span className="flex flex-col">
-                      <span className="text-ink text-xl font-semibold">
-                        {tile.label}
-                      </span>
+                    <span className="flex min-w-0 flex-col leading-tight">
+                      <span className="text-ink font-bold">{tile.label}</span>
                       {tile.detail && (
                         <span className="text-muted text-base">
                           {tile.detail}
@@ -345,10 +349,7 @@ export function Hub() {
 
       {(totals.events > 0 || totals.shifts > 0) && (
         <section aria-labelledby="year" className="flex flex-col gap-3">
-          <h2
-            id="year"
-            className="text-marigold-ink text-base font-semibold tracking-[0.12em] uppercase"
-          >
+          <h2 id="year" className="font-display text-2xl leading-tight">
             {t("hub.year")}
           </h2>
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -380,61 +381,62 @@ export function Hub() {
       {shows("coming") && (
         <Section id="coming" title={t("hub.tile.coming")} t={t}>
           {upcoming.length ? (
-            <ul className="divide-line flex flex-col divide-y">
+            <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
               {upcoming.map((item) => {
                 const badge = soon(item.at, now, t);
                 if (item.kind === "seva") {
                   const s = item.slot;
                   return (
-                    <li
-                      key={`seva-${s.slot}`}
-                      className="flex flex-col gap-1 py-3"
-                    >
-                      <p className="flex flex-wrap items-center gap-2">
-                        {badge && <Pill>{badge}</Pill>}
-                        <span className="text-marigold-ink font-semibold">
-                          {s.label}
-                        </span>
-                      </p>
-                      <Link
+                    <li key={`seva-${s.slot}`}>
+                      <EventCardView
+                        id={`seva-${s.slot}`}
                         href={s.path}
-                        className="text-ink text-lg font-semibold"
+                        title={`${t("hub.coming.seva", { role: s.role })}: ${s.title}`}
+                        kind="seva"
+                        at={s.starts_at}
+                        allDay={false}
+                        when={s.label}
+                        place={s.place}
                       >
-                        {t("hub.coming.seva", { role: s.role })}: {s.title}
-                      </Link>
-                      <p className="text-muted">{s.place}</p>
+                        {badge && (
+                          <p>
+                            <Pill>{badge}</Pill>
+                          </p>
+                        )}
+                      </EventCardView>
                     </li>
                   );
                 }
                 const e = loaded?.events[item.id];
                 return (
-                  <li
-                    key={`event-${item.id}`}
-                    className="flex flex-col gap-1 py-3"
-                  >
-                    <p className="flex flex-wrap items-center gap-2">
-                      {badge && <Pill>{badge}</Pill>}
-                      <span className="text-marigold-ink font-semibold">
-                        {when(item.id, item.at)}
-                      </span>
-                      {e?.cancelled && (
-                        <Pill tone="kumkum">{t("hub.cancelled")}</Pill>
-                      )}
-                    </p>
-                    {e ? (
-                      <Link
-                        href={e.path}
-                        className="text-ink text-lg font-semibold"
-                      >
-                        {e.title}
-                      </Link>
-                    ) : (
-                      <p className="text-lg font-semibold">{t("hub.event")}</p>
-                    )}
-                    <p className="text-muted">
-                      {e ? `${e.mandir}, ${e.town} · ` : ""}
-                      {t("hub.coming.plan")}
-                    </p>
+                  <li key={`event-${item.id}`}>
+                    <EventCardView
+                      id={item.id}
+                      href={
+                        e?.path ??
+                        planHref(
+                          locale,
+                          plan.map((p) => p.id),
+                        )
+                      }
+                      title={e?.title ?? t("hub.event")}
+                      kind={e?.kind ?? "other"}
+                      at={item.at}
+                      allDay={e?.allDay ?? false}
+                      when={when(item.id, item.at)}
+                      place={e && `${e.mandir}, ${e.town}`}
+                      cancelled={e?.cancelled}
+                    >
+                      <p className="flex flex-wrap items-center gap-2 pt-1">
+                        {badge && <Pill>{badge}</Pill>}
+                        {e?.cancelled && (
+                          <Pill tone="kumkum">{t("hub.cancelled")}</Pill>
+                        )}
+                        <span className="text-muted text-base">
+                          {t("hub.coming.plan")}
+                        </span>
+                      </p>
+                    </EventCardView>
                   </li>
                 );
               })}
@@ -459,22 +461,31 @@ export function Hub() {
           {following.length ? (
             <>
               <PushToggle />
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {following.map((slug) => {
                   const m = loaded?.mandirs[slug];
                   const name = m?.name ?? slug.replace(/-/g, " ");
                   return (
                     <li
                       key={slug}
-                      className={`${cardClass} flex flex-col gap-3 p-5`}
+                      className={`${cardClass} flex flex-col gap-3 overflow-hidden p-5`}
                     >
+                      <MandirCover
+                        mandir={{
+                          slug,
+                          name,
+                          tradition: m?.tradition,
+                          photo_path: m?.photo_path,
+                        }}
+                        className="-mx-5 -mt-5 aspect-[5/2] w-[calc(100%+2.5rem)] max-w-none"
+                      />
                       <div className="flex flex-col gap-1">
                         <Link
                           href={
                             m?.path ??
                             withLocale(`/mandirs/${slug}`, locale as Locale)
                           }
-                          className="text-ink text-xl font-semibold"
+                          className="font-display text-ink hover:text-peacock text-xl leading-[1.15] no-underline"
                         >
                           {name}
                         </Link>
@@ -487,7 +498,7 @@ export function Hub() {
                             <span className="text-muted block text-base">
                               {t("hub.mandirs.next")}
                             </span>
-                            <span className="text-marigold-ink block font-semibold">
+                            <span className="text-date block font-bold">
                               {m.next.when}
                             </span>
                             <Link
@@ -585,9 +596,7 @@ export function Hub() {
                   const hours = shiftHours(s);
                   return (
                     <li key={s.slot} className="flex flex-col gap-1 py-3">
-                      <p className="text-marigold-ink font-semibold">
-                        {s.label}
-                      </p>
+                      <p className="text-date font-bold">{s.label}</p>
                       <p className="text-lg font-semibold">
                         {s.role} ·{" "}
                         <Link href={s.path} className="text-ink">
@@ -644,7 +653,7 @@ export function Hub() {
                   return (
                     <li key={v.id} className="flex flex-col gap-2">
                       <p>
-                        <span className="text-marigold-ink block font-semibold">
+                        <span className="text-date block font-bold">
                           {when(v.id, v.at)}
                         </span>
                         <span className="text-lg font-semibold">{title}</span>
@@ -686,9 +695,7 @@ export function Hub() {
                   const title = eventTitle(v.id);
                   return (
                     <li key={v.id} className="flex flex-col gap-1 py-3">
-                      <p className="text-marigold-ink font-semibold">
-                        {when(v.id, v.at)}
-                      </p>
+                      <p className="text-date font-bold">{when(v.id, v.at)}</p>
                       {e ? (
                         <Link
                           href={e.path}
@@ -748,7 +755,7 @@ function Section({
 }: {
   id: string;
   title: string;
-  t: T;
+  t: HubT;
   children: ReactNode;
 }) {
   return (
@@ -759,7 +766,7 @@ function Section({
     >
       <h2
         id={`${id}-title`}
-        className="font-display text-4xl leading-tight tracking-tight sm:text-5xl"
+        className="font-display text-[1.75rem] leading-tight tracking-tight sm:text-5xl"
       >
         {title}
       </h2>
@@ -776,7 +783,7 @@ function Section({
 
 // A phone with nothing saved yet: three ways to start, instead of a page
 // of empty parts.
-function Welcome({ t, locale }: { t: T; locale: Locale }) {
+function Welcome({ t, locale }: { t: HubT; locale: Locale }) {
   const starts: [string, string, string, ReactNode][] = [
     [
       "/mandirs",
@@ -802,7 +809,10 @@ function Welcome({ t, locale }: { t: T; locale: Locale }) {
       aria-labelledby="welcome"
       className={`${cardClass} flex flex-col gap-4 p-5 sm:p-7`}
     >
-      <h2 id="welcome" className="font-display text-3xl sm:text-4xl">
+      <h2
+        id="welcome"
+        className="font-display text-2xl leading-tight sm:text-4xl"
+      >
         {t("hub.welcome.title")}
       </h2>
       <p>{t("hub.welcome.text")}</p>
@@ -813,7 +823,7 @@ function Welcome({ t, locale }: { t: T; locale: Locale }) {
               href={withLocale(href, locale)}
               className="border-line hover:border-peacock/60 flex items-center gap-4 rounded-2xl border p-4 no-underline transition active:scale-[0.98]"
             >
-              <span className="text-peacock shrink-0 [&_svg]:size-7">
+              <span className="bg-press/20 text-ink grid size-14 shrink-0 place-items-center rounded-2xl [&_svg]:size-7">
                 {icon}
               </span>
               <span className="flex min-w-0 flex-col break-words">
@@ -865,200 +875,6 @@ function Pill({
     >
       {children}
     </span>
-  );
-}
-
-// Text size, the place for events nearby, moving to a new phone, and
-// clearing everything.
-function Settings({ t, data }: { t: T; data: MoveData }) {
-  const locale = useLocale();
-  const origin = useOrigin();
-  const [place, setPlace] = useState(() => readSaved());
-  const [copied, setCopied] = useState(false);
-  const [asking, setAsking] = useState(false);
-  const [cleared, setCleared] = useState(false);
-
-  const link = `${origin}${hubPath(locale)}#move=${encodeMove(data)}`;
-  const near = place && "near" in place ? place.near : null;
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      window.prompt(t("hub.move.copy"), link);
-    }
-  }
-
-  function clearAll() {
-    void turnOff();
-    for (const slug of parseFollowing(followingSnapshot())) {
-      countFollow(slug, false);
-    }
-    clearFollowing();
-    clearPlan();
-    clearVisits();
-    clearDone();
-    savePlace(null);
-    setPlace(null);
-    setAsking(false);
-    setCleared(true);
-  }
-
-  return (
-    <div className="flex flex-col gap-6">
-      <p>{t("hub.settings.text")}</p>
-
-      <div className="flex flex-col gap-2">
-        <p>
-          {near
-            ? t("hub.settings.place", { place: near })
-            : t("hub.settings.noPlace")}
-        </p>
-        {near && (
-          <button
-            type="button"
-            onClick={() => {
-              savePlace(null);
-              setPlace(null);
-            }}
-            className={`${pillButtonClass} self-start`}
-          >
-            {t("hub.settings.forgetPlace")}
-          </button>
-        )}
-      </div>
-
-      <div className={`${cardClass} flex flex-col gap-3 p-5`}>
-        <h3 className="font-display text-2xl">{t("hub.move.title")}</h3>
-        <p>{t("hub.move.intro")}</p>
-        <p className="flex flex-wrap items-center gap-2">
-          <a
-            href={whatsAppLink(t("hub.move.message"), link)}
-            target="_blank"
-            rel="noopener"
-            className={actionPillClass}
-          >
-            <WhatsAppIcon />
-            {t("hub.move.whatsapp")}
-          </a>
-          <button type="button" onClick={copy} className={actionPillClass}>
-            {t("hub.move.copy")}
-          </button>
-          <span aria-live="polite" className="text-leaf-ink font-semibold">
-            {copied ? t("hub.move.copied") : ""}
-          </span>
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-3">
-        <h3 className="font-display text-2xl">{t("hub.clear.title")}</h3>
-        <p>{t("hub.clear.intro")}</p>
-        {cleared && <Notice tone="success">{t("hub.clear.done")}</Notice>}
-        {asking ? (
-          <div className="border-kumkum/40 bg-kumkum/5 flex flex-col gap-3 rounded-2xl border p-4">
-            <p className="font-semibold">{t("hub.clear.sure")}</p>
-            <p className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={clearAll}
-                className="bg-kumkum text-on-peacock inline-flex cursor-pointer items-center rounded-full px-5 py-2 text-lg font-semibold"
-              >
-                {t("hub.clear.yes")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setAsking(false)}
-                className={`${quietButtonClass} px-5 py-2`}
-              >
-                {t("hub.clear.cancel")}
-              </button>
-            </p>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              setCleared(false);
-              setAsking(true);
-            }}
-            className={`${quietButtonClass} text-kumkum self-start`}
-          >
-            {t("hub.clear.button")}
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// A "move to a new phone" link that has just been opened: what's in it,
-// and a button to add it here.
-function MoveIn({ t }: { t: T }) {
-  // Only drawn in the browser (after My Toran has read the phone), so the
-  // address can be read straight away.
-  const [offer, setOffer] = useState<MoveData | "broken" | "added" | null>(
-    () => {
-      const match = /^#move=(.+)$/.exec(window.location.hash);
-      return match ? (decodeMove(match[1]) ?? "broken") : null;
-    },
-  );
-
-  // Out of the address, so a reload doesn't ask again.
-  useEffect(() => {
-    if (window.location.hash.startsWith("#move=")) {
-      history.replaceState(null, "", window.location.pathname);
-    }
-  }, []);
-
-  if (!offer) return null;
-  if (offer === "broken")
-    return <Notice tone="error">{t("hub.import.broken")}</Notice>;
-  if (offer === "added")
-    return <Notice tone="success">{t("hub.import.added")}</Notice>;
-
-  function add(data: MoveData) {
-    mergeFollowing(data.following);
-    mergePlan(data.plan);
-    mergeVisits(data.visits);
-    keepEnded(data.done);
-    addSlots(data.slots);
-    setOffer("added");
-  }
-
-  return (
-    <section
-      aria-labelledby="move-in"
-      className="border-peacock/40 bg-peacock/5 flex flex-col gap-3 rounded-3xl border p-5"
-    >
-      <h2 id="move-in" className="font-display text-3xl">
-        {t("hub.import.title")}
-      </h2>
-      <p>
-        {t("hub.import.summary", {
-          mandirs: offer.following.length,
-          events: offer.plan.length + offer.visits.length,
-          seva: offer.done.length + offer.slots.length,
-        })}
-      </p>
-      <p className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => add(offer)}
-          className="bg-peacock text-on-peacock hover:bg-peacock-deep inline-flex cursor-pointer items-center rounded-full px-6 py-3 text-lg font-semibold"
-        >
-          {t("hub.import.add")}
-        </button>
-        <button
-          type="button"
-          onClick={() => setOffer(null)}
-          className={quietButtonClass}
-        >
-          {t("hub.import.no")}
-        </button>
-      </p>
-    </section>
   );
 }
 

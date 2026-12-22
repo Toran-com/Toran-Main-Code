@@ -103,7 +103,9 @@ async function Ops({ searchParams }: Pick<PageProps<"/ops">, "searchParams">) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-display text-3xl">{greeting()}</p>
+        <p className="font-display text-2xl leading-tight sm:text-3xl">
+          {greeting()}
+        </p>
         <p className="bg-leaf/10 text-leaf-ink inline-flex items-center gap-2 rounded-full px-4 py-1 text-base font-semibold">
           <span aria-hidden="true">●</span> Unlocked.
         </p>
@@ -118,7 +120,7 @@ async function Ops({ searchParams }: Pick<PageProps<"/ops">, "searchParams">) {
             >
               <span
                 className={`font-display text-5xl leading-none ${
-                  f.urgent && f.value ? "text-marigold-ink" : "text-ink"
+                  f.urgent && f.value ? "text-date" : "text-ink"
                 }`}
               >
                 {f.value ?? "–"}
@@ -136,7 +138,7 @@ async function Ops({ searchParams }: Pick<PageProps<"/ops">, "searchParams">) {
         aria-labelledby="claims"
         className="flex scroll-mt-24 flex-col gap-3"
       >
-        <h2 id="claims" className="text-2xl font-bold">
+        <h2 id="claims" className="font-display text-2xl leading-tight">
           Mandir claims to check
         </h2>
         {error ? (
@@ -209,10 +211,10 @@ async function Ops({ searchParams }: Pick<PageProps<"/ops">, "searchParams">) {
       </section>
 
       <section aria-labelledby="tools" className="flex flex-col gap-4">
-        <h2 id="tools" className="text-2xl font-bold">
+        <h2 id="tools" className="font-display text-2xl leading-tight">
           Tools
         </h2>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {OPS_GROUPS.flatMap((g) => g.tools)
             .filter((tool) => tool.href !== "/ops")
             .map((tool) => (
@@ -221,7 +223,7 @@ async function Ops({ searchParams }: Pick<PageProps<"/ops">, "searchParams">) {
                   href={tool.href}
                   className="group border-line bg-surface hover:border-peacock/40 flex h-full items-start gap-4 rounded-3xl border p-5 no-underline transition-colors"
                 >
-                  <span className="bg-night text-night-accent grid size-12 shrink-0 place-items-center rounded-2xl">
+                  <span className="bg-press/25 text-ink grid size-12 shrink-0 place-items-center rounded-2xl">
                     <OpsIcon name={tool.icon} />
                   </span>
                   <span className="flex min-w-0 flex-col gap-1">
@@ -250,7 +252,7 @@ async function Ops({ searchParams }: Pick<PageProps<"/ops">, "searchParams">) {
         <Notice tone="success">Claim {String(query.decided)}.</Notice>
       )}
       <section aria-labelledby="positions" className="flex flex-col gap-3">
-        <h2 id="positions" className="text-2xl font-bold">
+        <h2 id="positions" className="font-display text-2xl leading-tight">
           Map positions
         </h2>
         {query.positions !== undefined && (

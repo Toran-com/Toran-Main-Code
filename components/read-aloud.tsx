@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { actionPillClass } from "@/components/ui";
+import { actionPillClass, actionTileClass } from "@/components/ui";
 import { useLocale, useT } from "@/components/use-t";
 import { enRead } from "@/lib/i18n/client/read";
 import { pickVoice, READ_ALOUD_ON, sentences } from "@/lib/read-aloud";
@@ -28,7 +28,14 @@ function subscribe(update: () => void) {
 // "Read aloud": the page's main details, spoken by the phone in the
 // page's language. Shown only when the phone has a voice for it, and
 // while it's switched on (READ_ALOUD_ON, off for now).
-export function ReadAloud({ text }: { text: string }) {
+export function ReadAloud({
+  text,
+  tile = false,
+}: {
+  text: string;
+  // As a tile in a page's row of things to do.
+  tile?: boolean;
+}) {
   const t = useT(enRead);
   const lang = SPEECH_LANGS[useLocale()];
   const hasVoice = useSyncExternalStore(
@@ -78,7 +85,7 @@ export function ReadAloud({ text }: { text: string }) {
       type="button"
       onClick={reading ? stop : start}
       aria-pressed={reading}
-      className={actionPillClass}
+      className={tile ? actionTileClass : actionPillClass}
     >
       <svg
         aria-hidden="true"

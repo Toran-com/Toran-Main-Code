@@ -18,6 +18,7 @@ import {
   quietButtonClass,
 } from "@/components/ui";
 import { CommitteeHeader } from "@/components/committee-header";
+import { EventPicture } from "@/components/event-picture";
 import { PageShell } from "@/components/page-shell";
 import { mandirKit } from "@/lib/season-kit";
 import { CopyText } from "@/components/copy-text";
@@ -218,7 +219,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
     ? await supabase
         .from("mandirs")
         .select(
-          "id, slug, name, town, postcode, website, live_url, donate_url, request_types, phone, photo_path, calendar, getting_there, facilities, visiting_note, opening_hours, aarti_times, times_from",
+          "id, slug, name, town, tradition, postcode, website, live_url, donate_url, request_types, phone, photo_path, calendar, getting_there, facilities, visiting_note, opening_hours, aarti_times, times_from",
         )
         .eq("slug", slug)
         .maybeSingle()
@@ -262,7 +263,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
   const { data: rows } = await supabase!
     .from("events")
     .select(
-      "id, title, summary, starts_at, all_day, status, confirmed_at, recurrence, festival_date_id, origin, event_occurrences (starts_at, cancelled)",
+      "id, title, summary, kind, starts_at, all_day, status, confirmed_at, recurrence, festival_date_id, origin, event_occurrences (starts_at, cancelled)",
     )
     .eq("mandir_id", mandir.id)
     .neq("status", "removed")
@@ -814,21 +815,31 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
     <li key={event.id} className="flex items-center gap-1">
       <Link
         href={`/manage/${mandir.slug}/events/${event.id}`}
-        className="hover:bg-sunk text-ink flex min-w-0 flex-1 flex-col rounded-2xl px-3 py-2.5 no-underline transition"
+        className="hover:bg-sunk text-ink flex min-w-0 flex-1 items-center gap-3 rounded-2xl p-2 no-underline transition"
       >
-        <span className="text-marigold-ink text-base font-semibold">
-          {event.recurrence &&
-            `${describeRule(event.recurrence, event.origin)} · next `}
-          {formatEventStart(event.next_starts_at, event.all_day)}
-        </span>
-        <span className="line-clamp-2 leading-snug font-semibold">
-          {event.title}
-        </span>
-        {event.status === "cancelled" && (
-          <span className="mt-1">
-            <Badge tone="kumkum">Cancelled</Badge>
+        <EventPicture
+          title={event.title}
+          kind={event.kind}
+          at={event.next_starts_at}
+          allDay={event.all_day}
+          icon="size-6"
+          className={`size-14 rounded-2xl ${event.status === "cancelled" ? "grayscale" : ""}`}
+        />
+        <span className="flex min-w-0 flex-col">
+          <span className="text-date text-base font-bold">
+            {event.recurrence &&
+              `${describeRule(event.recurrence, event.origin)} · next `}
+            {formatEventStart(event.next_starts_at, event.all_day)}
           </span>
-        )}
+          <span className="line-clamp-2 leading-snug font-semibold">
+            {event.title}
+          </span>
+          {event.status === "cancelled" && (
+            <span className="mt-1">
+              <Badge tone="kumkum">Cancelled</Badge>
+            </span>
+          )}
+        </span>
       </Link>
       <Sheet
         id={`event-${event.id}`}
@@ -844,7 +855,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
           </svg>
         }
       >
-        <p className="text-marigold-ink -mt-1 font-semibold">
+        <p className="text-date -mt-1 font-semibold">
           {formatEventStart(event.next_starts_at, event.all_day)}
         </p>
         <form action={changeEvent} className="flex flex-col gap-2">
@@ -934,7 +945,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
 
       {admin && !admin.consented_at && (
         <Card>
-          <h2 className="text-xl font-bold sm:text-2xl">
+          <h2 className="font-display text-[1.375rem] leading-tight">
             One thing to agree to
           </h2>
           <p>
@@ -994,7 +1005,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
                   key={n.id}
                   className="border-marigold bg-marigold/10 flex flex-col gap-1 rounded-2xl border-l-4 px-4 py-3"
                 >
-                  <p className="text-marigold-ink text-base font-semibold">
+                  <p className="text-date text-base font-semibold">
                     Your notice for visitors ·{" "}
                     {n.until_on === londonDate()
                       ? "showing today"
@@ -1166,7 +1177,10 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
               className="border-line bg-surface shadow-card flex flex-col rounded-3xl border"
             >
               <div className="flex flex-col gap-1 px-5 pt-4 pb-2">
-                <h2 id="posters" className="scroll-mt-24 text-xl font-bold">
+                <h2
+                  id="posters"
+                  className="font-display scroll-mt-24 text-[1.375rem] leading-tight"
+                >
                   Posters waiting for you
                   <span className="text-muted font-normal">
                     {" "}
@@ -1207,7 +1221,10 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
               className="border-line bg-surface shadow-card flex flex-col rounded-3xl border"
             >
               <div className="flex flex-col gap-1 px-5 pt-4 pb-1">
-                <h2 id="posted" className="scroll-mt-24 text-xl font-bold">
+                <h2
+                  id="posted"
+                  className="font-display scroll-mt-24 text-[1.375rem] leading-tight"
+                >
                   What Toran did for you
                   <span className="text-muted font-normal">
                     {" "}
@@ -1229,7 +1246,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
                   >
                     <span className="flex min-w-0 flex-1 basis-44 flex-col">
                       {item.event && (
-                        <span className="text-marigold-ink text-base font-semibold">
+                        <span className="text-date text-base font-semibold">
                           {formatEventStart(
                             item.event.starts_at,
                             item.event.all_day,
@@ -1321,7 +1338,10 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
             className="border-line bg-surface shadow-card flex flex-col rounded-3xl border"
           >
             <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-1">
-              <h2 id="upcoming" className="scroll-mt-24 text-xl font-bold">
+              <h2
+                id="upcoming"
+                className="font-display scroll-mt-24 text-[1.375rem] leading-tight"
+              >
                 Coming up
                 {events.length > 0 && (
                   <span className="text-muted font-normal">
@@ -2242,12 +2262,15 @@ function LinkWebsiteFirst({
   return (
     <section
       aria-labelledby="link-website"
-      className="border-peacock bg-peacock/5 flex flex-col gap-3 rounded-3xl border-2 p-5"
+      className="border-press bg-press/10 flex flex-col gap-3 rounded-3xl border-2 p-5"
     >
-      <p className="text-peacock text-base font-bold tracking-wide uppercase">
+      <p className="bg-press text-on-press self-start rounded-full px-3.5 py-1 text-base font-bold">
         Start here
       </p>
-      <h2 id="link-website" className="text-xl font-bold sm:text-2xl">
+      <h2
+        id="link-website"
+        className="font-display text-[1.375rem] leading-tight"
+      >
         Link your website
       </h2>
       <p>

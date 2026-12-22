@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { EventCardView } from "@/components/event-card-view";
+import { KindIcon } from "@/components/kind-icon";
+import { eventCover } from "@/lib/skies";
 import { AddToCalendar } from "@/components/add-to-calendar";
 import { MandirNotices } from "@/components/mandir-notices";
 import { CallAndDirections } from "@/components/call-directions";
@@ -11,14 +14,13 @@ import { Morph, morphName } from "@/components/morph";
 import { IWent } from "@/components/i-went";
 import { CalendarIcon, ClockIcon, PinIcon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
-import { Toran } from "@/components/ornaments";
 import { Badge, LoadProblem } from "@/components/public-shell";
 import { PlanButton } from "@/components/plan";
 import { ReadAloud } from "@/components/read-aloud";
 import { ShareButtons } from "@/components/share-buttons";
 import {
   buttonClass,
-  cardClass,
+  actionTilesClass,
   Notice,
   quietButtonClass,
 } from "@/components/ui";
@@ -123,7 +125,6 @@ export default async function EventPage({
   if (!result.data) notFound();
   const { mandir, event, upcoming } = result.data;
   const cancelled = event.status === "cancelled";
-  const rule = event.recurrence && describeRule(event.recurrence, event.origin);
   const mandirPath = localePath(`/mandirs/${mandir.slug}`);
   const path = eventPath(mandir.slug, event.id);
   const alsoOn =
@@ -155,53 +156,64 @@ export default async function EventPage({
           { name: event.title, url: `${siteUrl()}${path}` },
         ])}
       />
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         <Link
           href={mandirPath}
           lang={storedLang()}
-          className="text-peacock inline-flex min-h-11 items-center self-start font-semibold hover:underline"
+          className="text-peacock inline-flex min-h-11 items-center self-start font-bold no-underline hover:underline"
         >
           ← {mandir.name}
         </Link>
-
         <MandirNotices notices={mandir.notices} />
+      </div>
 
-        {/* The page's bold moment: the date and name under a toran. */}
-        <header className="own-toran bg-night text-on-night rise relative overflow-hidden rounded-[2rem]">
-          <Toran night />
-          <div
-            aria-hidden="true"
-            className="rangoli-art rangoli-art-night pointer-events-none absolute -top-16 -right-24 size-[22rem] opacity-20 sm:-right-16 sm:size-[32rem] sm:opacity-30"
-          />
-          <div className="relative flex flex-wrap items-end gap-x-8 gap-y-5 px-5 pt-2 pb-8 sm:px-12 sm:pt-4 sm:pb-12">
-            <Morph name={morphName.eventDate(event.id)}>
-              <DateTile
-                date={event.next_starts_at}
-                label={formatEventStart(event.next_starts_at, true)}
-                size="lg"
-                night
-              />
-            </Morph>
-            <div className="flex min-w-0 flex-[1_1_26rem] flex-col gap-3">
-              {(cancelled || !upcoming || rule || kindLabel(event.kind)) && (
-                <p className="flex flex-wrap gap-2">
+      {/* The picture, what it is and what to do about it; then the rest
+          under the picture. On a phone one after the other; on a laptop
+          the card stays beside it as you read. */}
+      <div className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(24rem,28rem)] lg:items-start xl:gap-x-16">
+        <div className="relative -mx-4 -mt-3 sm:mx-0">
+          <Morph name={morphName.eventDate(event.id)}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={eventCover(mandir, {
+                title: event.title,
+                at: event.next_starts_at,
+                all_day: event.all_day,
+                kind: event.kind,
+              })}
+              alt=""
+              fetchPriority="high"
+              className={`aspect-[16/10] w-full object-cover sm:rounded-3xl lg:aspect-[16/9] ${cancelled || !upcoming ? "grayscale" : ""}`}
+            />
+          </Morph>
+          <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6">
+            <DateTile
+              date={event.next_starts_at}
+              label={formatEventStart(event.next_starts_at, true)}
+              size="lg"
+              night
+            />
+          </div>
+        </div>
+
+        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:row-span-2">
+          <div className="flex flex-col gap-5">
+            <header className="flex flex-col gap-2.5">
+              {(cancelled || !upcoming || kindLabel(event.kind)) && (
+                <p className="flex flex-wrap items-center gap-2">
                   {cancelled && (
-                    <span className="bg-kumkum rounded-full px-3 py-0.5 text-base font-semibold text-white">
+                    <span className="bg-kumkum rounded-full px-3 py-0.5 text-base font-bold text-white dark:text-[#1b1436]">
                       {t("event.cancelled")}
                     </span>
                   )}
                   {!upcoming && (
-                    <span className="bg-on-night/15 rounded-full px-3 py-0.5 text-base font-semibold">
+                    <span className="bg-sunk rounded-full px-3 py-0.5 text-base font-bold">
                       {t("event.finished")}
                     </span>
                   )}
-                  {rule && (
-                    <span className="bg-night-accent/15 text-night-accent rounded-full px-3 py-0.5 text-base font-semibold">
-                      {rule}
-                    </span>
-                  )}
                   {kindLabel(event.kind) && (
-                    <span className="bg-on-night/10 rounded-full px-3 py-0.5 text-base font-semibold">
+                    <span className="text-date inline-flex items-center gap-1.5 text-lg font-bold">
+                      <KindIcon kind={event.kind} />
                       {kindLabel(event.kind)}
                     </span>
                   )}
@@ -210,7 +222,7 @@ export default async function EventPage({
               <Morph name={morphName.eventTitle(event.id)}>
                 <h1
                   lang={storedLang()}
-                  className={`font-display text-[2.125rem] leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl ${cancelled ? "line-through" : ""}`}
+                  className={`font-display text-[2.25rem] leading-[1.02] tracking-tight break-words sm:text-5xl ${cancelled ? "line-through" : ""}`}
                 >
                   {event.title}
                 </h1>
@@ -220,44 +232,27 @@ export default async function EventPage({
                   {event.title_gu}
                 </p>
               )}
-              <Link
-                href={mandirPath}
-                lang={storedLang()}
-                className="text-night-muted hover:text-on-night w-fit text-lg underline decoration-1 underline-offset-4 sm:text-xl"
-              >
-                {mandir.name}, {mandir.town}
-              </Link>
-            </div>
-          </div>
-        </header>
-      </div>
+            </header>
 
-      {!upcoming && (
-        <Notice>
-          {t("event.finishedNote")}{" "}
-          <Link href={mandirPath} className="underline">
-            {t("event.seeWhatsOnAt", { name: mandir.name })}
-          </Link>
-          .
-        </Notice>
-      )}
-      {cancelled && upcoming && (
-        <Notice>
-          {t("event.cancelledNote")}{" "}
-          <Link href={mandirPath} className="underline">
-            {t("event.seeElseAt", { name: mandir.name })}
-          </Link>
-          .
-        </Notice>
-      )}
+            {!upcoming && (
+              <Notice>
+                {t("event.finishedNote")}{" "}
+                <Link href={mandirPath} className="underline">
+                  {t("event.seeWhatsOnAt", { name: mandir.name })}
+                </Link>
+                .
+              </Notice>
+            )}
+            {cancelled && upcoming && (
+              <Notice>
+                {t("event.cancelledNote")}{" "}
+                <Link href={mandirPath} className="underline">
+                  {t("event.seeElseAt", { name: mandir.name })}
+                </Link>
+                .
+              </Notice>
+            )}
 
-      <div className="flex flex-wrap items-start gap-x-16 gap-y-12">
-        {/* First on a phone, so the time, place and buttons come straight
-            after the name; beside the details on a wide screen, staying
-            in view while you read. */}
-        <aside className="flex min-w-0 flex-[1_1_20rem] flex-col gap-4 lg:sticky lg:top-28 lg:order-2">
-          <div className={`${cardClass} flex flex-col gap-6 p-6 sm:p-7`}>
-            <ReadAloud text={spokenEvent(result.data)} />
             <Details page={result.data} part="key" />
             {upcoming && !cancelled && (
               <div className="flex flex-col gap-3">
@@ -278,19 +273,25 @@ export default async function EventPage({
                   primary
                   quiet={!!event.tickets_url}
                 />
-                <ShareButtons
-                  text={eventShareText(event, mandir)}
-                  path={localePath(path)}
-                />
-                <PlanButton id={event.id} at={event.next_starts_at} />
-                <IWent id={event.id} at={event.next_starts_at} />
               </div>
             )}
-            <CallAndDirections
-              mandir={mandir}
-              place={venueOf(event)}
-              quiet={upcoming && !cancelled}
-            />
+            <div className={actionTilesClass}>
+              <CallAndDirections mandir={mandir} place={venueOf(event)} />
+              {upcoming && !cancelled && (
+                <>
+                  <ShareButtons
+                    text={eventShareText(event, mandir)}
+                    path={localePath(path)}
+                    tile
+                  />
+                  <PlanButton id={event.id} at={event.next_starts_at} tile />
+                </>
+              )}
+              <ReadAloud text={spokenEvent(result.data)} tile />
+            </div>
+            {upcoming && !cancelled && (
+              <IWent id={event.id} at={event.next_starts_at} />
+            )}
             {confirmedOn ? (
               <Badge tone="leaf">
                 <span aria-hidden="true">✓ </span>
@@ -304,13 +305,13 @@ export default async function EventPage({
           <Link
             prefetch={false}
             href={`/corrections?page=${encodeURIComponent(path)}`}
-            className="text-muted inline-flex min-h-11 items-center self-center text-base"
+            className="text-muted inline-flex min-h-11 items-center self-start text-base"
           >
             {t("page.somethingWrong")}
           </Link>
         </aside>
 
-        <div className="flex min-w-0 flex-[999_1_34rem] flex-col gap-12 sm:gap-16">
+        <div className="flex min-w-0 flex-col gap-10 sm:gap-14">
           {(event.summary || event.summary_gu) && (
             <section
               aria-labelledby="about"
@@ -318,7 +319,7 @@ export default async function EventPage({
             >
               <h2
                 id="about"
-                className="font-display text-4xl leading-tight sm:text-5xl"
+                className="font-display text-[1.75rem] leading-tight sm:text-4xl"
               >
                 {t("event.about")}
               </h2>
@@ -351,37 +352,24 @@ export default async function EventPage({
             <section aria-labelledby="also-on" className="flex flex-col">
               <h2
                 id="also-on"
-                className="font-display mb-2 text-4xl leading-tight sm:text-5xl"
+                className="font-display mb-3 text-[1.75rem] leading-tight sm:text-4xl"
               >
                 {t("event.alsoAt", { name: mandir.name })}
               </h2>
-              <ul className="divide-line flex flex-col divide-y">
+              <ul className="grid gap-3">
                 {alsoOn.map((e) => (
-                  <li
-                    key={e.id}
-                    className="has-card-link group hover:bg-surface -mx-3 flex items-center gap-4 rounded-2xl px-3 py-4 transition-colors duration-200 sm:gap-5"
-                  >
-                    <Morph name={morphName.eventDate(e.id)}>
-                      <DateTile
-                        date={e.next_starts_at}
-                        label={formatEventStart(e.next_starts_at, true)}
-                        size="sm"
-                      />
-                    </Morph>
-                    <span className="flex min-w-0 flex-col">
-                      <Morph name={morphName.eventTitle(e.id)}>
-                        <Link
-                          href={localePath(eventPath(mandir.slug, e.id))}
-                          lang={storedLang()}
-                          className="card-link group-hover:text-peacock text-lg leading-snug font-semibold no-underline sm:text-xl"
-                        >
-                          {e.title}
-                        </Link>
-                      </Morph>
-                      <span className="text-muted">
-                        {formatEventStart(e.next_starts_at, e.all_day)}
-                      </span>
-                    </span>
+                  <li key={e.id}>
+                    <EventCardView
+                      id={e.id}
+                      href={localePath(eventPath(mandir.slug, e.id))}
+                      title={e.title}
+                      kind={e.kind}
+                      at={e.next_starts_at}
+                      allDay={e.all_day}
+                      when={formatEventStart(e.next_starts_at, e.all_day)}
+                      cancelled={e.status === "cancelled"}
+                      lang={storedLang()}
+                    />
                   </li>
                 ))}
               </ul>
@@ -472,26 +460,18 @@ function Dates({ event }: { event: MandirEventPage["event"] }) {
     <section aria-labelledby="dates" className="flex flex-col">
       <h2
         id="dates"
-        className="font-display mb-2 text-4xl leading-tight sm:text-5xl"
+        className="font-display mb-3 text-[1.75rem] leading-tight sm:text-4xl"
       >
         {t("event.dates")}
       </h2>
-      <ul className="divide-line flex flex-col divide-y">
+      <ul className="flex flex-wrap gap-2.5">
         {shown.map((d) => (
-          <li
-            key={d.starts_at}
-            className="flex items-center gap-4 py-3 sm:gap-5"
-          >
+          <li key={d.starts_at} className="flex flex-col items-center gap-1">
             <DateTile
               date={d.starts_at}
-              label={formatEventStart(d.starts_at, true)}
+              label={`${formatEventStart(d.starts_at, event.all_day)}${d.cancelled ? `, ${t("event.cancelled")}` : ""}`}
               size="sm"
             />
-            <span
-              className={`text-lg font-semibold ${d.cancelled ? "text-muted line-through" : ""}`}
-            >
-              {formatEventStart(d.starts_at, event.all_day)}
-            </span>
             {d.cancelled && <Badge tone="kumkum">{t("event.cancelled")}</Badge>}
           </li>
         ))}

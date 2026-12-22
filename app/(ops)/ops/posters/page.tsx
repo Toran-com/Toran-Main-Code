@@ -367,7 +367,7 @@ async function Queue({ searchParams }: PageProps<"/ops/posters">) {
               Only the events are kept: never the name or number of whoever sent
               it.
             </p>
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <label className="flex flex-col gap-2">
                 <span className="font-semibold">Mandir</span>
                 <select
@@ -425,7 +425,7 @@ async function Queue({ searchParams }: PageProps<"/ops/posters">) {
               name or number of whoever sent it. After adding, the form stays
               open with the same mandir for the next one.
             </p>
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <label className="flex flex-col gap-2">
                 <span className="font-semibold">Mandir</span>
                 <select
@@ -598,7 +598,7 @@ async function Queue({ searchParams }: PageProps<"/ops/posters">) {
                       aria-current={current ? "page" : undefined}
                       className={`inline-block rounded-full border px-4 py-1.5 text-base font-semibold ${
                         current
-                          ? "border-peacock bg-peacock text-on-peacock"
+                          ? "border-ink bg-ink text-bg"
                           : "border-line hover:bg-sunk"
                       }`}
                     >

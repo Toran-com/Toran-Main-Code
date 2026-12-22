@@ -10,7 +10,12 @@ import {
   loadFamilySaved,
   saveFamilySaved,
 } from "@/app/(public)/(directory)/my/actions";
-import { combineSaved, keepChangesSince } from "@/lib/family-accounts";
+import {
+  cleanSaved,
+  combineSaved,
+  type FamilySaved,
+  keepChangesSince,
+} from "@/lib/family-accounts";
 import {
   clearFollowing,
   followingSnapshot,
@@ -41,13 +46,51 @@ const RETRIES = 3;
 let retrying = false;
 let tries = 0;
 
+// The lists as they were when this phone was last in step with the account,
+// kept on the phone while something here hasn't reached it (no signal). The
+// next time the account answers, on this page or another day, what's been
+// changed since is added to it rather than lost.
+const UNSAVED = "toran:account-unsaved";
+let inStep: FamilySaved | null = null;
+
+function rememberUnsaved(before: FamilySaved | null) {
+  try {
+    if (before && !localStorage.getItem(UNSAVED)) {
+      localStorage.setItem(UNSAVED, JSON.stringify(before));
+    }
+  } catch {
+    // Storage blocked: it's tried again while the page is open.
+  }
+}
+function readUnsaved(): FamilySaved | null {
+  try {
+    const kept = localStorage.getItem(UNSAVED);
+    return kept ? cleanSaved(JSON.parse(kept)) : null;
+  } catch {
+    return null;
+  }
+}
+function forgetUnsaved() {
+  try {
+    localStorage.removeItem(UNSAVED);
+  } catch {
+    // Nothing was kept.
+  }
+}
+
 function saveQuietly(value: ReturnType<typeof device>) {
+  const failed = () => {
+    rememberUnsaved(inStep);
+    retryLater();
+  };
   void saveFamilySaved(value)
     .then((ok) => {
-      if (ok) tries = 0;
-      else retryLater();
+      if (!ok) return failed();
+      tries = 0;
+      inStep = value;
+      forgetUnsaved();
     })
-    .catch(retryLater);
+    .catch(failed);
 }
 
 function retryLater() {
@@ -87,16 +130,17 @@ export function start(): () => void {
       unwait = () => clearTimeout(wait);
     }
   };
-  // What the phone held when it asked, so a change made while the
-  // account was loading isn't lost to it.
+  // What the phone held when the page opened (or when it was last in step
+  // with the account), so a change made while the account was loading, or
+  // out of signal, isn't lost to it.
+  const before = readUnsaved() ?? device();
   const begin = () => {
-    const before = device();
-    void loadFamilySaved().then((loaded) => apply(loaded, before), loadAgain);
+    void loadFamilySaved().then(apply, () => {
+      rememberUnsaved(before);
+      loadAgain();
+    });
   };
-  const apply = (
-    loaded: Awaited<ReturnType<typeof loadFamilySaved>>,
-    before: ReturnType<typeof device>,
-  ) => {
+  const apply = (loaded: Awaited<ReturnType<typeof loadFamilySaved>>) => {
     if (cancelled || !loaded) return;
     if (!loaded.saved) {
       // Not agreed (or agreed and later deleted it): keep nothing, and
@@ -106,6 +150,7 @@ export function start(): () => void {
       } catch {
         // Nothing to forget.
       }
+      forgetUnsaved();
       setFamilyState("ask");
       return;
     }
@@ -133,6 +178,7 @@ export function start(): () => void {
     } catch {
       // Fine: next time counts as a first time again.
     }
+    inStep = combineSaved(here, loaded.saved, false);
     saveQuietly(next);
     setFamilyState("on");
     // From now on, each change here goes to the account.

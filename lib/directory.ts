@@ -44,6 +44,7 @@ export type MandirSummary = Pick<
   | "region"
   | "tradition"
   | "status"
+  | "photo_path"
   | "latitude"
   | "longitude"
   | "opening_hours"
@@ -149,7 +150,7 @@ export async function listMandirs(): Promise<Loaded<MandirSummary[]>> {
   const { data, error } = await db
     .from("mandirs")
     .select(
-      "slug, name, town, region, tradition, status, latitude, longitude, opening_hours",
+      "slug, name, town, region, tradition, status, latitude, longitude, opening_hours, photo_path",
     )
     .order("name");
   return settle(error ? unavailable : { state: "ok", data });

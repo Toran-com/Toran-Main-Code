@@ -39,7 +39,7 @@ export function Countdown({
         : t("countdown.days", { days });
   return (
     <span
-      className={`rounded-full px-3 py-0.5 text-base font-bold ${
+      className={`inline-block rounded-2xl px-3 py-0.5 text-base leading-snug font-bold ${
         night
           ? "bg-night-accent/15 text-night-accent"
           : "bg-marigold/15 text-marigold-ink"

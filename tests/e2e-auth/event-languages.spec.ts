@@ -44,7 +44,7 @@ test("an event in Gujarati can be found by its language", async ({
   // Families: the filter offers Gujarati, and finds it.
   const family = await browser.newPage();
   await family.goto("/whats-on");
-  await family.getByText("Filter").click();
+  await family.locator("summary", { hasText: "Filter" }).click();
   const language = family.getByRole("navigation", { name: "Language" });
   await language.getByRole("link", { name: "ગુજરાતી (Gujarati)" }).click();
   await expect(family).toHaveURL(/[?&]lang=gu/);

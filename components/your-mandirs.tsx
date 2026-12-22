@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect } from "react";
 import {
@@ -12,6 +13,11 @@ import { useLocale, useT } from "@/components/use-t";
 import { hubPath } from "@/lib/hub";
 import { enFollow } from "@/lib/i18n/client/follow";
 
+// Fetched only by a phone that follows a mandir.
+const YourMandir = dynamic(() =>
+  import("@/components/your-mandir").then((m) => m.YourMandir),
+);
+
 // "Your mandirs" on the home page: the mandirs this phone follows, each
 // with its next event. Which ones are followed never leaves the phone, so
 // the page brings every mandir's name and next event, and the browser
@@ -20,6 +26,8 @@ import { enFollow } from "@/lib/i18n/client/follow";
 export type MandirBrief = {
   name: string;
   path: string;
+  tradition?: string | null;
+  photo_path?: string | null;
   next: { title: string; when: string; path: string } | null;
 };
 
@@ -44,7 +52,7 @@ export function YourMandirs({
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <h2
           id="your-mandirs"
-          className="font-display flex items-center gap-3 text-4xl leading-tight tracking-tight sm:text-5xl"
+          className="font-display flex items-center gap-3 text-[1.75rem] leading-tight tracking-tight sm:text-5xl"
         >
           <span className="text-peacock">
             <Star filled />
@@ -66,34 +74,10 @@ export function YourMandirs({
           </Link>
         </p>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {following.map((slug) => {
           const m = mandirs[slug];
-          return (
-            <li
-              key={slug}
-              className="border-line bg-surface shadow-card flex flex-col gap-1 rounded-2xl border p-4"
-            >
-              <Link
-                href={m.path}
-                className="text-ink text-lg font-semibold no-underline hover:underline"
-              >
-                {m.name}
-              </Link>
-              {m.next ? (
-                <p>
-                  <span className="text-marigold-ink block font-semibold">
-                    {m.next.when}
-                  </span>
-                  <Link href={m.next.path} className="text-peacock underline">
-                    {m.next.title}
-                  </Link>
-                </p>
-              ) : (
-                <p className="text-muted">{t("follow.nothing")}</p>
-              )}
-            </li>
-          );
+          return <YourMandir key={slug} slug={slug} mandir={m} />;
         })}
       </ul>
     </section>

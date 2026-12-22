@@ -6,13 +6,19 @@ import { Empty } from "@/components/empty";
 import { EventList, POSTCODE_CREDIT } from "@/components/event-list";
 import { EventsMapView } from "@/components/events-map-view";
 import { FollowedOnly } from "@/components/follow";
+import { KindIcon } from "@/components/kind-icon";
 import { PlanLink } from "@/components/plan";
 import { PlacePicker } from "@/components/place-picker";
 import { LoadProblem, PageHeading } from "@/components/public-shell";
 import { WhatsOnSkeleton } from "@/components/skeletons";
-import { Notice, pillButtonClass, quietButtonClass } from "@/components/ui";
+import {
+  chipClass,
+  Notice,
+  pillButtonClass,
+  quietButtonClass,
+} from "@/components/ui";
 import { EVENT_KINDS, isEventKind, kindLabel } from "@/lib/event-kinds";
-import { londonDate } from "@/lib/format";
+import { dateTileParts, londonDate } from "@/lib/format";
 import { cleanSlugs } from "@/lib/follow";
 import { regionKey } from "@/lib/i18n/client/mandirs";
 import {
@@ -33,6 +39,7 @@ import {
   nearestFirstEachDay,
   specialFirstEachDay,
   nearTo,
+  nextDays,
   onDays,
   PER_DAY,
   pinsFor,
@@ -55,11 +62,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function WhatsOnPage(props: PageProps<"/whats-on">) {
   const t = pageT();
-  // Full width from laptop size up: the choices in a column on the left
-  // that stays in view, the events beside them.
+  // The choices along the top (where, which day, what kind), then the
+  // events as cards, as many side by side as fit.
   return (
-    <div className="page-wide flex flex-col gap-6 sm:gap-8">
-      <PageHeading title={t("whatsOn.title")} intro={t("whatsOn.intro")} />
+    <div className="page-wide flex flex-col gap-3 sm:gap-6">
+      <PageHeading
+        title={t("whatsOn.title")}
+        // On a phone the events come sooner without it.
+        intro={<span className="max-sm:hidden">{t("whatsOn.intro")}</span>}
+      />
       <Suspense fallback={<WhatsOnSkeleton />}>
         <WhatsOn {...props} />
       </Suspense>
@@ -218,10 +229,6 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
 
   // What narrows the list, each with a way to take it off.
   const active = [
-    kind && {
-      label: kindLabel(kind) ?? EVENT_KINDS[kind],
-      href: here({ type: "" }),
-    },
     region && {
       label: regionKey(region) ? t(regionKey(region)!) : region,
       href: here({ region: "" }),
@@ -230,114 +237,132 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
       label: languageLabel(lang),
       href: here({ lang: "" }),
     },
-    day && { label: longDayHeading(day), href: here({ day: "" }) },
+    // A day beyond the row of dates.
+    day &&
+      !nextDays(londonDate(), 22).includes(day) && {
+        label: longDayHeading(day),
+        href: here({ day: "" }),
+      },
     mandirs.length > 0 && {
       label: t("whatsOn.followed"),
       href: here({ mandirs: "" }),
     },
   ].filter((f): f is { label: string; href: string } => !!f);
 
+  // The days to choose from: the next three weeks, with a dot under those
+  // that have something on, whatever else is chosen.
+  const today = londonDate();
+  const onAny = new Set(
+    nearTo(
+      current.filter(
+        (e) =>
+          (!region || e.mandir.region === region) &&
+          (!kind || e.kind === kind) &&
+          (!lang || e.languages.includes(lang)) &&
+          (!mandirs.length || mandirs.includes(e.mandir.slug)),
+      ),
+      position,
+      within,
+    ).map((e) => londonDate(new Date(e.next_starts_at))),
+  );
+  // Today has its own button.
+  const days = nextDays(today, 22).slice(1);
+  const kinds = Object.keys(EVENT_KINDS).filter(
+    (k) => k !== "other" && (k === kind || current.some((e) => e.kind === k)),
+  );
+  const row =
+    "-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-1 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12";
+
   return (
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(19rem,24rem)_minmax(0,1fr)] lg:items-start lg:gap-12">
-      <div className="flex flex-col gap-3 lg:sticky lg:top-28">
-        {place}
-        {/* On a phone, the way to the map (or back to the list) floats
-            just above the bar along the bottom, always in reach, and
-            Filter and the days share one row, so the first events show on
-            the first screen. On a
-            laptop they sit in the rail. Wraps with big text on a small
-            phone; the filter panel then opens across the whole row. */}
-        <div className="relative flex flex-wrap items-center gap-x-2 gap-y-3">
-          <nav
-            aria-label={t("whatsOn.showAs")}
-            className="lg:border-line-strong lg:bg-surface fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-20 flex rounded-full lg:static lg:order-1 lg:border lg:p-1"
-          >
-            {(["list", "map"] as const).map((v) => (
-              <Link
-                key={v}
-                href={here({ view: v })}
-                aria-current={view === v ? "page" : undefined}
-                // On a phone only the other view shows, as one floating
-                // button ("Map" over the list, "List" over the map).
-                className={`rounded-full text-base font-semibold no-underline transition-colors lg:px-4 lg:py-1 ${
-                  view === v
-                    ? "lg:bg-ink lg:text-bg max-lg:sr-only"
-                    : "max-lg:bg-ink max-lg:text-bg max-lg:shadow-lift lg:text-ink lg:hover:bg-sunk inline-flex items-center gap-2 max-lg:px-5 max-lg:py-3"
-                }`}
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  className="size-5 lg:hidden"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  {v === "map" ? (
-                    <>
-                      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
-                      <circle cx="12" cy="9.5" r="2.5" />
-                    </>
-                  ) : (
-                    <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
-                  )}
-                </svg>
-                {v === "list" ? t("whatsOn.list") : t("whatsOn.map")}
-              </Link>
-            ))}
-          </nav>
-          <div className="lg:order-2 lg:ml-auto">
-            <Filters
-              key={`${kind}|${region}|${lang}`}
-              kind={kind}
-              region={region}
-              lang={lang}
-              languages={EVENT_LANGUAGES.filter((code) =>
-                current.some((e) => e.languages.includes(code)),
-              )}
-              count={(kind ? 1 : 0) + (region ? 1 : 0) + (lang ? 1 : 0)}
-              here={here}
-            />
-          </div>
-          <nav
-            aria-label={t("whatsOn.when")}
-            className="flex gap-2 lg:order-3 lg:w-full"
-          >
-            {(["today", "weekend"] as const).map((w) => (
-              <Link
-                key={w}
-                href={here({ when: when === w ? "" : w })}
-                aria-current={when === w ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full border px-3 py-1.5 text-base no-underline transition-colors sm:px-4 ${
-                  when === w
-                    ? "border-ink bg-ink text-bg font-semibold"
-                    : "border-line-strong bg-surface text-ink hover:border-peacock/60 font-medium"
-                }`}
-              >
-                {w === "today" ? t("whatsOn.today") : t("whatsOn.weekend")}
-              </Link>
-            ))}
-          </nav>
+    <div className="flex flex-col gap-4 sm:gap-6">
+      <div className="flex flex-col gap-2 sm:gap-3">
+        <div className="flex items-stretch gap-2 sm:gap-3">
+          <div className="min-w-0 flex-1 sm:max-w-md">{place}</div>
+          <Filters
+            key={`${region}|${lang}`}
+            region={region}
+            lang={lang}
+            languages={EVENT_LANGUAGES.filter((code) =>
+              current.some((e) => e.languages.includes(code)),
+            )}
+            count={(region ? 1 : 0) + (lang ? 1 : 0)}
+            here={here}
+          />
         </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <p className="text-muted" aria-live="polite">
-            {t.count("whatsOn.count", events.length)}
-            {position &&
-              events.length > 1 &&
-              view === "list" &&
-              t("whatsOn.nearestFirst")}
-          </p>
-          {!mandirs.length && <FollowedOnly href={here({})} />}
-          <PlanLink />
+        {/* Which day: today, the weekend, or a date. */}
+        <nav aria-label={t("whatsOn.when")} className={row}>
+          {(["today", "weekend"] as const).map((w) => (
+            <Link
+              key={w}
+              href={here({ when: when === w ? "" : w })}
+              aria-current={when === w ? "page" : undefined}
+              className={`flex h-[4.25rem] shrink-0 items-center justify-center rounded-2xl border px-4 text-base leading-tight font-bold no-underline transition-colors ${
+                when === w
+                  ? "border-ink bg-ink text-bg"
+                  : "border-line bg-surface text-ink hover:border-line-strong"
+              }`}
+            >
+              {w === "today" ? t("whatsOn.today") : t("whatsOn.weekend")}
+            </Link>
+          ))}
+          {days.map((d) => {
+            const { weekday, day: number, month } = dateTileParts(d);
+            const on = day === d;
+            const has = onAny.has(d);
+            return (
+              <Link
+                key={d}
+                href={here({ day: on ? "" : d })}
+                prefetch={false}
+                aria-current={on ? "page" : undefined}
+                className={`flex h-[4.25rem] w-[3.5rem] shrink-0 flex-col items-center justify-center rounded-2xl border no-underline transition-colors ${
+                  on
+                    ? "border-ink bg-ink text-bg"
+                    : `border-line bg-surface hover:border-line-strong ${has ? "text-ink" : "text-muted"}`
+                }`}
+              >
+                <span className="text-base leading-none font-semibold">
+                  {weekday}{" "}
+                </span>
+                <span className="font-display text-2xl leading-[1.15]">
+                  {number}
+                </span>
+                {/* "Tue 22 Dec" to a screen reader. */}
+                <span className="sr-only">
+                  {` ${month.charAt(0)}${month.slice(1).toLowerCase()}`}
+                </span>
+                <span
+                  className={`size-1.5 rounded-full ${has ? "bg-press" : "bg-transparent"}`}
+                />
+              </Link>
+            );
+          })}
+        </nav>
+        {/* What kind, each with its symbol. */}
+        <nav aria-label={t("whatsOn.type")} className={row}>
           <Link
-            href={localePath("/regular")}
-            className="text-peacock inline-flex min-h-11 items-center font-semibold underline"
+            href={here({ type: "" })}
+            aria-current={kind ? undefined : "page"}
+            className={chipClass(!kind)}
           >
-            {t("whatsOn.regular")}
+            {t("whatsOn.anyType")}
           </Link>
-        </div>
+          {kinds.map((k) => (
+            <Link
+              key={k}
+              href={here({ type: k === kind ? "" : k })}
+              aria-current={k === kind ? "page" : undefined}
+              className={chipClass(k === kind)}
+            >
+              <KindIcon kind={k} className="size-5" />
+              {kindLabel(k)}
+            </Link>
+          ))}
+          <Link href={localePath("/regular")} className={chipClass(false)}>
+            {t("whatsOn.regular")}
+            <span aria-hidden="true">→</span>
+          </Link>
+        </nav>
         {active.length > 0 && (
           <ul aria-label={t("whatsOn.chosen")} className="flex flex-wrap gap-2">
             {active.map((f) => (
@@ -345,7 +370,7 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
                 <Link
                   href={f.href}
                   aria-label={t("whatsOn.removeFilter", { filter: f.label })}
-                  className="bg-ink text-bg inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-1.5 text-base font-semibold no-underline"
+                  className="bg-press/20 text-ink hover:bg-press/35 inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-1.5 text-base font-bold no-underline transition-colors"
                 >
                   {f.label}
                   <span aria-hidden="true">✕</span>
@@ -355,6 +380,59 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
           </ul>
         )}
       </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <p className="font-bold" aria-live="polite">
+            {t.count("whatsOn.count", events.length)}
+            {position &&
+              events.length > 1 &&
+              view === "list" &&
+              t("whatsOn.nearestFirst")}
+          </p>
+          {!mandirs.length && <FollowedOnly href={here({})} />}
+          <PlanLink />
+        </div>
+        <nav
+          aria-label={t("whatsOn.showAs")}
+          className="bg-sunk flex rounded-full p-1"
+        >
+          {(["list", "map"] as const).map((v) => (
+            <Link
+              key={v}
+              href={here({ view: v })}
+              aria-current={view === v ? "page" : undefined}
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-base font-bold no-underline transition-colors ${
+                view === v
+                  ? "bg-surface text-ink shadow-card"
+                  : "text-muted hover:text-ink"
+              }`}
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="size-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {v === "map" ? (
+                  <>
+                    <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+                    <circle cx="12" cy="9.5" r="2.5" />
+                  </>
+                ) : (
+                  <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
+                )}
+              </svg>
+              {v === "list" ? t("whatsOn.list") : t("whatsOn.map")}
+            </Link>
+          ))}
+        </nav>
+      </div>
+
       <div className="flex min-w-0 flex-col gap-6">
         {problem && <Notice tone="error">{problem}</Notice>}
         {events.length && view === "map" ? (
@@ -436,36 +514,28 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
   );
 }
 
-// "Filter": the type of event and the region, folded behind one button
-// so the events start near the top. Choosing one goes straight there.
+// "Filter": the region and the language, folded behind one button so the
+// events start near the top. Choosing one goes straight there.
 function Filters({
-  kind,
   region,
   lang,
   languages,
   count,
   here,
 }: {
-  kind: string;
   region: string;
   lang: string;
   // The languages events are listed in: only those are offered.
   languages: readonly EventLanguage[];
   count: number;
-  here: (change: { type?: string; region?: string; lang?: string }) => string;
+  here: (change: { region?: string; lang?: string }) => string;
 }) {
   const t = pageT();
-  const kinds = Object.entries(EVENT_KINDS)
-    .filter(([value]) => value !== "other")
-    .map(([value, english]) => ({
-      value,
-      label: kindLabel(value) ?? english,
-    }));
   const regions = REGIONS.map((r) => ({ value: r, label: t(regionKey(r)!) }));
   return (
-    <details data-popover="" className="group shrink-0 lg:relative">
+    <details data-popover="" className="group relative shrink-0">
       <summary
-        className={`${pillButtonClass} list-none [&::-webkit-details-marker]:hidden`}
+        className={`${pillButtonClass} h-full min-h-[3.75rem] list-none px-5 max-sm:px-3 [&::-webkit-details-marker]:hidden`}
       >
         <svg
           aria-hidden="true"
@@ -478,21 +548,14 @@ function Filters({
         >
           <path d="M4 6h16M7 12h10M10 18h4" />
         </svg>
-        {t("whatsOn.filter")}
+        <span className="max-sm:sr-only">{t("whatsOn.filter")}</span>
         {count > 0 && (
           <span className="bg-peacock text-on-peacock rounded-full px-2 leading-6">
             {count}
           </span>
         )}
       </summary>
-      <div className="pop-in border-line bg-surface absolute top-full right-0 left-0 z-20 mt-2 flex flex-col gap-5 rounded-3xl border p-5 shadow-[0_20px_48px_rgba(0,0,0,0.18)] lg:right-auto lg:w-[32rem]">
-        <Choices
-          title={t("whatsOn.type")}
-          all={t("whatsOn.anyType")}
-          options={kinds}
-          chosen={kind}
-          href={(value) => here({ type: value })}
-        />
+      <div className="pop-in border-line bg-surface shadow-lift absolute top-full right-0 z-20 mt-2 flex w-[min(32rem,calc(100vw-2rem))] flex-col gap-5 rounded-3xl border p-5">
         <Choices
           title={t("whatsOn.region")}
           all={t("whatsOn.anywhere")}
@@ -541,11 +604,7 @@ function Choices({
               <Link
                 href={href(o.value)}
                 aria-current={here ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full border px-4 py-1.5 text-base no-underline transition-colors ${
-                  here
-                    ? "border-ink bg-ink text-bg font-semibold"
-                    : "border-line-strong bg-surface text-ink hover:border-peacock/60 font-medium"
-                }`}
+                className={chipClass(here)}
               >
                 {o.label}
               </Link>

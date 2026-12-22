@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventList } from "@/components/event-list";
 import { JsonLd } from "@/components/json-ld";
-import { Toran } from "@/components/ornaments";
+import { MandirCard } from "@/components/mandir-card";
+import { PosterHero } from "@/components/poster-hero";
 import { LoadProblem } from "@/components/public-shell";
 import { SeasonDays } from "@/components/season-page";
 import { ShareButtons } from "@/components/share-buttons";
@@ -104,23 +105,20 @@ export async function SeasonTownPage({
           },
         ])}
       />
-      <header className="own-toran bg-night text-on-night rise relative overflow-hidden rounded-[2rem]">
-        <Toran night />
-        <div className="relative flex flex-col gap-4 px-5 pt-2 pb-8 sm:px-10 sm:pb-10">
-          <Link
-            href={localePath(`/${season.slug}`)}
-            className="text-night-accent inline-flex min-h-11 items-center self-start font-semibold"
-          >
-            ← {t("season.acrossUk", { name: text.name })}
-          </Link>
-          <h1 className="font-display text-5xl leading-[1.02] tracking-tight sm:text-6xl">
-            {t("season.inTown", { name: text.name, town })}
-          </h1>
-          <Suspense fallback={null}>
-            <SeasonDays season={season} />
-          </Suspense>
-        </div>
-      </header>
+      <PosterHero slug={season.main}>
+        <Link
+          href={localePath(`/${season.slug}`)}
+          className="text-night-accent inline-flex min-h-11 items-center self-start font-bold no-underline hover:underline"
+        >
+          ← {t("season.acrossUk", { name: text.name })}
+        </Link>
+        <h1 className="font-display text-[2.375rem] leading-[1.02] tracking-tight sm:text-6xl">
+          {t("season.inTown", { name: text.name, town })}
+        </h1>
+        <Suspense fallback={null}>
+          <SeasonDays season={season} />
+        </Suspense>
+      </PosterHero>
       <Suspense fallback={<EventListSkeleton />}>
         <TownBody season={season} slug={slug} town={town} />
       </Suspense>
@@ -158,7 +156,7 @@ async function TownBody({
         <section aria-labelledby="events" className="flex flex-col gap-4">
           <h2
             id="events"
-            className="font-display text-3xl leading-tight sm:text-4xl"
+            className="font-display text-[1.75rem] leading-tight sm:text-4xl"
           >
             {t("season.townEvents", { name: text.name, town })}
           </h2>
@@ -185,18 +183,19 @@ async function TownBody({
 
       {here.length > 0 && (
         <section aria-labelledby="mandirs" className="flex flex-col gap-3">
-          <h2 id="mandirs" className="text-xl font-semibold sm:text-2xl">
+          <h2
+            id="mandirs"
+            className="font-display text-[1.75rem] leading-tight sm:text-4xl"
+          >
             {t("season.townMandirs", { town })}
           </h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {here.map((m) => (
               <li key={m.slug}>
-                <Link
+                <MandirCard
+                  mandir={m}
                   href={localePath(`/mandirs/${m.slug}`)}
-                  className="text-peacock font-semibold underline"
-                >
-                  {m.name}
-                </Link>
+                />
               </li>
             ))}
           </ul>

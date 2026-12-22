@@ -2,6 +2,7 @@ import { getMandirEvent } from "@/lib/directory";
 import { formatEventStart } from "@/lib/format";
 import { describeRule } from "@/lib/recurrence";
 import { cardSize, shareCard } from "@/lib/share-card";
+import { eventCover } from "@/lib/skies";
 import { site } from "@/lib/site";
 
 export const alt = "The event's name, date and mandir";
@@ -33,5 +34,6 @@ export default async function Image({
     title: event.title,
     detail: `${mandir.name}, ${mandir.town}`,
     date: event.next_starts_at,
+    picture: eventCover(mandir, { ...event, at: event.next_starts_at }),
   });
 }

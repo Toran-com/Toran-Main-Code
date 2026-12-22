@@ -16,7 +16,7 @@ export function OpsNav({ counts }: { counts: OpsCounts }) {
     <nav aria-label="Admin" className="flex flex-col gap-5">
       {OPS_GROUPS.map((group) => (
         <section key={group.label} className="flex flex-col gap-1">
-          <h2 className="ops-nav-heading px-3 pb-1 text-base font-bold tracking-[0.1em] uppercase">
+          <h2 className="ops-nav-heading px-3 pb-1 text-base font-semibold">
             {group.label}
           </h2>
           <ul className="flex flex-col gap-0.5">
@@ -33,7 +33,7 @@ export function OpsNav({ counts }: { counts: OpsCounts }) {
                     <OpsIcon name={tool.icon} />
                     <span className="flex-1">{tool.label}</span>
                     {count > 0 && (
-                      <span className="bg-marigold text-night min-w-7 rounded-full px-2 text-center text-base font-bold">
+                      <span className="bg-press text-on-press ring-night/20 min-w-7 rounded-full px-2 text-center text-base font-bold ring-1">
                         <span className="sr-only">, </span>
                         {count}
                         <span className="sr-only"> waiting</span>

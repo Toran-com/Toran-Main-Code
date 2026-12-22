@@ -33,6 +33,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // The sample posters are read from disk by "Watch AI read a poster".
   outputFileTracingIncludes: {
+    // The pictures under shared links are drawn from the site's own art
+    // (lib/share-card.tsx).
+    "/**": ["./public/art/**/*.svg", "./assets/fonts/*.woff"],
     "/demo/poster": ["./public/demo-posters/*.jpg"],
     // The weekly email's pictures are drawn in the site's own fonts.
     "/api/digest/card": ["./assets/fonts/*.woff"],

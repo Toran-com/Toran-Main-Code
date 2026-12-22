@@ -40,7 +40,7 @@ export function CommitteeTodo({
 
   if (!rows.length) {
     return (
-      <p className="bg-peacock/10 text-peacock rounded-2xl px-4 py-3 font-semibold">
+      <p className="bg-leaf-tint text-leaf-ink rounded-2xl px-4 py-3 font-semibold">
         ✓ All up to date. Nothing needs doing just now.
       </p>
     );
@@ -51,7 +51,7 @@ export function CommitteeTodo({
       className="border-line bg-surface shadow-card flex flex-col rounded-3xl border"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-5 pt-4 pb-1">
-        <h2 id="todo" className="text-xl font-bold">
+        <h2 id="todo" className="font-display text-[1.375rem] leading-tight">
           To do
         </h2>
         {settingUp && (
@@ -62,7 +62,7 @@ export function CommitteeTodo({
               className="bg-sunk h-2 w-14 overflow-hidden rounded-full"
             >
               <span
-                className="bg-peacock block h-full rounded-full"
+                className="bg-press block h-full rounded-full"
                 style={{ width: `${(stepsDone / steps.length) * 100}%` }}
               />
             </span>
@@ -76,10 +76,10 @@ export function CommitteeTodo({
             <>
               <span
                 aria-hidden="true"
-                className={`grid size-9 shrink-0 place-items-center rounded-full ${
+                className={`grid size-11 shrink-0 place-items-center rounded-2xl ${
                   setup
                     ? "border-line-strong text-muted border-2 border-dashed"
-                    : "bg-marigold/20 text-marigold-ink"
+                    : "bg-press/25 text-ink"
                 }`}
               >
                 <svg

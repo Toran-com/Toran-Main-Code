@@ -1,6 +1,7 @@
 import { getMandir } from "@/lib/directory";
 import { MAX_PHOTO_BYTES, photoUrl } from "@/lib/mandir-photo";
 import { cardSize, shareCard } from "@/lib/share-card";
+import { mandirCover } from "@/lib/skies";
 import { site } from "@/lib/site";
 
 export const alt = "The mandir's name and town";
@@ -22,6 +23,7 @@ export default async function Image({
     kicker: "What's on at",
     title: mandir.name,
     detail: `${mandir.town}, ${mandir.region}`,
+    picture: mandirCover(mandir),
     photo: mandir.photo_path ? await photoData(mandir.photo_path) : undefined,
   });
 }

@@ -49,18 +49,18 @@ English and Gujarati, and by following every link from the home page.
 
 ## Toran admins (`/ops`, with an authenticator app)
 
-| Page             | Address             | For                                                                                  |
-| ---------------- | ------------------- | ------------------------------------------------------------------------------------ |
-| Overview         | `/ops`              | Requests to look after a page; mandirs missing a map position; the authenticator app |
-| Needs attention  | `/ops/attention`    | Everything to follow up, and whether the nightly job ran                             |
-| Mandirs          | `/ops/mandirs`      | Add, correct or hide a mandir                                                        |
-| Posters / Review | `/ops/posters`      | What's waiting before it goes on the site; type up a poster                          |
-| Duplicates       | `/ops/duplicates`   | Copies of events already on Toran to merge, and mandirs that may be listed twice     |
-| Websites         | `/ops/websites`     | The website checker                                                                  |
-| Festival dates   | `/ops/festivals`    | Check dates against a second calendar                                                |
-| Stats            | `/ops/stats`        | Visits, calendar adds and shares, with no personal data                              |
-| Digest           | `/ops/digest`       | Preview of the weekly email (nobody receives it yet)                                 |
-| Translations     | `/ops/translations` | The Gujarati review pack: what's new since the last check, to copy or print          |
+| Page             | Address                                   | For                                                                                  |
+| ---------------- | ----------------------------------------- | ------------------------------------------------------------------------------------ |
+| Overview         | `/ops`                                    | Requests to look after a page; mandirs missing a map position; the authenticator app |
+| Needs attention  | `/ops/attention`                          | Everything to follow up, and whether the nightly job ran                             |
+| Mandirs          | `/ops/mandirs`                            | Add, correct or hide a mandir                                                        |
+| Posters / Review | `/ops/posters`                            | What's waiting before it goes on the site; type up a poster                          |
+| Duplicates       | `/ops/duplicates`                         | Copies of events already on Toran to merge, and mandirs that may be listed twice     |
+| Websites         | `/ops/websites`                           | The website checker                                                                  |
+| Festival dates   | `/ops/festivals`                          | Check dates against a second calendar                                                |
+| Numbers          | `/ops/today`, `/ops/growth`, `/ops/stats` | Tabs: today, the week and who to approach next, and visits by page. No personal data |
+| Weekly emails    | `/ops/digest`, `/ops/committee-email`     | Tabs: the email to families (nobody receives it yet) and to committees               |
+| Translations     | `/ops/translations`                       | The Gujarati review pack: what's new since the last check, to copy or print          |
 
 ## The journeys
 

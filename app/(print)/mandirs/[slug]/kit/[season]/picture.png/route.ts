@@ -1,6 +1,7 @@
 import { formatTimeOfDay } from "@/lib/format";
 import { mandirKit, PICTURE_EVENTS } from "@/lib/season-kit";
 import { seasonPoster } from "@/lib/share-card";
+import { festivalPoster } from "@/lib/skies";
 import { siteUrl } from "@/lib/site";
 
 // The mandir's festival programme as a picture for WhatsApp
@@ -26,6 +27,7 @@ export async function GET(
       title: e.title,
     })),
     more: kit.events.length - shown.length,
+    picture: festivalPoster(kit.season.main),
     // A very long address doesn't fit on one line; the site's does.
     address: page.length <= 60 ? page : host,
   });

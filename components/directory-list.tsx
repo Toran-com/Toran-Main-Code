@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { MapArea, MapGoTo } from "@/components/mandir-map";
+import { MandirCover } from "@/components/mandir-cover";
 import { Morph, morphName } from "@/components/morph";
 import { OpenNow } from "@/components/open-now";
 import { cardClass, inputClass } from "@/components/ui";
@@ -341,7 +342,7 @@ export function DirectoryList({
                   onClick={() => setView(v)}
                   className={`relative flex min-h-12 flex-1 items-center justify-center gap-2 text-base font-semibold transition-colors after:absolute after:inset-x-6 after:bottom-0 after:h-[3px] after:rounded-full after:transition-colors ${
                     view === v
-                      ? "text-ink after:bg-peacock"
+                      ? "text-ink after:bg-press"
                       : "text-muted hover:text-ink after:bg-transparent"
                   }`}
                 >
@@ -546,17 +547,22 @@ function MandirRow({
       onMouseLeave={() => onPoint(null)}
       onFocus={() => onPoint(m.slug)}
       onBlur={() => onPoint(null)}
-      className={`relative flex items-start gap-3 px-4 py-4 transition-colors sm:px-5 ${
+      className={`relative flex items-center gap-3 px-4 py-3 transition-colors sm:px-5 ${
         chosen
           ? "bg-marigold/10 before:bg-marigold before:absolute before:inset-y-0 before:left-0 before:w-1"
           : "hover:bg-sunk/60"
       }`}
     >
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <MandirCover
+        mandir={m}
+        sizes="5rem"
+        className="size-[4.5rem] shrink-0 rounded-2xl"
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <Morph name={morphName.mandir(m.slug)}>
           <Link
             href={withLocale(`/mandirs/${m.slug}`, locale)}
-            className="text-ink hover:text-peacock text-lg leading-snug font-semibold no-underline"
+            className="text-ink hover:text-peacock font-display text-lg leading-[1.15] no-underline"
           >
             {m.name}
           </Link>
@@ -610,6 +616,11 @@ function ChosenMandir({
   const sessions = readSessions(m.opening_hours);
   return (
     <div className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0">
+      <MandirCover
+        mandir={m}
+        sizes="22rem"
+        className="mb-1 aspect-[5/2] w-[calc(100%+2.5rem)] max-w-none rounded-xl"
+      />
       <p className="font-display text-2xl leading-tight">{m.name}</p>
       <p className="text-muted text-base">
         {[m.town, m.tradition, away].filter(Boolean).join(" · ")}
@@ -625,7 +636,7 @@ function ChosenMandir({
       <div className="mt-2 flex flex-wrap gap-2">
         <Link
           href={withLocale(`/mandirs/${m.slug}`, locale)}
-          className="toran-card-main bg-peacock text-on-peacock inline-flex min-h-11 items-center rounded-full px-5 text-base font-bold no-underline"
+          className="toran-card-main bg-press text-on-press inline-flex min-h-11 items-center rounded-full px-5 text-base font-bold no-underline"
         >
           {t("map.seeWhatsOn")}
         </Link>

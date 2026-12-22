@@ -2,9 +2,9 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { sendCount } from "@/components/count-visits";
-import { WhatsAppIcon } from "@/components/icons";
+import { LinkIcon, WhatsAppIcon } from "@/components/icons";
 import { useOrigin } from "@/components/use-origin";
-import { actionPillClass } from "@/components/ui";
+import { actionPillClass, actionTileClass } from "@/components/ui";
 import { useT } from "@/components/use-t";
 import { enShare } from "@/lib/i18n/client/share";
 import { whatsAppLink } from "@/lib/whatsapp";
@@ -20,6 +20,7 @@ export function ShareButtons({
   path,
   label,
   copy = true,
+  tile = false,
 }: {
   text: string;
   path: string;
@@ -27,7 +28,10 @@ export function ShareButtons({
   // Lists of events leave out "Copy link" to keep each card short; the
   // event's own page has it.
   copy?: boolean;
+  // As tiles, in a page's row of things to do (actionTilesClass).
+  tile?: boolean;
 }) {
+  const look = tile ? actionTileClass : actionPillClass;
   const t = useT(enShare);
   const origin = useOrigin();
   const canShare = useSyncExternalStore(
@@ -61,24 +65,32 @@ export function ShareButtons({
     <div
       role="group"
       aria-label={label ?? t("share.label", { text })}
-      className="inline-flex flex-wrap items-center gap-2 text-base font-semibold"
+      className={
+        tile
+          ? "contents"
+          : "inline-flex flex-wrap items-center gap-2 text-base font-semibold"
+      }
     >
       <a
         href={whatsAppLink(text, url)}
         target="_blank"
         rel="noopener"
         onClick={() => sendCount("share", path)}
-        className={actionPillClass}
+        className={look}
       >
         <WhatsAppIcon />
         WhatsApp
       </a>
       {copy && (
-        <button type="button" onClick={shareOrCopy} className={actionPillClass}>
+        <button type="button" onClick={shareOrCopy} className={look}>
+          {tile && <LinkIcon />}
           {canShare ? t("share.otherApps") : t("share.copyLink")}
         </button>
       )}
-      <span aria-live="polite" className="text-leaf">
+      <span
+        aria-live="polite"
+        className={`text-leaf-ink font-semibold empty:hidden ${tile ? "col-span-full" : ""}`}
+      >
         {copied ? t("share.copied") : ""}
       </span>
     </div>

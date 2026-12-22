@@ -223,7 +223,7 @@ test("claim, approve, add an event, cancel it", async ({ browser }) => {
     .getByRole("article")
     .filter({ hasText: "Weekly aarti" });
   await expect(weekly).toHaveCount(1);
-  await expect(weekly).toContainText(/Every \w+day · next .*7pm/);
+  await expect(weekly).toContainText(/7pm · Every \w+day/);
   // It's with the classes and regular groups, under its day.
   await member.goto("/whats-on");
   await member
@@ -278,7 +278,7 @@ test("claim, approve, add an event, cancel it", async ({ browser }) => {
     .filter({ hasText: "Weekly sandhya aarti" });
   await expect(edited).toHaveCount(1);
   await expect(edited).toContainText("At Leicester Town Hall");
-  await expect(edited).toContainText(/Every \w+day · next .*7:30pm/);
+  await expect(edited).toContainText(/7:30pm · Every \w+day/);
   await expect(edited).toContainText("Confirmed by the mandir");
   // Its page sends people to the hall, not the mandir.
   const weeklyId = (await edited.getAttribute("id"))!.replace(/^event-/, "");
