@@ -183,14 +183,17 @@ export default function Home({ searchParams }: PageProps<"/">) {
               ))}
             </ol>
           </div>
-          <div
-            aria-hidden="true"
-            className="skyline mt-8"
-            style={
-              {
-                "--skyline": "url(/art/skyline-night.svg)",
-              } as React.CSSProperties
-            }
+          {/* Fetched only as someone scrolls near it: the welcome has
+              already brought the skyline of the hour. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/art/skyline-night.svg"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width={2400}
+            height={670}
+            className="mt-8 h-[clamp(13.5rem,27.9vw,27rem)] w-full object-cover object-bottom"
           />
         </section>
       </main>
