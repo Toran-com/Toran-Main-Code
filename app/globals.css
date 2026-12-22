@@ -141,6 +141,21 @@ html[data-sky="night"] .hero-sky {
   height: clamp(13.5rem, 27.9vw, 27rem);
   background: var(--skyline) repeat-x center bottom / auto 100%;
 }
+/* The night skyline at the foot of the home page. It's a second picture by
+   day, so it's fetched only once the page has been scrolled
+   (components/scroll-chrome.tsx marks it), however a browser guesses at
+   what's near. Without scripts it's simply there. */
+.skyline-below {
+  --skyline: none;
+}
+html[data-scrolled] .skyline-below {
+  --skyline: url("/art/skyline-night.svg");
+}
+@media (scripting: none) {
+  .skyline-below {
+    --skyline: url("/art/skyline-night.svg");
+  }
+}
 /* The light behind the mandir breathes. */
 .hero-glow {
   position: absolute;

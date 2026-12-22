@@ -183,15 +183,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
               ))}
             </ol>
           </div>
-          <div
-            aria-hidden="true"
-            className="skyline mt-8"
-            style={
-              {
-                "--skyline": "url(/art/skyline-night.svg)",
-              } as React.CSSProperties
-            }
-          />
+          {/* Fetched once someone starts to scroll (app/globals.css): the
+              welcome has already brought the skyline of the hour. */}
+          <div aria-hidden="true" className="skyline skyline-below mt-8" />
         </section>
       </main>
       <SiteFooter />
