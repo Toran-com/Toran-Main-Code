@@ -183,18 +183,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
               ))}
             </ol>
           </div>
-          {/* Fetched only as someone scrolls near it: the welcome has
-              already brought the skyline of the hour. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/art/skyline-night.svg"
-            alt=""
-            loading="lazy"
-            decoding="async"
-            width={2400}
-            height={670}
-            className="mt-8 h-[clamp(13.5rem,27.9vw,27rem)] w-full object-cover object-bottom"
-          />
+          {/* Fetched once someone starts to scroll (app/globals.css): the
+              welcome has already brought the skyline of the hour. */}
+          <div aria-hidden="true" className="skyline skyline-below mt-8" />
         </section>
       </main>
       <SiteFooter />

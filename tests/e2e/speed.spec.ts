@@ -43,5 +43,17 @@ for (const [sky, hour] of [
     expect(weight.total, `Everything on / at ${sky} (KB)`).toBeLessThanOrEqual(
       BUDGET.total,
     );
+    // One skyline, the hour's; the one at the foot of the page comes once
+    // someone scrolls.
+    const skylines = () =>
+      page.evaluate(() =>
+        performance
+          .getEntriesByType("resource")
+          .map((e) => /skyline-(\w+)\.svg/.exec(e.name)?.[1])
+          .filter(Boolean),
+      );
+    expect(await skylines()).toEqual([sky]);
+    await page.mouse.wheel(0, 600);
+    await expect.poll(skylines).toContain("night");
   });
 }
