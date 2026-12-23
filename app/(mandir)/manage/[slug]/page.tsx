@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -561,7 +562,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
   if (posterReadingOn()) {
     ways.push({
       id: "read-poster",
-      icon: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+      icon: "camera",
       title: "Photo of a poster",
       body: "Toran reads it and fills in the events for you to check.",
       content: (
@@ -581,7 +582,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
     });
     ways.push({
       id: "read-message",
-      icon: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
+      icon: "message",
       title: "Paste a WhatsApp message",
       body: "Copy it from WhatsApp, paste it, and Toran fills it in.",
       content: (
@@ -619,7 +620,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
     const address = forwardingAddress(mandir.slug, forwardDomain);
     ways.push({
       id: "forward-email",
-      icon: "M3 6h18v12H3zM3 7l9 6 9-6",
+      icon: "mail",
       title: "Forward it by email",
       body: "Send posters and messages to your mandir's own Toran address.",
       content: (
@@ -657,7 +658,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
   }
   ways.push({
     id: "connect-website",
-    icon: "M4 5h16v11H4zM8 20h8M12 16v4M9 10l2 2 4-4",
+    icon: "website",
     title: "Connect your website",
     badge: connection ? "Connected" : undefined,
     body: connection
@@ -678,7 +679,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
   });
   ways.push({
     id: "add-event",
-    icon: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
+    icon: "write",
     title: copy ? `Copy of “${copy.title}”` : "Type it in",
     body: "The name, the date and the time. Everything else is optional.",
     content: (
@@ -766,7 +767,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
   if (festivals.length) {
     ways.push({
       id: "festivals",
-      icon: "M5 12l4 4 10-10M5 19h14",
+      icon: "done",
       title: "Tick festivals",
       body: "Festivals coming up, ready to add in a few taps.",
       badge: `${festivals.length}`,
@@ -789,7 +790,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
   if (lastYear.length) {
     ways.push({
       id: "again",
-      icon: "M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4",
+      icon: "undo",
       title: "Again this year?",
       body: "Your events from this time last year, moved to this year.",
       badge: `${lastYear.length}`,
@@ -820,10 +821,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
         <EventPicture
           title={event.title}
           kind={event.kind}
-          at={event.next_starts_at}
-          allDay={event.all_day}
-          icon="size-6"
-          className={`size-14 rounded-2xl ${event.status === "cancelled" ? "grayscale" : ""}`}
+          className={`size-14 ${event.status === "cancelled" ? "grayscale" : ""}`}
         />
         <span className="flex min-w-0 flex-col">
           <span className="text-date text-base font-bold">
@@ -847,13 +845,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
         stamp={stamp}
         triggerLabel={`More for ${event.title}`}
         triggerClass="hover:bg-sunk text-muted hover:text-ink grid size-11 shrink-0 cursor-pointer place-items-center rounded-full transition active:scale-95"
-        trigger={
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6">
-            <circle cx="5" cy="12" r="2" fill="currentColor" />
-            <circle cx="12" cy="12" r="2" fill="currentColor" />
-            <circle cx="19" cy="12" r="2" fill="currentColor" />
-          </svg>
-        }
+        trigger={<Icon name="more" className="size-6" />}
       >
         <p className="text-date -mt-1 font-semibold">
           {formatEventStart(event.next_starts_at, event.all_day)}
@@ -908,33 +900,12 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
         <span className="font-semibold">{title}</span>
         <span className="text-muted line-clamp-1 text-base">{hint}</span>
       </span>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="text-muted size-5 shrink-0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="m9 6 6 6-6 6" />
-      </svg>
+      <Icon name="right" className="text-muted size-5" />
     </>
   );
   // The two things done now and then, beside Add events: a notice for
   // visitors, and sharing this week's events. Each opens in a sheet.
   const quickClass = `${actionPillClass} flex-1 basis-40 justify-center`;
-  const quickIcon = {
-    "aria-hidden": true,
-    viewBox: "0 0 24 24",
-    className: "size-5",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 2,
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
-  } as const;
   const settingClass =
     "hover:bg-sunk text-ink flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-3 transition active:scale-[0.99]";
 
@@ -1062,9 +1033,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
                   triggerClass={quickClass}
                   trigger={
                     <>
-                      <svg {...quickIcon}>
-                        <path d="M4 10v4h3l6 4V6L7 10H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
-                      </svg>
+                      <Icon name="megaphone" className="size-5" />
                       Post a notice
                     </>
                   }
@@ -1097,9 +1066,7 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
                   triggerClass={quickClass}
                   trigger={
                     <>
-                      <svg {...quickIcon}>
-                        <path d="M18 8a3 3 0 1 0-3-3M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
-                      </svg>
+                      <Icon name="share" className="size-5" />
                       Share events
                     </>
                   }

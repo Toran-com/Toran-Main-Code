@@ -1,6 +1,6 @@
+import { Icon, type IconName } from "@/components/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LineIcon, type LineIconName } from "@/components/line-icons";
 import { buttonClass, Card } from "@/components/ui";
 import type { MessageKey } from "@/lib/i18n";
 import { localePath, pageT } from "@/lib/i18n/page";
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const SECTIONS: {
   title: MessageKey;
-  icon: LineIconName;
+  icon: IconName;
   items: MessageKey[];
 }[] = [
   {
@@ -46,7 +46,7 @@ const SECTIONS: {
   },
   {
     title: "firstVisit.aartiTitle",
-    icon: "decorations",
+    icon: "festival",
     items: ["firstVisit.aarti1", "firstVisit.aarti2"],
   },
   {
@@ -100,7 +100,7 @@ export default function FirstVisitPage() {
             <section className="flex flex-col gap-3">
               <h2 className="font-display flex items-center gap-3 text-[1.375rem] leading-tight">
                 <span className="bg-press/20 grid size-12 shrink-0 place-items-center rounded-2xl">
-                  <LineIcon name={icon} className="size-7" />
+                  <Icon name={icon} className="size-7" />
                 </span>
                 {t(title)}
               </h2>

@@ -102,7 +102,7 @@ async function Regular({ searchParams }: PageProps<"/regular">) {
               >
                 {weekdayName(d.weekday, dateLocale())}
               </h2>
-              <div className="grid gap-3">
+              <div className="grid">
                 {d.events.map((e) => (
                   <EventCard key={e.id} event={{ ...e, miles: null }} />
                 ))}

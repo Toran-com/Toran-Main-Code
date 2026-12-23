@@ -266,6 +266,7 @@ export const hiClient: Record<ClientKey, string> = {
   "display.lg": "बड़ा",
   "display.xl": "सबसे बड़ा",
   "display.contrast": "ज़्यादा कंट्रास्ट",
+  "display.still": "कम हलचल",
   "display.saved": "इस फ़ोन पर याद रखा गया।",
   "hours.openNow": "अभी खुला है",
   "hours.until": "{time} तक",

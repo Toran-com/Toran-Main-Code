@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import type { Metadata } from "next";
 import { describeWait, waitReasonsFrom } from "@/lib/ai-checks";
 import Link from "next/link";
@@ -94,25 +95,25 @@ const WAYS = {
   photo: {
     title: "Photo of a poster",
     body: "Claude reads the events off it.",
-    icon: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+    icon: "camera",
     reading: true,
   },
   message: {
     title: "Paste a message",
     body: "A WhatsApp forward or an email.",
-    icon: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
+    icon: "message",
     reading: true,
   },
   type: {
     title: "Type it in",
     body: "One event by hand.",
-    icon: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
+    icon: "write",
     reading: false,
   },
   rows: {
     title: "Paste spreadsheet rows",
     body: "Many events from mandirs' websites.",
-    icon: "M4 5h16v14H4zM4 10h16M4 15h16M10 5v14",
+    icon: "table",
     reading: false,
   },
 } as const;
@@ -309,17 +310,7 @@ async function Queue({ searchParams }: PageProps<"/ops/posters">) {
                     aria-hidden="true"
                     className="bg-peacock/10 text-peacock grid size-11 place-items-center rounded-2xl"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="size-6"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d={WAYS[way].icon} />
-                    </svg>
+                    <Icon name={WAYS[way].icon} />
                   </span>
                   <span className="text-ink text-lg leading-snug font-bold">
                     {WAYS[way].title}

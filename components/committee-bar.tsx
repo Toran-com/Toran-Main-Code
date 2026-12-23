@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import Link from "next/link";
 import { GUIDE_PATH } from "@/lib/committee-guide";
 
@@ -48,19 +49,7 @@ export function CommitteeBar({
             title="Committee guide"
             className="text-muted hover:text-ink hover:bg-surface grid size-11 place-items-center rounded-full font-bold no-underline transition"
           >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="size-6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" />
-            </svg>
+            <Icon name="help" className="size-6" />
           </a>
         </li>
       </ul>

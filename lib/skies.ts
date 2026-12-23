@@ -31,6 +31,23 @@ export function eventSky(e: {
   return e.all_day ? "day" : skyAt(londonTime(new Date(e.at)));
 }
 
+// The thing drawn beside an event in a list (public/art/things): a bell, a
+// dholak, a slate. A marigold for anything else.
+const THINGS = new Set([
+  "aarti",
+  "bhajan",
+  "class",
+  "community",
+  "festival",
+  "katha",
+  "seva",
+  "youth",
+]);
+
+export function thingFor(kind: string): string {
+  return `/art/things/${THINGS.has(kind) ? kind : "other"}.svg`;
+}
+
 // How a mandir's cover is drawn: the south's gopuram, the domes and
 // pillars of Swaminarayan and Vaishnava mandirs, or the north's shikhara.
 // One that calls itself a centre, a society or an association is often in

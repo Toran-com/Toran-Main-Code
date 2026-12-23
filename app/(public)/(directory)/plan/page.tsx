@@ -1,8 +1,8 @@
+import { Icon } from "@/components/icon";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { EventCard } from "@/components/event-list";
-import { WhatsAppIcon } from "@/components/icons";
 import { PlanButtons, PlanEntry, PlanFromPhone } from "@/components/plan";
 import { LoadProblem, PageHeading } from "@/components/public-shell";
 import { dayHeadingClass, Loading } from "@/components/ui";
@@ -78,7 +78,7 @@ async function Plan({ searchParams }: PageProps<"/plan">) {
             rel="noopener"
             className="bg-press text-on-press hover:bg-press-deep flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-full px-6 py-3 text-lg font-semibold no-underline transition active:scale-[0.98] [&_svg]:size-6"
           >
-            <WhatsAppIcon />
+            <Icon name="whatsapp" className="size-5" />
             {t("plan.send")}
           </a>
           <PlanButtons
@@ -95,7 +95,7 @@ async function Plan({ searchParams }: PageProps<"/plan">) {
             className="flex flex-col gap-3 [&:not(:has(li))]:hidden"
           >
             <h2 className={dayHeadingClass}>{heading}</h2>
-            <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+            <ul className="grid grid-cols-1 xl:grid-cols-2 xl:gap-x-12">
               {all.map((e) => (
                 <PlanEntry key={e.id} id={e.id} shown={shown}>
                   <EventCard event={e} />

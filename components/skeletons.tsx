@@ -1,7 +1,7 @@
 import { pageT } from "@/lib/i18n/page";
 
 // What a page shows for the moment its list is on the way: the shape of
-// what's coming (cards, a map, posters) in soft grey, so the
+// what's coming (rows, a map, posters) in soft grey, so the
 // page doesn't jump when it arrives and it's clear something is loading.
 // Screen readers hear "Loading…" once. The shimmer stops when the phone
 // asks for less motion.
@@ -20,11 +20,11 @@ function Loading({ children }: { children: React.ReactNode }) {
   );
 }
 
-// One event's card: its picture, then its time, name and place.
+// One event's row: its picture, then its time, name and place.
 function EventShape({ wide = 70 }: { wide?: number }) {
   return (
-    <div className="border-line bg-surface flex items-center gap-3.5 rounded-3xl border p-3 sm:gap-4 sm:p-3.5">
-      <div className={`${block} size-[5.25rem] shrink-0 sm:size-24`} />
+    <div className="border-line flex items-center gap-4 border-t py-3.5 sm:gap-5 sm:py-4">
+      <div className={`${block} size-[4.5rem] shrink-0 sm:size-20`} />
       <div className="flex flex-1 flex-col gap-2.5">
         <div className={`${block} h-4 w-1/3`} />
         <div className={`${block} h-6`} style={{ width: `${wide}%` }} />
@@ -39,7 +39,7 @@ function EventShapes({ count = 4 }: { count?: number }) {
   return (
     <div className="flex flex-col gap-3">
       <div className={`${block} h-8 w-48`} />
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+      <div className="grid grid-cols-1 xl:grid-cols-2 xl:gap-x-12">
         {widths.slice(0, count).map((w) => (
           <EventShape key={w} wide={w} />
         ))}

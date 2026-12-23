@@ -1,4 +1,4 @@
-import { PhoneIcon, PinIcon } from "@/components/icons";
+import { Icon } from "@/components/icon";
 import { actionTileClass } from "@/components/ui";
 import { pageT } from "@/lib/i18n/page";
 
@@ -34,7 +34,7 @@ export function CallAndDirections({
     <>
       {directions && (
         <a href={directions} rel="noopener" className={actionTileClass}>
-          <PinIcon />
+          <Icon name="pin" className="size-5" />
           {t("mandir.directions")}
         </a>
       )}
@@ -44,7 +44,7 @@ export function CallAndDirections({
           aria-label={t("mandir.callNumber", { name: mandir.name, phone })}
           className={actionTileClass}
         >
-          <PhoneIcon />
+          <Icon name="phone" className="size-5" />
           {t("mandir.call")}
         </a>
       )}

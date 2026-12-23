@@ -1,9 +1,9 @@
+import { Icon } from "@/components/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Card, Loading, Notice, quietButtonClass } from "@/components/ui";
-import { OpsIcon } from "@/components/ops-icon";
 import { OpsPage } from "@/components/ops-page";
 import { attentionCount, readAttention } from "@/lib/attention";
 import { getCurrentUser } from "@/lib/auth";
@@ -224,7 +224,7 @@ async function Ops({ searchParams }: Pick<PageProps<"/ops">, "searchParams">) {
                   className="group border-line bg-surface hover:border-peacock/40 flex h-full items-start gap-4 rounded-3xl border p-5 no-underline transition-colors"
                 >
                   <span className="bg-press/25 text-ink grid size-12 shrink-0 place-items-center rounded-2xl">
-                    <OpsIcon name={tool.icon} />
+                    <Icon name={tool.icon} />
                   </span>
                   <span className="flex min-w-0 flex-col gap-1">
                     <span className="text-ink group-hover:text-peacock flex items-center gap-2 text-lg font-bold">

@@ -20,7 +20,8 @@ const colour = {
   date: "#ad2160",
 };
 
-const HEADLINE = "Anek Latin";
+const HEADLINE = "Yrsa";
+const READING = "Mukta";
 const PICTURE_WIDTH = 520;
 
 const read = (...parts: string[]) =>
@@ -38,8 +39,8 @@ let assets: Promise<{
 function loadAssets() {
   assets ??= (async () => {
     const [headline, sans, toranSvg, wordmarkSvg] = await Promise.all([
-      read("assets", "fonts", "anek-latin-700-normal.woff"),
-      read("assets", "fonts", "mulish-latin-700-normal.woff"),
+      read("assets", "fonts", "yrsa-latin-600-normal.woff"),
+      read("assets", "fonts", "mukta-latin-600-normal.woff"),
       read("public", "art", "toran-night.svg"),
       read("public", "art", "wordmark.svg"),
     ]);
@@ -52,7 +53,7 @@ function loadAssets() {
     return {
       fonts: [
         { name: HEADLINE, data: headline, weight: 700 },
-        { name: "Mulish", data: sans, weight: 700 },
+        { name: READING, data: sans, weight: 700 },
       ],
       toran: uri(strip),
       wordmark: uri(
@@ -126,7 +127,13 @@ function DateTile({ date, big }: { date: string; big: boolean }) {
       <span style={{ fontSize: 30 * k, letterSpacing: 2, color: colour.date }}>
         {tile.month}
       </span>
-      <span style={{ fontFamily: HEADLINE, fontSize: 88 * k, lineHeight: 1 }}>
+      <span
+        style={{
+          fontFamily: HEADLINE,
+          fontSize: 88 * k,
+          lineHeight: 1,
+        }}
+      >
         {tile.day}
       </span>
       <span style={{ fontSize: 30 * k, color: colour.muted }}>
@@ -171,7 +178,7 @@ export async function shareCard({
         display: "flex",
         background: colour.night,
         color: colour.cream,
-        fontFamily: "Mulish",
+        fontFamily: READING,
         fontWeight: 700,
       }}
     >
@@ -269,7 +276,7 @@ export async function seasonPoster({
         position: "relative",
         background: colour.night,
         color: colour.cream,
-        fontFamily: "Mulish",
+        fontFamily: READING,
         fontWeight: 700,
       }}
     >

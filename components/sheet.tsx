@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon, type IconName } from "@/components/icon";
 import {
   useEffect,
   useRef,
@@ -130,17 +131,7 @@ function SheetHeader({
           aria-label="Close"
           className={iconButtonClass}
         >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="size-6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
+          <Icon name="close" className="size-6" />
         </button>
       </div>
     </header>
@@ -203,7 +194,7 @@ export type AddWay = {
   title: string;
   body: string;
   // An SVG path, drawn in a 24 × 24 box.
-  icon: string;
+  icon: IconName;
   // A few words in a badge, such as how many festivals are waiting.
   badge?: string;
   content: ReactNode;
@@ -250,17 +241,7 @@ export function AddEvents({
           ref.current?.showModal();
         }}
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="size-6"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        >
-          <path d="M12 5v14M5 12h14" />
-        </svg>
+        <Icon name="plus" />
         Add events
       </button>
       <dialog id="add" aria-labelledby="add-title" {...dialogProps}>
@@ -276,18 +257,7 @@ export function AddEvents({
                 aria-label="Back to the ways to add events"
                 className={iconButtonClass}
               >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  className="size-6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="m15 6-6 6 6 6" />
-                </svg>
+                <Icon name="left" className="size-6" />
               </button>
             )
           }
@@ -308,17 +278,7 @@ export function AddEvents({
                       aria-hidden="true"
                       className="bg-peacock/10 text-peacock grid size-11 shrink-0 place-items-center rounded-2xl"
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="size-6"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d={w.icon} />
-                      </svg>
+                      <Icon name={w.icon} />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="flex flex-wrap items-center gap-x-2 text-lg leading-snug font-bold">
@@ -333,18 +293,7 @@ export function AddEvents({
                         {w.body}
                       </span>
                     </span>
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      className="text-muted size-5 shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="m9 6 6 6-6 6" />
-                    </svg>
+                    <Icon name="right" className="text-muted size-5" />
                   </button>
                 </li>
               ))}

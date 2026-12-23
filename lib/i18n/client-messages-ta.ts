@@ -255,6 +255,7 @@ export const taClient: Record<ClientKey, string> = {
   "display.lg": "பெரியது",
   "display.xl": "மிகப் பெரியது",
   "display.contrast": "அதிக வேறுபாடு",
+  "display.still": "குறைந்த அசைவு",
   "display.saved": "இந்த ஃபோனில் நினைவில் வைக்கப்பட்டது.",
   "hours.openNow": "இப்போது திறந்திருக்கிறது",
   "hours.until": "{time} வரை",

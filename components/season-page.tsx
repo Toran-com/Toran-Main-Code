@@ -27,7 +27,6 @@ import {
   dayFrom,
   LONG_LIST,
   longDayHeading,
-  nearestFirstEachDay,
   nearTo,
   onDay,
   PER_DAY,
@@ -221,8 +220,7 @@ async function SeasonBody({
   const inRegion = region
     ? during.filter((e) => e.mandir.region === region)
     : during;
-  const nearby = nearTo(onDay(inRegion, day), position, within);
-  const shown = position ? nearestFirstEachDay(nearby) : nearby;
+  const shown = nearTo(onDay(inRegion, day), position, within);
   // Choosing an area helps most when nothing narrows the list yet.
   const areas = position ? [] : regionCounts(onDay(during, day));
   const long = !position && !region && !day && shown.length > LONG_LIST;
@@ -267,7 +265,6 @@ async function SeasonBody({
               {region &&
                 t("whatsOn.countRegion", { region: regionName(region) })}
               {day && t("whatsOn.onDay", { day: longDayHeading(day) })}
-              {position && t("whatsOn.nearestFirst")}
               {day && (
                 <>
                   {" · "}

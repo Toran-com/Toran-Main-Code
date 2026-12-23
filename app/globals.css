@@ -138,7 +138,9 @@ html[data-sky="night"] .hero-sky {
   --street: #2b1a48;
 }
 .skyline {
-  height: clamp(13.5rem, 27.9vw, 27rem);
+  --tall: clamp(13.5rem, 27.9vw, 27rem);
+  position: relative;
+  height: var(--tall);
   background: var(--skyline) repeat-x center bottom / auto 100%;
 }
 /* The night skyline at the foot of the home page. It's a second picture by
@@ -154,6 +156,288 @@ html[data-scrolled] .skyline-below {
 @media (scripting: none) {
   .skyline-below {
     --skyline: url("/art/skyline-night.svg");
+  }
+}
+/* The home page's sky (components/skyline.tsx). Flags ripple, diyas flicker,
+   birds go over, and the sun or moon stands where it is at this hour:
+   --sky-at runs from 0, rising, to 1, setting (lib/display.ts). It climbs
+   there from the horizon as the page opens. */
+.skyline-life {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--tall) * 2400 / 670);
+  height: var(--tall);
+  translate: -50% 0;
+}
+.skyline-life > i {
+  position: absolute;
+}
+/* Nothing moves once it's scrolled out of sight. */
+.skyline-life,
+.hero-sky-life {
+  content-visibility: auto;
+}
+.skyline-below:not([data-scrolled] *) > .skyline-life {
+  visibility: hidden;
+}
+/* A flag 66 by 32 on the skyline's drawing (times its --size), narrowing to
+   a point, cut in --strips; each strip rides further the nearer it is to the
+   tip. One turn of its animation holds ten waves: a page is woken each time
+   an animation starts over, and this way that's seldom. */
+.flag {
+  --unit: calc(var(--tall) / 670 * var(--size));
+  position: absolute;
+  width: calc(66 * var(--unit));
+  height: calc(32 * var(--unit));
+}
+.flag > i {
+  --from: calc(var(--i) / var(--strips));
+  /* A hair of overlap, so no gap shows between strips. */
+  --to: min(1, (var(--i) + 1.25) / var(--strips));
+  --ride: calc(4.5 * var(--unit) * var(--from));
+  position: absolute;
+  inset: 0 auto 0 calc(var(--from) * 100%);
+  width: calc((var(--to) - var(--from)) * 100%);
+  background: #ff8a1f;
+  clip-path: polygon(
+    0 calc(var(--from) * 50%),
+    100% calc(var(--to) * 50%),
+    100% calc(100% - var(--to) * 50%),
+    0 calc(100% - var(--from) * 50%)
+  );
+  animation: flag-wave 12.4s ease-in-out calc(var(--from) * -900ms) infinite;
+}
+@keyframes flag-wave {
+  0%,
+  10%,
+  20%,
+  30%,
+  40%,
+  50%,
+  60%,
+  70%,
+  80%,
+  90%,
+  100% {
+    transform: translateY(calc(var(--ride) * -1));
+  }
+  5%,
+  15%,
+  25%,
+  35%,
+  45%,
+  55%,
+  65%,
+  75%,
+  85%,
+  95% {
+    transform: translateY(var(--ride));
+  }
+}
+/* Every diya's flame in one piece, twice: each leaning its own way, and
+   fading into the other. */
+.diya-flames,
+.diya-light {
+  inset: auto 0 0;
+  --step: calc(var(--tall) * 140 / 670);
+  background-repeat: repeat-x;
+  background-position-x: calc(var(--tall) * 10 / 670);
+}
+.diya-flames {
+  height: calc(var(--tall) * 60 / 670);
+  background-size: var(--step) 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 60'%3E%3Cpath d='M66 6q15 14 10 24q-6 7-12 0q-5-9 2-24z' fill='%23ffe9ad'/%3E%3C/svg%3E");
+  animation: diya-flicker 1.7s ease-in-out infinite alternate;
+}
+.diya-flames + .diya-flames {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 60'%3E%3Cpath d='M75 11q7 12 2 20q-6 6-13 0q-6-9 11-20z' fill='%23ffdf8f'/%3E%3C/svg%3E");
+  animation-direction: alternate-reverse;
+}
+@keyframes diya-flicker {
+  0%,
+  18% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.35;
+  }
+  60% {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.diya-light {
+  height: calc(var(--tall) * 90 / 670);
+  background-size: var(--step) 100%;
+  background-image: radial-gradient(
+    closest-side,
+    rgb(255 207 107 / 0.75),
+    rgb(255 207 107 / 0)
+  );
+  animation: diya-light 2.3s ease-in-out infinite alternate;
+}
+@keyframes diya-light {
+  to {
+    opacity: 0.45;
+  }
+}
+@property --at {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: false;
+}
+.hero-orb {
+  --at: var(--sky-at, 0.8);
+  --size: clamp(4rem, 7vw, 6rem);
+  position: absolute;
+  bottom: calc(
+    clamp(13.5rem, 27.9vw, 27rem) * (0.12 + 0.62 * sin(var(--at) * 180deg))
+  );
+  left: calc(6% + 88% * var(--at));
+  width: var(--size);
+  height: var(--size);
+  margin-left: calc(var(--size) / -2);
+  border-radius: 50%;
+  background: #fff3d0;
+  box-shadow:
+    0 0 0 calc(var(--size) * 0.18) rgb(255 226 150 / 0.24),
+    0 0 calc(var(--size) * 1.5) calc(var(--size) * 0.55) rgb(255 214 130 / 0.42);
+  animation: orb-climb 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes orb-climb {
+  from {
+    --at: 0;
+  }
+}
+/* A crescent moon: the disc's own shadow, inside it. */
+html[data-sky="night"] .hero-orb {
+  background: transparent;
+  box-shadow: inset calc(var(--size) * 0.24) calc(var(--size) * -0.1) 0 0
+    #f8efd2;
+}
+.hero-stars {
+  display: none;
+}
+html[data-sky="night"] .hero-stars {
+  display: block;
+}
+.hero-stars > div {
+  position: absolute;
+  inset: 0;
+  animation: star-twinkle 2.8s ease-in-out infinite alternate;
+}
+.hero-stars > :nth-child(2) {
+  animation-delay: -1s;
+}
+.hero-stars > :nth-child(3) {
+  animation-delay: -2s;
+}
+.hero-stars i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff;
+}
+@keyframes star-twinkle {
+  to {
+    opacity: 0.25;
+  }
+}
+/* They cross the sky and are gone: once every half minute or so. */
+.hero-birds {
+  position: absolute;
+  bottom: calc(clamp(13.5rem, 27.9vw, 27rem) * 0.86);
+  left: 0;
+  width: clamp(5.5rem, 10vw, 9rem);
+  aspect-ratio: 150 / 60;
+  transform: translateX(-11rem);
+  animation: birds-cross 32s linear 1.5s infinite;
+}
+html[data-sky="night"] .hero-birds {
+  display: none;
+}
+.hero-birds > i {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: 23%;
+  height: 24%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 14'%3E%3Cpath d='M1 13q9-15 16 0q7-15 16 0' fill='none' stroke='%23fff' stroke-opacity='.8' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transform-origin: 50% 90%;
+  animation: bird-flap 10.4s ease-in-out infinite;
+  --x: 6;
+  --y: 48;
+}
+.hero-birds > :nth-child(2) {
+  --x: 33;
+  --y: 20;
+  animation-delay: -210ms;
+}
+.hero-birds > :nth-child(3) {
+  --x: 42;
+  --y: 72;
+  animation-delay: -350ms;
+}
+.hero-birds > :nth-child(4) {
+  --x: 68;
+  --y: 42;
+  animation-delay: -120ms;
+}
+@keyframes birds-cross {
+  70%,
+  to {
+    transform: translate(105vw, -3rem);
+  }
+}
+@keyframes bird-flap {
+  5%,
+  15%,
+  25%,
+  35%,
+  45%,
+  55%,
+  65%,
+  75%,
+  85%,
+  95% {
+    transform: scaleY(0.25);
+  }
+  0%,
+  10%,
+  20%,
+  30%,
+  40%,
+  50%,
+  60%,
+  70%,
+  80%,
+  90%,
+  100% {
+    transform: none;
+  }
+}
+/* The headline's words, each rising from behind its own line. The room
+   around them is for letters that hang below it and marks above. */
+.rising-word {
+  display: inline-block;
+  margin: -0.3em -0.06em;
+  padding: 0.3em 0.06em;
+  overflow: hidden;
+  vertical-align: top;
+}
+.rising-word > span {
+  display: inline-block;
+  animation: word-rise 800ms cubic-bezier(0.2, 0.8, 0.2, 1)
+    calc(var(--i) * 70ms) both;
+}
+@keyframes word-rise {
+  from {
+    transform: translateY(135%);
   }
 }
 /* The light behind the mandir breathes. */
@@ -249,11 +533,9 @@ html[data-contrast="high"] {
   --color-leaf-ink: var(--leaf-ink);
   --shadow-card: var(--card-shadow);
   --shadow-lift: var(--lift-shadow);
-  --font-display:
-    var(--font-anek), var(--script), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-head), var(--script-head), Georgia, serif;
   --font-sans:
-    var(--font-mulish), var(--script), "Segoe UI", system-ui, sans-serif;
-  /* The name "Toran" only (components/ornaments.tsx). */
+    var(--font-read), var(--script), "Segoe UI", system-ui, sans-serif;
 }
 
 /* 17px body text minimum, the iPhone's own default text size
@@ -291,24 +573,28 @@ html[data-text="xl"] {
 }
 
 /* Pages in Gujarati, Hindi and Tamil bring the letters of their language
-   in Anek, and only their own. A line of Gujarati on an English page (an
+   (a serif for headlines, Anek for reading), and only their own. A line of Gujarati on an English page (an
    event's other name) uses the phone's own, so it doesn't fetch a font. */
 :root {
   --script: "Segoe UI";
+  --script-head: "Segoe UI";
 }
 [data-page-lang="gu"] {
-  --script: var(--font-anek-gujarati);
+  --script: var(--font-read-gujarati);
+  --script-head: var(--font-head-gujarati);
 }
 [data-page-lang="hi"] {
-  --script: var(--font-anek-devanagari);
+  --script: var(--font-read-devanagari);
+  --script-head: var(--font-head-devanagari);
 }
 [data-page-lang="ta"] {
-  --script: var(--font-anek-tamil);
+  --script: var(--font-read-tamil);
+  --script-head: var(--font-head-tamil);
 }
 @layer base {
   [data-page-lang] {
     font-family:
-      var(--font-mulish), var(--script), "Segoe UI", system-ui, sans-serif;
+      var(--font-read), var(--script), "Segoe UI", system-ui, sans-serif;
   }
 }
 
@@ -355,12 +641,12 @@ body:has(.site-menu[open]) .tab-bar {
   display: none;
 }
 
-/* Headings are bold and close-set (DESIGN.md). In the base layer, so a
+/* Headings are close-set (DESIGN.md). In the base layer, so a
    heading can ask for another weight. */
 @layer base {
   .font-display {
-    font-weight: 700;
-    letter-spacing: -0.012em;
+    font-weight: 600;
+    letter-spacing: -0.008em;
   }
 }
 
@@ -960,6 +1246,16 @@ html:has(.sheet[open]) {
   .lift:hover {
     transform: none;
   }
+}
+/* The same, chosen in Toran's menu ("Less movement"). */
+html[data-motion="less"] {
+  scroll-behavior: auto;
+}
+html[data-motion="less"] :is(*, ::before, ::after) {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition: none !important;
 }
 
 /* The committee guide's pictures (/for-mandirs/guide,

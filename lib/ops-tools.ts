@@ -1,4 +1,4 @@
-import type { OpsIconName } from "@/components/ops-icon";
+import type { IconName } from "@/components/icon";
 
 // The admin area's tools, grouped by what the work is: the menu
 // (components/ops-nav.tsx) and the dashboard's cards both come from here.
@@ -10,7 +10,7 @@ export type OpsTool = {
   href: string;
   label: string;
   about: string;
-  icon: OpsIconName;
+  icon: IconName;
   count?: OpsCountKey;
   // More pages under the same name, as tabs along its top
   // (components/ops-page.tsx).
@@ -32,7 +32,7 @@ export const OPS_GROUPS: { label: string; tools: OpsTool[] }[] = [
         href: "/ops/attention",
         label: "Needs attention",
         about: "Reports, stale details and checks to follow up.",
-        icon: "alert",
+        icon: "warning",
         count: "attention",
       },
       {

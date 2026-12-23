@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -11,7 +12,6 @@ import {
 } from "react";
 import { countFollow, Star, useFollowing } from "@/components/follow";
 import { sendCount } from "@/components/count-visits";
-import { CalendarIcon, ClockIcon } from "@/components/icons";
 import { usePlan } from "@/components/plan";
 import { type MySlot, slotMandir, useMySlots } from "@/components/my-slots";
 import {
@@ -253,7 +253,7 @@ export function Hub() {
       detail: upcoming.length
         ? t("hub.tile.count", { count: upcoming.length })
         : t("hub.tile.nothing"),
-      icon: <CalendarIcon />,
+      icon: <Icon name="calendar" className="size-5" />,
       show: shows("coming"),
     },
     {
@@ -283,7 +283,7 @@ export function Hub() {
         : past.went.length
           ? t("hub.tile.count", { count: past.went.length })
           : t("hub.tile.nothing"),
-      icon: <ClockIcon />,
+      icon: <Icon name="clock" className="size-5" />,
       show: shows("past"),
     },
     {
@@ -381,7 +381,7 @@ export function Hub() {
       {shows("coming") && (
         <Section id="coming" title={t("hub.tile.coming")} t={t}>
           {upcoming.length ? (
-            <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            <ul className="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-12">
               {upcoming.map((item) => {
                 const badge = soon(item.at, now, t);
                 if (item.kind === "seva") {
@@ -393,8 +393,6 @@ export function Hub() {
                         href={s.path}
                         title={`${t("hub.coming.seva", { role: s.role })}: ${s.title}`}
                         kind="seva"
-                        at={s.starts_at}
-                        allDay={false}
                         when={s.label}
                         place={s.place}
                       >
@@ -421,8 +419,6 @@ export function Hub() {
                       }
                       title={e?.title ?? t("hub.event")}
                       kind={e?.kind ?? "other"}
-                      at={item.at}
-                      allDay={e?.allDay ?? false}
                       when={when(item.id, item.at)}
                       place={e && `${e.mandir}, ${e.town}`}
                       cancelled={e?.cancelled}
@@ -879,52 +875,13 @@ function Pill({
 }
 
 function HandsIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="size-4 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
-    </svg>
-  );
+  return <Icon name="heart" className="size-4" />;
 }
 
 function ListIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="size-4 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-    >
-      <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
-    </svg>
-  );
+  return <Icon name="list" className="size-4" />;
 }
 
 function GearIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="size-4 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" />
-    </svg>
-  );
+  return <Icon name="gear" className="size-4" />;
 }

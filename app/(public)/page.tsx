@@ -1,3 +1,5 @@
+import { festivalPoster } from "@/lib/skies";
+import { Icon } from "@/components/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -5,14 +7,14 @@ import { Suspense } from "react";
 import { EventList, POSTCODE_CREDIT } from "@/components/event-list";
 import { HomeStory } from "@/components/home-story";
 import { JsonLd } from "@/components/json-ld";
-import { LineIcon } from "@/components/line-icons";
 import { LiveStrip } from "@/components/live-strip";
 import { MandirCard } from "@/components/mandir-card";
 import { NearMeLink } from "@/components/near-me-link";
 import { Toran } from "@/components/ornaments";
-import { PosterCard } from "@/components/poster-card";
+import { FestivalDeck } from "@/components/festival-deck";
 import { RememberPlace } from "@/components/remember-place";
 import { SectionHead } from "@/components/section-head";
+import { RisingWords, Sky, Skyline } from "@/components/skyline";
 import { YourMandirs, type MandirBrief } from "@/components/your-mandirs";
 import { SiteFooter, SiteHeader, wideClass } from "@/components/public-shell";
 import { chipClass, quietButtonClass } from "@/components/ui";
@@ -67,14 +69,15 @@ export default function Home({ searchParams }: PageProps<"/">) {
         >
           <Toran night />
           <div aria-hidden="true" className="hero-glow -z-10" />
+          <Sky />
           <div
             className={`${wideClass} flex flex-col items-center gap-4 pt-5 text-center sm:gap-6 sm:pt-12`}
           >
             <Suspense fallback={null}>
               <SeasonLink />
             </Suspense>
-            <h1 className="rise font-display max-w-4xl text-[2.625rem] leading-[0.98] tracking-tight text-balance drop-shadow-[0_2px_12px_rgb(20_10_40/0.35)] sm:text-7xl lg:text-[clamp(4.5rem,10svh,6.25rem)]">
-              {t("home.tagline")}
+            <h1 className="font-display max-w-4xl text-[2.625rem] leading-[0.98] tracking-tight text-balance drop-shadow-[0_2px_12px_rgb(20_10_40/0.35)] sm:text-7xl lg:text-[clamp(4.5rem,10svh,6.25rem)]">
+              <RisingWords text={t("home.tagline")} />
             </h1>
             <p className="rise max-w-2xl text-lg leading-snug font-semibold text-balance text-white drop-shadow-[0_1px_8px_rgb(20_10_40/0.5)] sm:text-2xl">
               {t("home.intro")}
@@ -84,7 +87,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
                 href={localePath("/whats-on")}
                 className="bg-press text-on-press hover:bg-press-deep inline-flex min-h-14 items-center justify-center gap-2 rounded-full px-7 py-3.5 text-xl leading-tight font-bold text-balance no-underline shadow-[0_14px_34px_rgb(20_10_40/0.4)] transition active:scale-[0.98]"
               >
-                <LineIcon name="pin" />
+                <Icon name="pin" />
                 {t("home.findNear")}
               </NearMeLink>
               <Link
@@ -95,7 +98,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
               </Link>
             </div>
           </div>
-          <div aria-hidden="true" className="skyline mt-6 sm:-mt-2" />
+          <Skyline />
         </section>
 
         <div
@@ -185,7 +188,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           </div>
           {/* Fetched once someone starts to scroll (app/globals.css): the
               welcome has already brought the skyline of the hour. */}
-          <div aria-hidden="true" className="skyline skyline-below mt-8" />
+          <Skyline below />
         </section>
       </main>
       <SiteFooter />
@@ -210,8 +213,7 @@ async function SeasonLink() {
   );
 }
 
-// The next festivals, each once, as posters in a row to swipe through
-// (they snap into place, the next one peeking in at the edge).
+// The next festivals, each once, as a stack of posters to flick through.
 async function FestivalsSoon() {
   const t = pageT();
   const result = await listFestivalDates();
@@ -233,22 +235,18 @@ async function FestivalsSoon() {
         href={localePath("/festivals")}
         more={t("home.allFestivals")}
       />
-      <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-3 overflow-x-auto px-4 pb-4 sm:-mx-8 sm:scroll-px-8 sm:gap-4 sm:px-8 lg:-mx-12 lg:scroll-px-12 lg:px-12">
-        {next.map((d) => (
-          <li
-            key={d.id}
-            className="w-[13.5rem] shrink-0 snap-start sm:w-[17rem]"
-          >
-            <PosterCard
-              slug={d.festival!.slug}
-              name={festivalText(d.festival!.slug, d.festival!).name}
-              when={formatDateRange(d.starts_on, d.ends_on)}
-              date={d.starts_on}
-              href={localePath(`/festivals/${d.festival!.slug}`)}
-            />
-          </li>
-        ))}
-      </ul>
+      <FestivalDeck
+        festivals={next.map((d) => ({
+          slug: d.festival!.slug,
+          name: festivalText(d.festival!.slug, d.festival!).name,
+          poster: festivalPoster(d.festival!.slug),
+          when: formatDateRange(d.starts_on, d.ends_on),
+          date: d.starts_on,
+          href: localePath(`/festivals/${d.festival!.slug}`),
+        }))}
+        previous={t("home.festivalBefore")}
+        next={t("home.festivalAfter")}
+      />
     </section>
   );
 }

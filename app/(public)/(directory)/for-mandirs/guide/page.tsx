@@ -1,3 +1,4 @@
+import { Icon, type IconName } from "@/components/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -48,47 +49,36 @@ const SECTIONS = [
 
 type SectionId = (typeof SECTIONS)[number]["id"];
 
-const icon = {
-  "aria-hidden": true,
-  viewBox: "0 0 24 24",
-  className: "size-7 shrink-0",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.75,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-} as const;
-
-const BENEFITS: { title: string; body: string; path: string }[] = [
+const BENEFITS: { title: string; body: string; icon: IconName }[] = [
   {
     title: "Families find you",
     body: "People look up mandirs near them and see your events, aarti times and how to get there.",
-    path: "M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11zM12 12.3a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z",
+    icon: "pin",
   },
   {
     title: "Hardly any typing",
     body: "Send a photo of your poster, or paste the WhatsApp message you already sent. Toran fills in the events.",
-    path: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+    icon: "camera",
   },
   {
     title: "Always up to date",
     body: "One tap says an event is still on, and families see “Confirmed by the mandir”. Cancel, and nobody makes a wasted journey.",
-    path: "M5 12l4 4 10-10",
+    icon: "check",
   },
   {
     title: "Seva, sorted",
     body: "Roles and shifts for each event, and the message for your volunteers' WhatsApp group, written for you.",
-    path: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
+    icon: "heart",
   },
   {
     title: "Share in one tap",
     body: "This week's events as one WhatsApp message, and a notice with a QR code for the noticeboard.",
-    path: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
+    icon: "message",
   },
   {
     title: "See what's working",
     body: "How many people looked at your events, shared them and put them in their calendars.",
-    path: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+    icon: "chart",
   },
 ];
 
@@ -221,9 +211,7 @@ export default function CommitteeGuidePage() {
                 className="reveal flex flex-col gap-2 rounded-3xl bg-white/[0.06] p-5 ring-1 ring-white/10"
               >
                 <span className="text-night-accent">
-                  <svg {...icon}>
-                    <path d={b.path} />
-                  </svg>
+                  <Icon name={b.icon} className="size-8" />
                 </span>
                 <span className="text-xl font-bold">{b.title}</span>
                 <span className="text-night-muted leading-relaxed">

@@ -1,8 +1,8 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { OpsIcon } from "@/components/ops-icon";
 import "./ops-nav.css";
 import { currentTool, OPS_GROUPS, type OpsCounts } from "@/lib/ops-tools";
 
@@ -30,7 +30,7 @@ export function OpsNav({ counts }: { counts: OpsCounts }) {
                     aria-current={current ? "page" : undefined}
                     className="ops-nav-link flex items-center gap-3 rounded-xl px-3 py-2 text-lg font-semibold no-underline transition-colors"
                   >
-                    <OpsIcon name={tool.icon} />
+                    <Icon name={tool.icon} />
                     <span className="flex-1">{tool.label}</span>
                     {count > 0 && (
                       <span className="bg-press text-on-press ring-night/20 min-w-7 rounded-full px-2 text-center text-base font-bold ring-1">

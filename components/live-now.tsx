@@ -30,7 +30,7 @@ export function LiveNow({ events }: { events: LiveEvent[] }) {
           {t("live.now")}
         </h2>
         {on.length ? (
-          <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <ul className="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-12">
             {on.map((e) => (
               <LiveRow key={`${e.id}-${e.starts_at}`} event={e} on />
             ))}
@@ -47,7 +47,7 @@ export function LiveNow({ events }: { events: LiveEvent[] }) {
           {t("live.later")}
         </h2>
         {later.length ? (
-          <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <ul className="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-12">
             {later.map((e) => (
               <LiveRow key={`${e.id}-${e.starts_at}`} event={e} on={false} />
             ))}
@@ -80,8 +80,6 @@ function LiveRow({ event, on }: { event: LiveEvent; on: boolean }) {
         href={withLocale(eventPath(event.mandir.slug, event.id), locale)}
         title={title(event)}
         kind={event.origin === "aarti" ? "aarti" : event.kind}
-        at={event.starts_at}
-        allDay={event.all_day}
         when={when}
         place={`${event.mandir.name}, ${event.mandir.town}`}
       >

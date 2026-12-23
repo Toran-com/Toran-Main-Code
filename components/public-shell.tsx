@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Notice } from "@/components/ui";
@@ -96,18 +97,7 @@ export function SiteHeader() {
               title={t("shell.search")}
               className="text-ink hover:bg-sunk inline-flex size-[44px] shrink-0 items-center justify-center rounded-full no-underline transition-colors max-[429px]:hidden"
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="size-[24px]"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <circle cx="11" cy="11" r="6.5" />
-                <path d="M16 16l4.5 4.5" />
-              </svg>
+              <Icon name="search" className="size-[24px]" />
             </Link>
             <HeaderLogin
               logIn={t("shell.logInShort")}

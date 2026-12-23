@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Morph, morphName } from "@/components/morph";
@@ -9,7 +10,6 @@ import { AskToPost } from "@/components/ask-to-post";
 import { FollowButton } from "@/components/follow";
 import { MandirNotices } from "@/components/mandir-notices";
 import { CallAndDirections, directionsTo } from "@/components/call-directions";
-import { GlobeIcon, PlayIcon } from "@/components/icons";
 import { photoUrl } from "@/lib/mandir-photo";
 import { JsonLd } from "@/components/json-ld";
 import { Badge, LoadProblem } from "@/components/public-shell";
@@ -180,7 +180,7 @@ export default async function MandirPage({
             {t("shell.whatsOn")}
           </h2>
           {mandir.events.length ? (
-            <ul className="grid gap-3">
+            <ul className="grid">
               {mandir.events.map((event) => (
                 <li key={event.id}>
                   <EventRow event={event} mandir={mandir} />
@@ -451,13 +451,13 @@ function QuickLinks({ mandir }: { mandir: MandirDetails }) {
       <CallAndDirections mandir={mandir} />
       {mandir.website && (
         <a href={mandir.website} rel="noopener" className={actionTileClass}>
-          <GlobeIcon />
+          <Icon name="globe" className="size-5" />
           {t("mandir.website")}
         </a>
       )}
       {mandir.live_url && (
         <a href={mandir.live_url} rel="noopener" className={actionTileClass}>
-          <PlayIcon />
+          <Icon name="video" className="size-5" />
           {isYouTube(mandir.live_url)
             ? t("mandir.watchYouTube")
             : t("mandir.watchLive")}
@@ -465,17 +465,7 @@ function QuickLinks({ mandir }: { mandir: MandirDetails }) {
       )}
       {mandir.donate_url && (
         <a href={mandir.donate_url} rel="noopener" className={actionTileClass}>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="size-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          >
-            <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
-          </svg>
+          <Icon name="heart" className="size-5" />
           {t("mandir.give")}
         </a>
       )}
@@ -523,8 +513,6 @@ function EventRow({
       title={event.title}
       titleGu={event.title_gu}
       kind={event.kind}
-      at={event.next_starts_at}
-      allDay={event.all_day}
       when={formatEventStart(event.next_starts_at, event.all_day)}
       rule={rule}
       cancelled={cancelled}
