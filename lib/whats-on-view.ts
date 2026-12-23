@@ -69,8 +69,8 @@ export function nearTo(
   });
 }
 
-// When searching near a place: each day's events nearest first (the days
-// stay in order, so "Today" still comes first).
+// The next few events near a place (the home page): each day's nearest
+// first, so those are the ones shown.
 export function nearestFirstEachDay(events: readonly EventNear[]): EventNear[] {
   return events
     .map((e, i) => ({ e, i, day: londonDate(new Date(e.next_starts_at)) }))
@@ -114,6 +114,19 @@ export function specialFirstEachDay<
       (a, b) => a.day.localeCompare(b.day) || a.often - b.often || a.i - b.i,
     )
     .map(({ e }) => e);
+}
+
+// A day's events in the order they happen, all-day ones first. Which of a
+// long day's events are shown is chosen before this (special ones first, or
+// the nearest); how they're laid out is always by the clock (decision 0053).
+export function inTimeOrder<
+  T extends { next_starts_at: string; all_day: boolean },
+>(events: readonly T[]): T[] {
+  return [...events].sort(
+    (a, b) =>
+      Number(b.all_day) - Number(a.all_day) ||
+      Date.parse(a.next_starts_at) - Date.parse(b.next_starts_at),
+  );
 }
 
 // "Today", "Tomorrow", or "Saturday 17 October". Static pages pass null

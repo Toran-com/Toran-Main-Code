@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
@@ -54,19 +55,13 @@ export function whatsOnHref(
   return `${path}?${params.toString().replace(/%2C/g, ",")}`;
 }
 
+// The bell of Follow: soft until it's followed, then solid.
 export function Star({ filled }: { filled: boolean }) {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="size-5"
-      fill={filled ? "currentColor" : "none"}
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinejoin="round"
-    >
-      <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
-    </svg>
+    <Icon
+      name={filled ? "following" : "follow"}
+      className="follow-bell size-5"
+    />
   );
 }
 
@@ -115,8 +110,12 @@ export function FollowButton({
       <button
         type="button"
         aria-pressed={on}
-        onClick={() => {
+        onClick={(e) => {
+          const button = e.currentTarget;
           setFollowing(slug, !on);
+          if (!on) {
+            void import("@/lib/petals").then((m) => m.celebrateFollow(button));
+          }
           countFollow(slug, !on);
           keepOffline(locale);
           void import("@/lib/push-client").then((m) => m.syncPushMandirs());

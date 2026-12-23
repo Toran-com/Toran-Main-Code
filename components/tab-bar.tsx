@@ -1,8 +1,8 @@
 "use client";
 
+import { Icon, type IconName } from "@/components/icon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
 
 export type TabIcon = "events" | "mandirs" | "festivals" | "my";
 
@@ -52,7 +52,7 @@ export function TabBar({
                   aria-hidden="true"
                   className="grid h-8 w-14 place-items-center transition-transform duration-200 ease-out group-active:scale-90"
                 >
-                  {ICONS[icon]}
+                  <Icon name={ICONS[icon]} className="size-7" />
                 </span>
                 {label}
               </Link>
@@ -64,47 +64,9 @@ export function TabBar({
   );
 }
 
-const svg = (paths: ReactNode) => (
-  <svg
-    viewBox="0 0 24 24"
-    className="size-6"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    {paths}
-  </svg>
-);
-
-const ICONS: Record<TabIcon, ReactNode> = {
-  // A calendar page.
-  events: svg(
-    <>
-      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
-      <path d="M3.5 10h17M8 3v4M16 3v4" />
-    </>,
-  ),
-  // A mandir: a shikhara over a doorway.
-  mandirs: svg(
-    <>
-      <path d="M12 2.5v2M12 4.5 7.5 11h9z" />
-      <path d="M5 11h14v9.5H5zM10 20.5v-4.5a2 2 0 0 1 4 0v4.5" />
-    </>,
-  ),
-  // A diya.
-  festivals: svg(
-    <>
-      <path d="M12 3.5c1.8 2.2 2.4 3.6 2.4 4.7a2.4 2.4 0 0 1-4.8 0c0-1.1.6-2.5 2.4-4.7z" />
-      <path d="M3.5 13h17c-.7 4-4.2 6.5-8.5 6.5S4.2 17 3.5 13z" />
-    </>,
-  ),
-  // My Toran's star in a bookmark, as in the header.
-  my: svg(
-    <>
-      <path d="M6 3.5h12v17l-6-4-6 4z" />
-      <path d="m12 7 1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z" />
-    </>,
-  ),
+const ICONS: Record<TabIcon, IconName> = {
+  events: "calendar",
+  mandirs: "mandir",
+  festivals: "festival",
+  my: "bookmark",
 };

@@ -1,3 +1,4 @@
+import { Icon, type IconName } from "@/components/icon";
 import type { CSSProperties, ReactNode } from "react";
 
 // Pictures for the committee guide (/for-mandirs/guide): parts of the
@@ -59,25 +60,6 @@ function Card({
   );
 }
 
-function Icon({ d, className = "size-5" }: { d: string; className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={`${className} shrink-0`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={d} />
-    </svg>
-  );
-}
-
-const CHEVRON = "m9 6 6 6-6 6";
-const PLUS = "M12 5v14M5 12h14";
-
 function Primary({ children }: { children: ReactNode }) {
   return (
     <span className="bg-press text-on-press relative flex items-center justify-center gap-2 rounded-full px-5 py-3 text-lg font-semibold">
@@ -114,7 +96,7 @@ function SheetTop({ title }: { title: string }) {
   return (
     <div className="border-line flex items-center gap-2 border-b px-4 py-2">
       <span className="min-w-0 flex-1 truncate text-lg font-bold">{title}</span>
-      <Icon d="M6 6l12 12M18 6 6 18" className="text-muted size-5" />
+      <Icon name="close" className="text-muted size-5" />
     </div>
   );
 }
@@ -157,7 +139,7 @@ export function HubScreen() {
         ))}
       </div>
       <Primary>
-        <Icon d={PLUS} className="size-6" />
+        <Icon name="plus" className="size-6" />
         Add events
         <Tap />
       </Primary>
@@ -251,13 +233,13 @@ function TodoRow({
             : "bg-marigold/20 text-marigold-ink"
         }`}
       >
-        <Icon d={dashed ? PLUS : "M5 12l4 4 10-10"} />
+        <Icon name={dashed ? "plus" : "check"} className="size-5" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col leading-snug">
         <span className="font-semibold">{title}</span>
         <span className="text-muted line-clamp-2">{detail}</span>
       </span>
-      <Icon d={CHEVRON} className="text-peacock size-5" />
+      <Icon name="right" className="text-peacock size-5" />
     </span>
   );
 }
@@ -278,40 +260,37 @@ function EventRow({
         <span className="font-semibold">{title}</span>
       </span>
       <span className="text-muted relative grid size-10 shrink-0 place-items-center rounded-full">
-        <svg viewBox="0 0 24 24" className="size-6">
-          <circle cx="5" cy="12" r="2" fill="currentColor" />
-          <circle cx="12" cy="12" r="2" fill="currentColor" />
-          <circle cx="19" cy="12" r="2" fill="currentColor" />
-        </svg>
+        <Icon name="more" className="size-6" />
         {more && <Tap />}
       </span>
     </span>
   );
 }
 
-const WAYS = [
-  {
-    title: "Photo of a poster",
-    body: "Toran reads it and fills in the events.",
-    icon: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
-  },
-  {
-    title: "Paste a WhatsApp message",
-    body: "Copy it, paste it, and Toran fills it in.",
-    icon: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
-  },
-  {
-    title: "Type it in",
-    body: "The name, the date and the time.",
-    icon: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
-  },
-  {
-    title: "Tick festivals",
-    body: "Festivals coming up, in a few taps.",
-    icon: "M12 3v3M5 21h14M7 21c0-4 2-7 5-9 3 2 5 5 5 9",
-    badge: "3",
-  },
-];
+const WAYS: { title: string; body: string; icon: IconName; badge?: string }[] =
+  [
+    {
+      title: "Photo of a poster",
+      body: "Toran reads it and fills in the events.",
+      icon: "camera",
+    },
+    {
+      title: "Paste a WhatsApp message",
+      body: "Copy it, paste it, and Toran fills it in.",
+      icon: "message",
+    },
+    {
+      title: "Type it in",
+      body: "The name, the date and the time.",
+      icon: "write",
+    },
+    {
+      title: "Tick festivals",
+      body: "Festivals coming up, in a few taps.",
+      icon: "festival",
+      badge: "3",
+    },
+  ];
 
 // The "Add events" sheet: the four ways, lit up in turn.
 export function AddScreen() {
@@ -331,7 +310,7 @@ export function AddScreen() {
                 className="border-line flex items-center gap-3 rounded-2xl border p-2.5"
               >
                 <span className="bg-peacock/10 text-peacock grid size-10 shrink-0 place-items-center rounded-2xl">
-                  <Icon d={w.icon} className="size-6" />
+                  <Icon name={w.icon} className="size-6" />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col leading-snug">
                   <span className="flex items-center gap-2 font-bold">
@@ -369,17 +348,7 @@ export function RepeatsScreen() {
           </span>
           <span className="flex items-start gap-3">
             <span className="guide-tick bg-press border-press text-on-press mt-0.5 grid size-6 shrink-0 place-items-center rounded-md border-2">
-              <svg
-                viewBox="0 0 24 24"
-                className="size-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M5 12l4 4 10-10" />
-              </svg>
+              <Icon name="check" className="size-4" />
             </span>
             <span className="leading-snug font-semibold">
               It repeats (a weekly aarti, a class, a festival&apos;s nights)
@@ -492,7 +461,7 @@ export function AartiScreen() {
         </span>
       </Card>
       <span className="text-muted flex items-center justify-center gap-2 font-semibold">
-        <Icon d="M12 5v14M6 13l6 6 6-6" />
+        <Icon name="arrow-down" className="size-5" />
         In What&apos;s on, every day
       </span>
       <span className="guide-pop block" style={{ "--at": "0.4s" } as Vars}>

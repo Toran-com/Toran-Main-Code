@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { actionPillClass, actionTileClass } from "@/components/ui";
 import { useLocale, useT } from "@/components/use-t";
@@ -87,25 +88,7 @@ export function ReadAloud({
       aria-pressed={reading}
       className={tile ? actionTileClass : actionPillClass}
     >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="size-5 shrink-0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        {reading ? (
-          <rect x="7" y="7" width="10" height="10" rx="1.5" />
-        ) : (
-          <>
-            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-            <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
-          </>
-        )}
-      </svg>
+      <Icon name={reading ? "stop" : "speaker"} className="size-5" />
       {reading ? t("read.stop") : t("read.listen")}
     </button>
   );

@@ -7,12 +7,12 @@ import { formatEventStart, formatMiles, formatTimeOfDay } from "@/lib/format";
 import { describeRule } from "@/lib/recurrence";
 import { eventPath } from "@/lib/share";
 import type { EventNear } from "@/lib/whats-on-view";
-import { groupByDay, longDayHeading } from "@/lib/whats-on-view";
+import { groupByDay, inTimeOrder, longDayHeading } from "@/lib/whats-on-view";
 import { pageT, localePath, storedLang } from "@/lib/i18n/page";
 
-// Events across mandirs, grouped by day. Each row opens the event's own
-// page, which has "Add to calendar" and sharing. One card to a row on a
-// phone, two on a laptop.
+// Events across mandirs, grouped by day, each day in time order. Each row opens the event's own
+// page, which has "Add to calendar" and sharing. One to a line on a phone,
+// two on a laptop.
 // Pass "now" on pages rendered per visit, so headings can say "Today";
 // leave it out on saved (static) pages. With "more", each day shows at
 // most that many events and links to the rest of the day.
@@ -29,11 +29,11 @@ export function EventList({
   return (
     <div className="flex flex-col gap-8 sm:gap-10">
       {groupByDay(events, now).map(({ day, heading, events: all }) => {
-        const shown = more ? all.slice(0, more.perDay) : all;
+        const shown = inTimeOrder(more ? all.slice(0, more.perDay) : all);
         return (
           <section key={day} className="flex flex-col gap-2">
             <h2 className={dayHeadingClass}>{heading}</h2>
-            <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2 xl:gap-4">
+            <ul className="grid grid-cols-1 xl:grid-cols-2 xl:gap-x-12">
               {shown.map((e) => (
                 <li key={e.id}>
                   <EventCard event={e} underDay />
@@ -60,7 +60,7 @@ export function EventList({
   );
 }
 
-// One event as a card: its picture, when it is, what it is and where. The
+// One event as a row: its picture, when it is, what it is and where. The
 // time comes first, since it's what people scan for. Away from a day
 // heading the date is said too.
 export function EventCard({
@@ -85,8 +85,6 @@ export function EventCard({
       title={e.title}
       titleGu={e.title_gu}
       kind={e.kind}
-      at={e.next_starts_at}
-      allDay={e.all_day}
       when={when}
       rule={rule}
       lang={storedLang()}

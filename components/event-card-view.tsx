@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { EventPicture } from "@/components/event-picture";
 import { Morph, morphName } from "@/components/morph";
 
-// How an event looks in every list (DESIGN.md): a card with its picture,
-// when it is, its name and where. The time comes first, since it's what
-// people scan for. Everything arrives already in words, so lists drawn on
+// How an event looks in every list (DESIGN.md): a row under a fine line,
+// like a printed programme, with its picture, when it is, its name and
+// where. The time comes first, since it's what people scan for. Everything arrives already in words, so lists drawn on
 // the server and on the phone (My Toran) share it.
 export function EventCardView({
   id,
@@ -13,8 +13,6 @@ export function EventCardView({
   title,
   titleGu,
   kind,
-  at,
-  allDay,
   when,
   rule,
   place,
@@ -28,8 +26,6 @@ export function EventCardView({
   title: string;
   titleGu?: string | null;
   kind: string;
-  at: string;
-  allDay: boolean;
   when: string;
   // "Every Saturday".
   rule?: string | null;
@@ -46,18 +42,16 @@ export function EventCardView({
   return (
     <article
       id={id2}
-      className="reveal has-card-link group border-line bg-surface shadow-card hover:shadow-lift flex h-full scroll-mt-28 gap-3.5 rounded-3xl border p-3 transition-shadow duration-200 sm:gap-4 sm:p-3.5"
+      className="reveal has-card-link group border-line hover:border-line-strong flex h-full scroll-mt-28 gap-4 border-t py-3.5 transition-colors duration-200 sm:gap-5 sm:py-4"
     >
       <Morph name={morphName.eventDate(id)}>
         <EventPicture
           title={title}
           kind={kind}
-          at={at}
-          allDay={allDay}
-          className={`size-[min(5.25rem,23vw)] rounded-2xl sm:size-24 ${cancelled ? "grayscale" : ""}`}
+          className={`size-[min(4.5rem,20vw)] sm:size-20 ${cancelled ? "grayscale" : ""}`}
         />
       </Morph>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5 self-center">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 self-start">
         <p className="text-date leading-snug font-bold">
           {when}
           {rule && (
@@ -67,7 +61,7 @@ export function EventCardView({
         <Morph name={morphName.eventTitle(id)}>
           <h3
             lang={lang}
-            className={`font-display text-xl leading-[1.15] break-words sm:text-[1.375rem] ${cancelled ? "line-through" : ""}`}
+            className={`font-display text-[1.3125rem] leading-[1.12] break-words sm:text-2xl ${cancelled ? "line-through" : ""}`}
           >
             <Link
               href={href}

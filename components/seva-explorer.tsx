@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon, type IconName } from "@/components/icon";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -31,7 +32,6 @@ import { googleCalendarLink } from "@/lib/ical";
 import { enSeva } from "@/lib/i18n/client/seva";
 import { enSlots } from "@/lib/i18n/client/slots";
 import { savePlace } from "@/lib/place-memory";
-import { LineIcon, type LineIconName } from "@/components/line-icons";
 import { londonDate } from "@/lib/london";
 import {
   type Choice,
@@ -57,18 +57,24 @@ export type FinderDay = { day: string; label: string; heading: string };
 
 export type FinderOrigin = Position & { place: string };
 
-// Line icons (components/line-icons.tsx), not emoji: the kind of seva and
+// Icons (components/icon.tsx), not emoji: the kind of seva and
 // the time of day each have a small picture beside their name.
-const KIND_ICONS: Record<RoleKind, LineIconName> = {
-  kitchen: "kitchen",
+const KIND_ICONS: Record<RoleKind, IconName> = {
+  kitchen: "community",
   parking: "parking",
   shoes: "shoes",
-  decorations: "decorations",
+  decorations: "festival",
   prasad: "prasad",
   children: "children",
   cleaning: "cleaning",
   welcome: "welcome",
-  other: "other",
+  other: "lotus",
+};
+
+const PART_ICONS: Record<"morning" | "afternoon" | "evening", IconName> = {
+  morning: "morning",
+  afternoon: "sun",
+  evening: "moon",
 };
 
 const RADII = [5, 15, 30, 60] as const;
@@ -204,7 +210,7 @@ export function SevaExplorer({
               <Tile
                 pressed={!choice.kind}
                 onClick={() => choose({ kind: "" })}
-                icon={<LineIcon name="heart" className="size-8" />}
+                icon={<Icon name="heart" className="size-8" />}
                 label={t("sevaFind.anything")}
                 count={places(t, sum(byKind))}
               />
@@ -213,7 +219,7 @@ export function SevaExplorer({
                   key={k}
                   pressed={choice.kind === k}
                   onClick={() => choose({ kind: choice.kind === k ? "" : k })}
-                  icon={<LineIcon name={KIND_ICONS[k]} className="size-8" />}
+                  icon={<Icon name={KIND_ICONS[k]} className="size-8" />}
                   label={t(`sevaKind.${k}`)}
                   count={places(t, byKind.get(k) ?? 0)}
                   quiet={!byKind.get(k)}
@@ -261,7 +267,10 @@ export function SevaExplorer({
                   onClick={() => choose({ part: choice.part === p ? "" : p })}
                   quiet={!byPart.get(p)}
                 >
-                  <LineIcon name={p} className="inline size-5 align-[-0.2em]" />{" "}
+                  <Icon
+                    name={PART_ICONS[p]}
+                    className="inline size-5 align-[-0.2em]"
+                  />{" "}
                   {t(`sevaFind.${p}`)}
                 </Chip>
               ))}
@@ -447,7 +456,7 @@ function NearMeButton({
     return (
       <div className="flex flex-col gap-3">
         <p className="text-lg font-bold">
-          <LineIcon
+          <Icon
             name="pin"
             className="text-peacock inline size-6 align-[-0.25em]"
           />{" "}
@@ -481,18 +490,10 @@ function NearMeButton({
         disabled={state === "finding"}
         className={`${buttonClass} inline-flex items-center justify-center gap-2 text-xl`}
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
+        <Icon
+          name="locate"
           className={`size-6 ${state === "finding" ? "animate-spin" : ""}`}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        >
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-        </svg>
+        />
         {state === "finding" ? t("sevaFind.finding") : t("sevaFind.nearMe")}
       </button>
       <p className="text-muted text-center text-base" aria-live="polite">
@@ -713,7 +714,7 @@ function NeedCard({
         {roles.map((r) => (
           <li key={r.role}>
             <Pill tone={r.needsDbs ? "quiet" : "leaf"}>
-              <LineIcon
+              <Icon
                 name={KIND_ICONS[r.kind]}
                 className="inline size-5 align-[-0.2em]"
               />{" "}
@@ -738,18 +739,10 @@ function NeedCard({
                 : "sevaFind.chooseShift.other",
               { count: shifts.length },
             )}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
+        <Icon
+          name="down"
           className={`size-5 transition-transform ${open ? "rotate-180" : ""}`}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        />
       </button>
 
       <div id={listId} hidden={!open} className="flex flex-col gap-3">
@@ -794,7 +787,7 @@ function ShiftRow({
     <li className="border-line flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3">
       <div className="flex min-w-48 flex-1 flex-col gap-1">
         <p className="font-semibold">
-          <LineIcon
+          <Icon
             name={KIND_ICONS[shift.kind]}
             className="text-peacock inline size-5 align-[-0.2em]"
           />{" "}
@@ -960,7 +953,7 @@ function Celebration({
           ))}
         </div>
         <p aria-hidden="true" className="diya text-marigold leading-none">
-          <LineIcon name="decorations" className="size-20" />
+          <Icon name="festival" className="size-20" />
         </p>
         <h2 id="thanks" className="font-display text-4xl leading-tight">
           {t("sevaFind.thanks")}

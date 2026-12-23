@@ -1,6 +1,6 @@
+import { Icon } from "@/components/icon";
 import type { Metadata } from "next";
 import { Empty } from "@/components/empty";
-import { LineIcon } from "@/components/line-icons";
 import Link from "next/link";
 import { connection } from "next/server";
 import { type CSSProperties, Suspense } from "react";
@@ -211,7 +211,7 @@ function NeedBand({
       aria-label={t("sevaList.title")}
       className="sky sky-night text-on-night rise relative overflow-hidden rounded-3xl px-5 py-6 sm:px-10 sm:py-9"
     >
-      <LineIcon
+      <Icon
         name="heart"
         className="text-night-accent pointer-events-none absolute -right-6 -bottom-8 size-40 opacity-25 sm:right-6 sm:-bottom-12 sm:size-60"
       />
@@ -232,7 +232,7 @@ function NeedBand({
         </p>
         {totals.taken > 0 && (
           <p className="text-on-night/80 mt-2 text-lg">
-            <LineIcon
+            <Icon
               name="heart"
               className="text-night-accent inline size-5 align-[-0.2em]"
             />{" "}

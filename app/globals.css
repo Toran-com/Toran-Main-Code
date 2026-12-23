@@ -138,7 +138,9 @@ html[data-sky="night"] .hero-sky {
   --street: #2b1a48;
 }
 .skyline {
-  height: clamp(13.5rem, 27.9vw, 27rem);
+  --tall: clamp(13.5rem, 27.9vw, 27rem);
+  position: relative;
+  height: var(--tall);
   background: var(--skyline) repeat-x center bottom / auto 100%;
 }
 /* The night skyline at the foot of the home page. It's a second picture by
@@ -154,6 +156,168 @@ html[data-scrolled] .skyline-below {
 @media (scripting: none) {
   .skyline-below {
     --skyline: url("/art/skyline-night.svg");
+  }
+}
+/* The home page's sky (components/skyline.tsx). Flags ripple, diyas flicker,
+   birds go over, and the sun or moon stands where it is at this hour:
+   --sky-at runs from 0, rising, to 1, setting (lib/display.ts). It climbs
+   there from the horizon as the page opens. */
+.skyline-life {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--tall) * 2400 / 670);
+  max-width: none;
+  height: var(--tall);
+  translate: -50% 0;
+}
+.skyline-below:not([data-scrolled] *) > .skyline-life {
+  visibility: hidden;
+}
+.flag-strip {
+  animation: flag-wave 620ms ease-in-out calc(var(--i) * -110ms) infinite
+    alternate;
+}
+@keyframes flag-wave {
+  from {
+    transform: translateY(calc(var(--wave) * -1));
+  }
+  to {
+    transform: translateY(var(--wave));
+  }
+}
+.diya-flame {
+  animation: diya-flicker 1.5s ease-in-out calc(var(--i) * -530ms) infinite;
+}
+@keyframes diya-flicker {
+  25% {
+    transform: scale(0.92, 1.12) skewX(3deg);
+  }
+  50% {
+    transform: scale(1.06, 0.9) skewX(-4deg);
+  }
+  75% {
+    transform: scale(0.96, 1.06) skewX(2deg);
+  }
+}
+.diya-halo {
+  opacity: 0.8;
+  animation: diya-halo 2.1s ease-in-out calc(var(--i) * -370ms) infinite
+    alternate;
+}
+@keyframes diya-halo {
+  to {
+    opacity: 0.4;
+  }
+}
+@property --at {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: false;
+}
+.hero-orb {
+  --at: var(--sky-at, 0.8);
+  --size: clamp(4rem, 7vw, 6rem);
+  position: absolute;
+  bottom: calc(
+    clamp(13.5rem, 27.9vw, 27rem) * (0.12 + 0.62 * sin(var(--at) * 180deg))
+  );
+  left: calc(6% + 88% * var(--at));
+  width: var(--size);
+  height: var(--size);
+  margin-left: calc(var(--size) / -2);
+  border-radius: 50%;
+  background: #fff3d0;
+  box-shadow:
+    0 0 0 calc(var(--size) * 0.18) rgb(255 226 150 / 0.24),
+    0 0 calc(var(--size) * 1.5) calc(var(--size) * 0.55) rgb(255 214 130 / 0.42);
+  animation: orb-climb 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes orb-climb {
+  from {
+    --at: 0;
+  }
+}
+/* A crescent moon: the disc's own shadow, inside it. */
+html[data-sky="night"] .hero-orb {
+  background: transparent;
+  box-shadow: inset calc(var(--size) * 0.24) calc(var(--size) * -0.1) 0 0
+    #f8efd2;
+}
+.hero-stars {
+  display: none;
+}
+html[data-sky="night"] .hero-stars {
+  display: block;
+}
+.hero-stars > i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff;
+  animation: star-twinkle 3s ease-in-out calc(var(--i) * -700ms) infinite
+    alternate;
+}
+@keyframes star-twinkle {
+  to {
+    opacity: 0.25;
+  }
+}
+/* They cross the sky and are gone: once every half minute or so. */
+.hero-birds {
+  position: absolute;
+  bottom: calc(clamp(13.5rem, 27.9vw, 27rem) * 0.86);
+  left: 0;
+  width: clamp(5.5rem, 10vw, 9rem);
+  stroke: rgb(255 255 255 / 0.8);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform: translateX(-11rem);
+  animation: birds-cross 32s linear 1.5s infinite;
+}
+html[data-sky="night"] .hero-birds {
+  display: none;
+}
+.hero-birds > path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bird-flap 520ms ease-in-out infinite alternate;
+}
+.hero-birds > :nth-child(2n) {
+  animation-delay: -210ms;
+}
+.hero-birds > :nth-child(3n) {
+  animation-delay: -350ms;
+}
+@keyframes birds-cross {
+  70%,
+  to {
+    transform: translate(105vw, -3rem);
+  }
+}
+@keyframes bird-flap {
+  to {
+    transform: scaleY(0.25);
+  }
+}
+/* The headline's words, each rising from behind its own line. The room
+   around them is for letters that hang below it and marks above. */
+.rising-word {
+  display: inline-block;
+  margin: -0.3em -0.06em;
+  padding: 0.3em 0.06em;
+  overflow: hidden;
+  vertical-align: top;
+}
+.rising-word > span {
+  display: inline-block;
+  animation: word-rise 800ms cubic-bezier(0.2, 0.8, 0.2, 1)
+    calc(var(--i) * 70ms) both;
+}
+@keyframes word-rise {
+  from {
+    transform: translateY(135%);
   }
 }
 /* The light behind the mandir breathes. */
@@ -249,11 +413,9 @@ html[data-contrast="high"] {
   --color-leaf-ink: var(--leaf-ink);
   --shadow-card: var(--card-shadow);
   --shadow-lift: var(--lift-shadow);
-  --font-display:
-    var(--font-anek), var(--script), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-head), var(--script-head), Georgia, serif;
   --font-sans:
-    var(--font-mulish), var(--script), "Segoe UI", system-ui, sans-serif;
-  /* The name "Toran" only (components/ornaments.tsx). */
+    var(--font-read), var(--script), "Segoe UI", system-ui, sans-serif;
 }
 
 /* 17px body text minimum, the iPhone's own default text size
@@ -291,24 +453,28 @@ html[data-text="xl"] {
 }
 
 /* Pages in Gujarati, Hindi and Tamil bring the letters of their language
-   in Anek, and only their own. A line of Gujarati on an English page (an
+   (a serif for headlines, Anek for reading), and only their own. A line of Gujarati on an English page (an
    event's other name) uses the phone's own, so it doesn't fetch a font. */
 :root {
   --script: "Segoe UI";
+  --script-head: "Segoe UI";
 }
 [data-page-lang="gu"] {
-  --script: var(--font-anek-gujarati);
+  --script: var(--font-read-gujarati);
+  --script-head: var(--font-head-gujarati);
 }
 [data-page-lang="hi"] {
-  --script: var(--font-anek-devanagari);
+  --script: var(--font-read-devanagari);
+  --script-head: var(--font-head-devanagari);
 }
 [data-page-lang="ta"] {
-  --script: var(--font-anek-tamil);
+  --script: var(--font-read-tamil);
+  --script-head: var(--font-head-tamil);
 }
 @layer base {
   [data-page-lang] {
     font-family:
-      var(--font-mulish), var(--script), "Segoe UI", system-ui, sans-serif;
+      var(--font-read), var(--script), "Segoe UI", system-ui, sans-serif;
   }
 }
 
@@ -355,12 +521,12 @@ body:has(.site-menu[open]) .tab-bar {
   display: none;
 }
 
-/* Headings are bold and close-set (DESIGN.md). In the base layer, so a
+/* Headings are close-set (DESIGN.md). In the base layer, so a
    heading can ask for another weight. */
 @layer base {
   .font-display {
-    font-weight: 700;
-    letter-spacing: -0.012em;
+    font-weight: 600;
+    letter-spacing: -0.008em;
   }
 }
 
@@ -960,6 +1126,16 @@ html:has(.sheet[open]) {
   .lift:hover {
     transform: none;
   }
+}
+/* The same, chosen in Toran's menu ("Less movement"). */
+html[data-motion="less"] {
+  scroll-behavior: auto;
+}
+html[data-motion="less"] :is(*, ::before, ::after) {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition: none !important;
 }
 
 /* The committee guide's pictures (/for-mandirs/guide,

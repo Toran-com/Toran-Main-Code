@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { MovingPoster } from "@/components/moving-poster";
 import { festivalPoster } from "@/lib/skies";
 
 // The top of a festival's or a season's page: its poster beside its name
@@ -14,12 +15,11 @@ export function PosterHero({
 }) {
   return (
     <header className="bg-night text-on-night rise -mx-4 grid overflow-hidden sm:mx-0 sm:rounded-3xl md:grid-cols-[minmax(0,1fr)_minmax(16rem,38%)]">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <MovingPoster
         src={festivalPoster(slug)}
-        alt=""
-        fetchPriority="high"
-        className="h-60 w-full object-cover object-center md:order-2 md:h-full md:max-h-[30rem] md:min-h-80"
+        entrance={false}
+        priority
+        className="relative h-60 w-full md:order-2 md:h-full md:max-h-[30rem] md:min-h-80"
       />
       <div className="flex min-w-0 flex-col justify-center gap-4 px-5 py-6 sm:px-10 sm:py-10">
         {children}

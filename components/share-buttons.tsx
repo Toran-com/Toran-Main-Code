@@ -1,8 +1,8 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useState, useSyncExternalStore } from "react";
 import { sendCount } from "@/components/count-visits";
-import { LinkIcon, WhatsAppIcon } from "@/components/icons";
 import { useOrigin } from "@/components/use-origin";
 import { actionPillClass, actionTileClass } from "@/components/ui";
 import { useT } from "@/components/use-t";
@@ -78,12 +78,12 @@ export function ShareButtons({
         onClick={() => sendCount("share", path)}
         className={look}
       >
-        <WhatsAppIcon />
+        <Icon name="whatsapp" className="size-5" />
         WhatsApp
       </a>
       {copy && (
         <button type="button" onClick={shareOrCopy} className={look}>
-          {tile && <LinkIcon />}
+          {tile && <Icon name="link" className="size-5" />}
           {canShare ? t("share.otherApps") : t("share.copyLink")}
         </button>
       )}

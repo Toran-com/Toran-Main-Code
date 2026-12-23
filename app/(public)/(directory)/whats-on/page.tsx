@@ -1,3 +1,4 @@
+import { Icon, KindIcon } from "@/components/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -6,7 +7,6 @@ import { Empty } from "@/components/empty";
 import { EventList, POSTCODE_CREDIT } from "@/components/event-list";
 import { EventsMapView } from "@/components/events-map-view";
 import { FollowedOnly } from "@/components/follow";
-import { KindIcon } from "@/components/kind-icon";
 import { PlanLink } from "@/components/plan";
 import { PlacePicker } from "@/components/place-picker";
 import { LoadProblem, PageHeading } from "@/components/public-shell";
@@ -36,7 +36,6 @@ import {
   firstDays,
   LONG_LIST,
   longDayHeading,
-  nearestFirstEachDay,
   specialFirstEachDay,
   nearTo,
   nextDays,
@@ -204,12 +203,9 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
     ),
     day ? [day] : datesFor(when, londonDate()),
   );
-  // Near a place: each day's events nearest first.
-  const nearby = nearTo(chosen, position, within);
-  // Each day's special events before the everyday ones (daily aarti).
-  const events = specialFirstEachDay(
-    position ? nearestFirstEachDay(nearby) : nearby,
-  );
+  // Each day's special events before the everyday ones (daily aarti), so
+  // they're the ones a long day shows; the list puts them in time order.
+  const events = specialFirstEachDay(nearTo(chosen, position, within));
   const long =
     !position &&
     !region &&
@@ -271,7 +267,7 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
     (k) => k !== "other" && (k === kind || current.some((e) => e.kind === k)),
   );
   const row =
-    "-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-1 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12";
+    "relative -mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-1 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12";
 
   return (
     <div className="flex flex-col gap-4 sm:gap-6">
@@ -385,10 +381,6 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
           <p className="font-bold" aria-live="polite">
             {t.count("whatsOn.count", events.length)}
-            {position &&
-              events.length > 1 &&
-              view === "list" &&
-              t("whatsOn.nearestFirst")}
           </p>
           {!mandirs.length && <FollowedOnly href={here({})} />}
           <PlanLink />
@@ -408,25 +400,7 @@ async function WhatsOn({ searchParams }: PageProps<"/whats-on">) {
                   : "text-muted hover:text-ink"
               }`}
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="size-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                {v === "map" ? (
-                  <>
-                    <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
-                    <circle cx="12" cy="9.5" r="2.5" />
-                  </>
-                ) : (
-                  <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
-                )}
-              </svg>
+              <Icon name={v === "map" ? "map" : "list"} className="size-5" />
               {v === "list" ? t("whatsOn.list") : t("whatsOn.map")}
             </Link>
           ))}
@@ -537,17 +511,7 @@ function Filters({
       <summary
         className={`${pillButtonClass} h-full min-h-[3.75rem] list-none px-5 max-sm:px-3 [&::-webkit-details-marker]:hidden`}
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="size-5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        >
-          <path d="M4 6h16M7 12h10M10 18h4" />
-        </svg>
+        <Icon name="filter" className="size-5" />
         <span className="max-sm:sr-only">{t("whatsOn.filter")}</span>
         {count > 0 && (
           <span className="bg-peacock text-on-peacock rounded-full px-2 leading-6">

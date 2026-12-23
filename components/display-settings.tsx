@@ -20,10 +20,10 @@ function subscribe(update: () => void) {
 }
 // What's showing now, as set by the script in <head> or a choice here.
 const current = () => {
-  const { text, contrast } = document.documentElement.dataset;
-  return `${text ?? "md"}|${contrast === "high"}`;
+  const { text, contrast, motion } = document.documentElement.dataset;
+  return `${text ?? "md"}|${contrast === "high"}|${motion === "less"}`;
 };
-const standard = () => "md|false";
+const standard = () => "md|false|false";
 
 function choose(display: Display) {
   const html = document.documentElement;
@@ -31,8 +31,10 @@ function choose(display: Display) {
   else html.dataset.text = display.text;
   if (display.contrast) html.dataset.contrast = "high";
   else delete html.dataset.contrast;
+  if (display.still) html.dataset.motion = "less";
+  else delete html.dataset.motion;
   try {
-    if (display.text === STANDARD.text && !display.contrast) {
+    if (display.text === STANDARD.text && !display.contrast && !display.still) {
       localStorage.removeItem(DISPLAY_KEY);
     } else {
       localStorage.setItem(DISPLAY_KEY, JSON.stringify(display));
@@ -49,18 +51,22 @@ const LETTER: Record<TextSize, string> = {
   xl: "text-2xl",
 };
 
-// Bigger text and higher contrast, for anyone who finds the page hard to
-// read, at the top of the menu (components/public-shell.tsx). Remembered on this phone
+// Bigger text, higher contrast and less movement, for anyone who finds the
+// page hard to read, at the top of the menu (components/public-shell.tsx). Remembered on this phone
 // only.
 export function DisplayControls() {
   const t = useT(enDisplay);
-  const [text, contrast] = useSyncExternalStore(
+  const [text, contrast, still] = useSyncExternalStore(
     subscribe,
     current,
     standard,
   ).split("|");
   const display = readDisplay(
-    JSON.stringify({ text, contrast: contrast === "true" }),
+    JSON.stringify({
+      text,
+      contrast: contrast === "true",
+      still: still === "true",
+    }),
   );
   return (
     <div className="flex flex-col gap-4 px-3">
@@ -89,27 +95,30 @@ export function DisplayControls() {
           ))}
         </div>
       </fieldset>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={display.contrast}
-        onClick={() => choose({ ...display, contrast: !display.contrast })}
-        className="flex cursor-pointer items-center justify-between gap-3 py-2 text-left text-xl font-semibold"
-      >
-        {t("display.contrast")}
-        <span
-          aria-hidden="true"
-          className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
-            display.contrast ? "bg-peacock" : "bg-line-strong"
-          }`}
+      {(["contrast", "still"] as const).map((what) => (
+        <button
+          key={what}
+          type="button"
+          role="switch"
+          aria-checked={display[what]}
+          onClick={() => choose({ ...display, [what]: !display[what] })}
+          className="flex cursor-pointer items-center justify-between gap-3 py-2 text-left text-xl font-semibold"
         >
+          {t(`display.${what}`)}
           <span
-            className={`bg-surface absolute top-1 size-5 rounded-full transition-all ${
-              display.contrast ? "left-6" : "left-1"
+            aria-hidden="true"
+            className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+              display[what] ? "bg-peacock" : "bg-line-strong"
             }`}
-          />
-        </span>
-      </button>
+          >
+            <span
+              className={`bg-surface absolute top-1 size-5 rounded-full transition-all ${
+                display[what] ? "left-6" : "left-1"
+              }`}
+            />
+          </span>
+        </button>
+      ))}
       <p className="text-muted text-base">{t("display.saved")}</p>
     </div>
   );

@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -28,41 +29,22 @@ const HELPS: { title: string; body: string; icon: ReactNode }[] = [
   {
     title: "Your events, where people look",
     body: "People find your page by postcode and share events on WhatsApp.",
-    icon: (
-      <svg {...icon}>
-        <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
-        <circle cx="12" cy="10" r="2.3" />
-      </svg>
-    ),
+    icon: <Icon name="pin" className={icon.className} />,
   },
   {
     title: "No new work: send what you already make",
     body: "Forward your patrika or poster. You check it before it goes live.",
-    icon: (
-      <svg {...icon}>
-        <path d="M6 3h9l4 4v14H6z" />
-        <path d="M15 3v4h4M9 12h7M9 16h7" />
-      </svg>
-    ),
+    icon: <Icon name="document" className={icon.className} />,
   },
   {
     title: "Seva for your volunteers",
     body: "Say what's needed, when and how many. Toran writes the WhatsApp message.",
-    icon: (
-      <svg {...icon}>
-        <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
-      </svg>
-    ),
+    icon: <Icon name="heart" className={icon.className} />,
   },
   {
     title: "Print it for the noticeboard",
     body: "A one-page notice with a QR code to the latest.",
-    icon: (
-      <svg {...icon}>
-        <path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" />
-        <path d="M7 14h10v7H7z" />
-      </svg>
-    ),
+    icon: <Icon name="print" className={icon.className} />,
   },
   {
     title: "In English and Gujarati",
@@ -80,11 +62,7 @@ const HELPS: { title: string; body: string; icon: ReactNode }[] = [
   {
     title: "Confirmed by the mandir",
     body: "One tap on “Still on” shows everyone it's checked.",
-    icon: (
-      <svg {...icon}>
-        <path d="M5 12.5l4.5 4.5L19 7.5" />
-      </svg>
-    ),
+    icon: <Icon name="check" className={icon.className} />,
   },
 ];
 

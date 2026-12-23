@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -9,7 +10,6 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { KindIcon } from "@/components/kind-icon";
 import {
   actionPillClass,
   actionTileClass,
@@ -44,20 +44,7 @@ export function usePlan(): Planned[] {
 }
 
 function Check({ on }: { on: boolean }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="size-4 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {on ? <path d="m5 12 5 5 9-10" /> : <path d="M12 5v14M5 12h14" />}
-    </svg>
-  );
+  return <Icon name={on ? "check" : "plus"} className="size-4" />;
 }
 
 // "Add to our plan" on an event; once added, a way to the plan.
@@ -137,17 +124,15 @@ export function PlanFromPhone() {
   if (ids) return <p className="text-muted">{t("plan.opening")}</p>;
   return (
     <div className="bg-sunk flex max-w-2xl flex-col items-start gap-4 rounded-3xl p-6 sm:p-8">
-      <span className="flex -space-x-4" aria-hidden="true">
-        {(["dawn", "day", "dusk"] as const).map((sky, i) => (
-          <span
-            key={sky}
-            className={`sky sky-${sky} border-sunk grid size-16 place-items-center rounded-2xl border-4 text-white`}
-          >
-            <KindIcon
-              kind={["aarti", "class", "bhajan"][i]}
-              className="size-7"
-            />
-          </span>
+      <span className="flex gap-3" aria-hidden="true">
+        {["aarti", "community", "bhajan"].map((kind) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={kind}
+            src={`/art/things/${kind}.svg`}
+            alt=""
+            className="size-16"
+          />
         ))}
       </span>
       <p className="text-lg">{t("plan.empty")}</p>

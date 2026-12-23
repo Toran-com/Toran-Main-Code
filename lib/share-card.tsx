@@ -20,7 +20,10 @@ const colour = {
   date: "#ad2160",
 };
 
-const HEADLINE = "Anek Latin";
+const HEADLINE = "Yrsa";
+const READING = "Mukta";
+// Yrsa's letters are small for their size, as on the site.
+const HEADLINE_SCALE = 1.12;
 const PICTURE_WIDTH = 520;
 
 const read = (...parts: string[]) =>
@@ -38,8 +41,8 @@ let assets: Promise<{
 function loadAssets() {
   assets ??= (async () => {
     const [headline, sans, toranSvg, wordmarkSvg] = await Promise.all([
-      read("assets", "fonts", "anek-latin-700-normal.woff"),
-      read("assets", "fonts", "mulish-latin-700-normal.woff"),
+      read("assets", "fonts", "yrsa-latin-600-normal.woff"),
+      read("assets", "fonts", "mukta-latin-600-normal.woff"),
       read("public", "art", "toran-night.svg"),
       read("public", "art", "wordmark.svg"),
     ]);
@@ -52,7 +55,7 @@ function loadAssets() {
     return {
       fonts: [
         { name: HEADLINE, data: headline, weight: 700 },
-        { name: "Mulish", data: sans, weight: 700 },
+        { name: READING, data: sans, weight: 700 },
       ],
       toran: uri(strip),
       wordmark: uri(
@@ -126,7 +129,13 @@ function DateTile({ date, big }: { date: string; big: boolean }) {
       <span style={{ fontSize: 30 * k, letterSpacing: 2, color: colour.date }}>
         {tile.month}
       </span>
-      <span style={{ fontFamily: HEADLINE, fontSize: 88 * k, lineHeight: 1 }}>
+      <span
+        style={{
+          fontFamily: HEADLINE,
+          fontSize: 88 * k * HEADLINE_SCALE,
+          lineHeight: 1,
+        }}
+      >
         {tile.day}
       </span>
       <span style={{ fontSize: 30 * k, color: colour.muted }}>
@@ -171,7 +180,7 @@ export async function shareCard({
         display: "flex",
         background: colour.night,
         color: colour.cream,
-        fontFamily: "Mulish",
+        fontFamily: READING,
         fontWeight: 700,
       }}
     >
@@ -190,7 +199,7 @@ export async function shareCard({
           <div
             style={{
               fontFamily: HEADLINE,
-              fontSize: titleSize,
+              fontSize: titleSize * HEADLINE_SCALE,
               lineHeight: 1.02,
             }}
           >
@@ -269,7 +278,7 @@ export async function seasonPoster({
         position: "relative",
         background: colour.night,
         color: colour.cream,
-        fontFamily: "Mulish",
+        fontFamily: READING,
         fontWeight: 700,
       }}
     >
@@ -314,7 +323,7 @@ export async function seasonPoster({
         <div
           style={{
             fontFamily: HEADLINE,
-            fontSize: titleSize,
+            fontSize: titleSize * HEADLINE_SCALE,
             lineHeight: 1.02,
           }}
         >
@@ -342,7 +351,7 @@ export async function seasonPoster({
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 <div
                   style={{
-                    fontSize: e.title.length > 44 ? 32 : 38,
+                    fontSize: (e.title.length > 44 ? 32 : 38) * HEADLINE_SCALE,
                     fontFamily: HEADLINE,
                     lineHeight: 1.15,
                     maxWidth: 800,

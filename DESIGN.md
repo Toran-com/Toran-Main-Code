@@ -5,11 +5,17 @@ design"), after "Midnight & Gold" read as calm but plain: pages of words
 in boxes, and nothing to say what an event or a mandir is like
 ([decision 0052](docs/decisions/0052-aarti-skies.md)).
 
+In the same month Milan found the type and icons "very AI designed" and
+the pictures stagnant, and chose from samples: Yrsa, the Phosphor icons,
+lists with drawn things and no boxes, and pictures that move
+([decision 0053](docs/decisions/0053-type-icons-and-movement.md)).
+
 **The idea:** a mandir's day is marked by its aartis, and each has its own
 light. So Toran is coloured by the sky of the hour: violet and rose at
 dawn, clear blue by day, indigo, magenta and saffron at dusk, deep blue at
 night. Mandirs are drawn in the style their tradition builds in, every
-festival has a poster, and every kind of event a symbol. The logo, the
+festival has a poster, and every kind of event a thing of its own (a bell,
+a dholak, a slate). The logo, the
 midnight and the gold stay.
 
 The site is for Hindu families of every age, and for mandir committees.
@@ -43,7 +49,7 @@ UXKIN (a library of real websites) was not connected.
 
 **The skies** (`.sky .sky-dawn`, `-day`, `-dusk`, `-night`, `-festival`):
 three-colour gradients for pictures only, never behind paragraphs. White
-symbols and headlines sit on the darker top of each. `lib/skies.ts` chooses
+headlines sit on the darker top of each. `lib/skies.ts` chooses
 one from the hour (dawn from 4am, day from 10am, dusk from 4pm, night from
 8pm, UK time); a festival has its own. `html[data-sky]` is the hour where
 the visitor is, for the home page's welcome.
@@ -54,17 +60,21 @@ and lines further. All text meets WCAG 2.2 AA (4.5:1, or 3:1 for large
 text).
 
 **Don't:** add new colours for a single element, use saffron or gold as
-text on light, use red for anything but cancelled or errors, or use a sky
-as decoration where it doesn't say what time something is.
+text on light, use red for anything but cancelled or errors, or put a
+white symbol on a gradient square: it's what made lists look generated.
 
 ## Typography
 
-- **Headings** (`font-display`): Anek, bold (700), close-set. One family
-  drawn in India for every language Toran is in, so a Gujarati, Hindi or
-  Tamil page looks as designed as an English one. English fetches one
-  weight; each other script is fetched only by the pages in its language
-  (`[data-page-lang]` in `globals.css`).
-- **Reading:** Mulish, 400–700. **17px minimum**, the iPhone's own
+- **Headings** (`font-display`): Yrsa, semibold (600), close-set: a serif
+  drawn together with Rasa for Gujarati, and close to the letters of the
+  wordmark. Gujarati headings are in Rasa, Hindi in Eczar, Tamil in Noto
+  Serif Tamil. One weight each, and each script only on the pages in its
+  language (`[data-page-lang]` in `globals.css`). Yrsa's letters are small
+  for their size, so `app/layout.tsx` sets them 12% larger; sizes in the
+  code are what they look like, not that.
+- **Reading:** Mukta, 400 and 600 (bold is the 600); Gujarati, Hindi and
+  Tamil read in Anek, from the same studio. The files in `assets/fonts`
+  hold only the letters Toran writes. **17px minimum**, the iPhone's own
   default text size (the page's `1rem` is 17px; Larger, at the top of the
   menu, is 20px and Largest is 22.5px).
 - **Wordmark:** "TORAN" in Marcellus, like letters carved over a doorway:
@@ -123,7 +133,7 @@ as decoration where it doesn't say what time something is.
   This weekend, then each date, with a dot where something is on), the kinds
   with their symbols, then how many events and List or Map. Nothing floats
   over the list.
-- **Rows to swipe:** days, kinds, festival posters and mandirs, and on a
+- **Rows to swipe:** days, kinds and mandirs, and on a
   phone the six steps of "See how Toran works". Cards click into place, the next
   one peeks in at the edge, and dots show where you are.
 - A page heading (`PageHeading`) is large, bold and on its own: no rule or
@@ -148,15 +158,19 @@ as decoration where it doesn't say what time something is.
 - **Link:** indigo, bold; underlined inside a paragraph.
 - **Chips and filters** (`chipClass`): white with a hairline border; the
   chosen one is filled ink.
-- **Event card** (`EventCardView`), the same in every list, on the server and
-  on the phone: its picture (`EventPicture`: its festival's poster, or the
-  sky of the hour with the symbol of its kind), then when, its name, and
-  where. The whole card opens the event.
+- **Event row** (`EventCardView`), the same in every list, on the server and
+  on the phone: under a fine line, like a printed programme, with no box of
+  its own. Its picture (`EventPicture`: its festival's poster, or the drawn
+  thing for its kind), then when, its name, and where. The whole row opens
+  the event. **Each day runs in time order**, all-day events first
+  (`inTimeOrder`).
 - **Mandir card** (`MandirCard`, `MandirCover`): its own photo when the
   committee has added one, otherwise its drawing; name, town, what's next.
 - **Festival poster** (`PosterCard`): the poster with its name, date and
   days to go on a dark foot. On a festival's or season's page the poster
   stands beside the name (`PosterHero`).
+- **Festival stack** (`FestivalDeck`), on the home page: the next festivals
+  to flick through, the front one moving; listed beside it on a laptop.
 - **Event and mandir pages:** a wide picture with one card beside it holding
   everything you need to go (when, where, the main button, the tiles); on a
   phone the card follows the picture.
@@ -168,9 +182,13 @@ as decoration where it doesn't say what time something is.
   `shadow-card`; they rise into view on scroll.
 - **Focus:** a 3px indigo ring, 3px from the edge; gold on midnight; white
   over a picture (`.on-picture`).
-- **Icons:** `components/line-icons.tsx`, `components/kind-icon.tsx` (one
-  for each kind of event) and the bottom-bar icons: 24px
-  grid, 2px rounded line, `currentColor`. **No emoji in the interface**
+- **Icons** (`components/icon.tsx`): Phosphor, in lines with a soft fill;
+  its bold lines for small marks (an arrow, a tick, a cross). It has no
+  diya, dholak or mandir, so those are drawn to match. One set everywhere,
+  the committee and admin pages too: never draw one in a page. They're two
+  small files (`assets/icons.svg`, the common ones, and `icons-more.svg`),
+  built by `scripts/build-icons.py`, so an icon
+  adds no code. **No emoji in the interface**
   (text people send on WhatsApp is the only exception).
 - **Logo** (`Logo`, `ToranMark`): a T made of a toran with four hanging
   drops. Gold line work on midnight; on light, a midnight tile with gold.
@@ -217,7 +235,7 @@ colours and type:
 
 - **Frame:** a midnight side bar on a laptop that stays put between pages
   (`components/ops-chrome.tsx`): the tools in three groups (Overview,
-  Content, Messages), each with a line icon (`components/ops-icon.tsx`),
+  Content, Messages), each with an icon,
   and a count where something is waiting. The page you're on is saffron. On a phone, the same menu opens from "Admin menu".
 - **Pages** (`components/ops-page.tsx`): the tool's name large, one line
   on what it's for, then the work. Pages that answer the same question share
@@ -264,7 +282,10 @@ waits until it's wanted and nothing is wider than the screen.
 
 ## Motion
 
-Calm and purposeful, never decoration for its own sake.
+Pictures move; words and buttons don't, beyond the small things below.
+Everything moves by CSS or plain JavaScript: Fancy Components and React
+Bits were read for ideas, but both lean on libraries too heavy for the
+speed budget.
 
 - **Scroll:** sections and cards (`.reveal`) rise 48px into place as
   they enter the screen. They move but never fade, so text is at full
@@ -283,8 +304,19 @@ Calm and purposeful, never decoration for its own sake.
   (`components/home-story.tsx`). On a phone the six steps are cards in a
   row to swipe, each with its own phone. The phone is a picture; each
   step says in words what its button does and links to try it.
-- **The welcome:** the sky of the hour over a street of terraces with three
-  mandirs, and a warm light behind them that slowly breathes.
+- **The welcome** (`components/skyline.tsx`): the sky of the hour over a
+  street of terraces with three mandirs. The sun, or the moon, climbs to
+  where it is at that hour as the page opens; saffron flags ripple, diyas
+  flicker, birds cross once every half minute and stars twinkle at night.
+  The headline's words rise into place one after another. All CSS.
+- **Festival posters** (`components/moving-poster.tsx`): each comes to life
+  its own way (kites go up, colours are thrown, dandiya meet, diyas are
+  lit). The still drawing arrives first; the same file is put in as live
+  SVG once it's near, so nothing more is downloaded. `scripts/draw-art.py`
+  marks what moves (`moves("sway", …)`). **One at a time:** the front of the
+  stack, or the poster at the top of a page. Posters in a grid stay still.
+- **Following a mandir** (`lib/petals.ts`): its bell rings and marigold
+  petals are thrown from the button, once, in two seconds.
 - **Header and bars:** see "Spacing and layout". The header's slide,
   its blur and the progress line follow the scroll
   (`components/scroll-chrome.tsx` marks `<html>`; the line is CSS
@@ -299,8 +331,11 @@ Calm and purposeful, never decoration for its own sake.
 - **Durations:** 200–450ms, easing `cubic-bezier(0.2, 0.7, 0.2, 1)`; a
   little spring (`cubic-bezier(0.3, 1.35, 0.5, 1)`) only for the tab
   pill.
-- **Reduced motion:** everything above is off when the device asks for
-  less motion. Never animate in a way that hides content from someone
+- **Less movement:** everything above is off when the device asks for
+  less motion, or when "Less movement" is on in Toran's own menu
+  (`html[data-motion="less"]`; `wantsStill()` for what CSS can't stop).
+  Anything that moves by itself for longer than five seconds must be
+  stopped by both. Never animate in a way that hides content from someone
   who can't scroll or animate.
 
 ## Imagery
@@ -314,6 +349,10 @@ something it isn't.
   (`dravida`), Swaminarayan and Vaishnava domes (`domes`), or a hall on an
   ordinary street (`hall`), under one of four skies. It's a picture of a
   kind of mandir, never described as that mandir's building.
+- **Things** (`public/art/things`): one for each kind of event, in two flat
+  tones lit from the left: a bell, a dholak, a book on its stand, a slate
+  with ક, a thali, a serving bucket, a bat and ball, a diya; a marigold for
+  anything else.
 - **Festivals:** a poster each, of the thing the festival is known by (a
   diya, dandiya, a kite, a peacock feather, modak). Never a deity.
 - **How they're made:** `scripts/draw-art.py` draws all of `public/art` as

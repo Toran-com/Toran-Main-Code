@@ -1,8 +1,8 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useState, useSyncExternalStore } from "react";
 import { sendCount } from "@/components/count-visits";
-import { WhatsAppIcon } from "@/components/icons";
 import { actionPillClass, pillButtonClass } from "@/components/ui";
 import { useT } from "@/components/use-t";
 import { enFollow } from "@/lib/i18n/client/follow";
@@ -81,7 +81,7 @@ export function AskToPost({
             rel="noopener"
             className={`${pillButtonClass} self-start`}
           >
-            <WhatsAppIcon />
+            <Icon name="whatsapp" className="size-5" />
             {t("ask.whatsapp")}
           </a>
         </>

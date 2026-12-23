@@ -1,7 +1,7 @@
 # 0052. A new look: "Aarti skies"
 
 Date: 2026-12-21
-Status: Proposed (accepted when its pull request is merged)
+Status: Accepted. Type, icons and event cards changed by [0053](0053-type-icons-and-movement.md)
 
 ## Context
 

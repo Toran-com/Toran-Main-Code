@@ -1,8 +1,8 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useState } from "react";
 import { countFollow } from "@/components/follow";
-import { WhatsAppIcon } from "@/components/icons";
 import type { HubT } from "@/components/hub";
 import {
   actionPillClass,
@@ -99,7 +99,7 @@ export function Settings({ t, data }: { t: HubT; data: MoveData }) {
             rel="noopener"
             className={actionPillClass}
           >
-            <WhatsAppIcon />
+            <Icon name="whatsapp" className="size-5" />
             {t("hub.move.whatsapp")}
           </a>
           <button type="button" onClick={copy} className={actionPillClass}>

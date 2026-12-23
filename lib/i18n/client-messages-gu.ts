@@ -243,6 +243,7 @@ export const guClient: Record<ClientKey, string> = {
   "display.lg": "મોટા",
   "display.xl": "સૌથી મોટા",
   "display.contrast": "વધુ કૉન્ટ્રાસ્ટ",
+  "display.still": "ઓછી હલચલ",
   "display.saved": "આ ફોનમાં યાદ રહેશે.",
   "hours.openNow": "હમણાં ખુલ્લું",
   "hours.until": "{time} સુધી",

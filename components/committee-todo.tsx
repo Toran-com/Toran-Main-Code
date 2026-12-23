@@ -1,3 +1,4 @@
+import { Icon, type IconName } from "@/components/icon";
 import Link from "next/link";
 import {
   committeeTasks,
@@ -82,17 +83,7 @@ export function CommitteeTodo({
                     : "bg-press/25 text-ink"
                 }`}
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="size-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d={ICONS[row.key] ?? ICONS.default} />
-                </svg>
+                <Icon name={ICONS[row.key] ?? ICONS.default} />
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="leading-snug font-semibold">{row.title}</span>
@@ -104,18 +95,7 @@ export function CommitteeTodo({
                 {row.action && (
                   <span className="hidden sm:inline">{row.action}</span>
                 )}
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  className="size-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
+                <Icon name="right" className="size-5" />
               </span>
             </>
           );
@@ -151,17 +131,15 @@ export function CommitteeTodo({
 }
 
 // A small picture for each kind of row.
-const ICONS: Record<string, string> = {
-  website: "M4 5h16v11H4zM8 20h8M12 16v4M9 10l2 2 4-4",
-  details:
-    "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
-  event: "M12 5v14M5 12h14",
-  colleague:
-    "M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 8v6M22 11h-6",
-  posters: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
-  confirm: "M5 12l4 4 10-10",
-  seva: "M7 11V7a5 5 0 0 1 10 0v4M5 11h14v9H5z",
-  festival: "M12 3v3M5 21h14M7 21c0-4 2-7 5-9 3 2 5 5 5 9",
-  empty: "M12 5v14M5 12h14",
-  default: "M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+const ICONS: Record<string, IconName> = {
+  website: "website",
+  details: "pin",
+  event: "plus",
+  colleague: "user",
+  posters: "camera",
+  confirm: "check",
+  seva: "heart",
+  festival: "festival",
+  empty: "plus",
+  default: "clock",
 };

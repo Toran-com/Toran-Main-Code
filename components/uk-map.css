@@ -16,7 +16,7 @@
 }
 
 .toran-map.leaflet-container {
-  font-family: var(--font-mulish), system-ui, sans-serif;
+  font-family: var(--font-read), system-ui, sans-serif;
   font-size: 1rem;
   background: var(--map-land);
 }

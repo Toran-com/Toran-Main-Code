@@ -7,6 +7,7 @@ import {
   dayFrom,
   dayHeading,
   groupByDay,
+  inTimeOrder,
   nearestFirstEachDay,
   nearTo,
   onDay,
@@ -160,6 +161,22 @@ describe("nearestFirstEachDay", () => {
       "leicester-sun",
       "london-sun",
     ]);
+  });
+});
+
+describe("inTimeOrder", () => {
+  it("lays a day out by the clock, all-day events first", () => {
+    const e = (id: string, time: string, all_day = false) => ({
+      id,
+      next_starts_at: `2026-12-23T${time}:00Z`,
+      all_day,
+    });
+    const day = [e("bhajan", "19:30"), e("fair", "00:00", true)];
+    expect(
+      inTimeOrder([e("katha", "18:00"), ...day, e("class", "09:30")]).map(
+        (x) => x.id,
+      ),
+    ).toEqual(["fair", "class", "katha", "bhajan"]);
   });
 });
 

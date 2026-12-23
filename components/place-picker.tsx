@@ -1,6 +1,6 @@
 "use client";
 
-import { LineIcon } from "@/components/line-icons";
+import { Icon } from "@/components/icon";
 import { useRouter } from "next/navigation";
 import {
   type FormEvent,
@@ -161,7 +161,7 @@ export function PlacePicker({
     <>
       <div className="border-line bg-surface shadow-card flex h-full flex-wrap items-center justify-between gap-x-2 gap-y-2 rounded-[1.75rem] border py-2 pr-2 pl-4 sm:pl-5">
         <p className="min-w-0 font-semibold break-words">
-          <LineIcon
+          <Icon
             name="pin"
             className="text-peacock inline size-6 align-[-0.25em]"
           />{" "}
@@ -217,18 +217,10 @@ export function PlacePicker({
                 disabled={state === "finding"}
                 className={`${buttonClass} text-xl`}
               >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
+                <Icon
+                  name="locate"
                   className={`size-6 ${state === "finding" ? "animate-spin" : ""}`}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                >
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-                </svg>
+                />
                 {state === "finding"
                   ? t("place.finding")
                   : t("place.useLocation")}

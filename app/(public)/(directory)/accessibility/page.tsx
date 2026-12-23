@@ -44,7 +44,8 @@ export default function AccessibilityPage() {
             relies on colour alone.
           </li>
           <li>
-            If your device asks for less motion, the page animations stop.
+            If your device asks for less motion, or you turn on &ldquo;Less
+            movement&rdquo; in the menu, the page animations stop.
           </li>
           <li>
             The map of mandirs has a list view with the same mandirs, for anyone

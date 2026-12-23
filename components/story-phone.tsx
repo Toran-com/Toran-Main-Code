@@ -1,7 +1,7 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { createContext, type ReactNode, use } from "react";
-import { LineIcon } from "@/components/line-icons";
 
 // The phone in "See how Toran works" (components/home-story.tsx). It's drawn
 // seven times over, so it's a component of the browser's: the page carries
@@ -50,7 +50,7 @@ export function StoryPhone({
                   </p>
                   <div className="bg-surface border-line shadow-card flex items-center justify-between gap-[2cqw] rounded-full border py-[1.6cqw] pr-[1.6cqw] pl-[3.5cqw]">
                     <span className="flex items-center gap-[1.5cqw] font-semibold">
-                      <LineIcon name="pin" className="size-[4.5cqw]" />
+                      <Icon name="pin" className="size-[4.5cqw]" />
                       {w["story.mockNear"]}
                     </span>
                     <Target className="border-line rounded-full border px-[3cqw] py-[1.4cqw] font-semibold">
@@ -82,7 +82,7 @@ export function StoryPhone({
                     Diwali Lakshmi puja
                   </p>
                   <p className="text-muted flex items-center gap-[1.5cqw] text-[3.8cqw]">
-                    <LineIcon name="pin" className="size-[4cqw]" />
+                    <Icon name="pin" className="size-[4cqw]" />
                     Shree Sample Mandir, Anytown
                   </p>
                   <MockButton target={n === 1} primary>
@@ -183,7 +183,7 @@ export function StoryPhone({
                   <p className="font-display text-[8cqw] leading-none">Seva</p>
                   <div className="bg-surface border-line shadow-card flex flex-col gap-[2.5cqw] rounded-[5cqw] border p-[4.5cqw]">
                     <p className="flex items-center gap-[2cqw] font-bold">
-                      <LineIcon name="kitchen" className="size-[5cqw]" />
+                      <Icon name="community" className="size-[5cqw]" />
                       {w["story.mockKitchen"]}
                     </p>
                     <p className="text-muted">{w.sevaWhen}</p>
@@ -326,17 +326,5 @@ function Target({
 }
 
 function CalendarIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-[4.5cqw]"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-    >
-      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
-      <path d="M3.5 10h17M8 3v4M16 3v4" />
-    </svg>
-  );
+  return <Icon name="calendar" className="size-[4.5cqw]" />;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -17,18 +18,7 @@ export function MyToranLink({ label, href }: { label: string; href: string }) {
       title={label}
       className={`text-ink hover:bg-sunk hidden h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full px-2.5 whitespace-nowrap no-underline transition-colors min-[1180px]:px-4 lg:inline-flex ${here ? "bg-press/25" : ""}`}
     >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="size-6 shrink-0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      >
-        <path d="M6 3.5h12v17l-6-4-6 4z" />
-        <path d="m12 7 1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z" />
-      </svg>
+      <Icon name="bookmark" className="size-6" />
       <span
         aria-hidden="true"
         className="hidden text-lg font-semibold min-[1180px]:inline"

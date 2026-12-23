@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -300,18 +301,10 @@ export function DirectoryList({
                 disabled={finding === "finding"}
                 className="needs-js border-line-strong bg-surface text-ink hover:border-peacock/60 [&_svg]:text-peacock inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-base font-semibold transition duration-200 active:scale-95 disabled:opacity-60"
               >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
+                <Icon
+                  name="locate"
                   className={`size-5 ${finding === "finding" ? "animate-spin" : ""}`}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                >
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-                </svg>
+                />
                 {finding === "finding"
                   ? t("whatsOn.finding")
                   : t("whatsOn.nearMe")}
@@ -752,32 +745,17 @@ const iconProps = {
 
 function SearchIcon() {
   return (
-    <svg
-      {...iconProps}
+    <Icon
+      name="search"
       className="text-muted pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
-    >
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20l-3.5-3.5" />
-    </svg>
+    />
   );
 }
 
 function PinIcon() {
-  return (
-    <svg {...iconProps} className="size-5">
-      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
-      <circle cx="12" cy="9.5" r="2.5" />
-    </svg>
-  );
+  return <Icon name="pin" className="size-5" />;
 }
 
 function ListIcon() {
-  return (
-    <svg {...iconProps} className="size-5">
-      <path d="M9 6h11M9 12h11M9 18h11" />
-      <circle cx="4.5" cy="6" r="1" fill="currentColor" />
-      <circle cx="4.5" cy="12" r="1" fill="currentColor" />
-      <circle cx="4.5" cy="18" r="1" fill="currentColor" />
-    </svg>
-  );
+  return <Icon name="list" className="size-5" />;
 }

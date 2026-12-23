@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useRef } from "react";
 
@@ -46,17 +47,7 @@ export function SiteMenu({
   return (
     <details ref={menu} className="site-menu">
       <summary className="text-ink hover:bg-sunk inline-flex h-[44px] cursor-pointer list-none items-center gap-[8px] rounded-full px-[12px] text-[18px] font-semibold whitespace-nowrap transition-colors [&::-webkit-details-marker]:hidden">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="size-[24px] shrink-0"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        >
-          <path d="M4 7h16M4 12h16M4 17h16" />
-        </svg>
+        <Icon name="menu" className="size-[24px]" />
         {label}
       </summary>
       <div className="fixed inset-0 z-50">
@@ -79,17 +70,7 @@ export function SiteMenu({
               onClick={shut}
               className="text-ink hover:bg-sunk inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-3 font-semibold"
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="size-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
+              <Icon name="close" className="size-6" />
               {close}
             </button>
           </div>

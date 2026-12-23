@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import { actionPillClass } from "@/components/ui";
 import { pageT } from "@/lib/i18n/page";
 
@@ -38,18 +39,7 @@ export function AddToCalendar({
             : actionPillClass
         }`}
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className={primary ? "size-5" : "size-4"}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        >
-          <rect x="3.5" y="5" width="17" height="15" rx="3" />
-          <path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4" />
-        </svg>
+        <Icon name="calendar-add" className={primary ? "size-5" : "size-4"} />
         {t("calendar.add")}
       </summary>
       <div

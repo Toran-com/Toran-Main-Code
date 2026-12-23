@@ -1,10 +1,10 @@
+import { Icon, KindIcon } from "@/components/icon";
 import { isEventLanguage, languageLabel } from "@/lib/event-languages";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { EventCardView } from "@/components/event-card-view";
-import { KindIcon } from "@/components/kind-icon";
 import { eventCover } from "@/lib/skies";
 import { AddToCalendar } from "@/components/add-to-calendar";
 import { MandirNotices } from "@/components/mandir-notices";
@@ -12,7 +12,6 @@ import { CallAndDirections } from "@/components/call-directions";
 import { DateTile } from "@/components/date-tile";
 import { Morph, morphName } from "@/components/morph";
 import { IWent } from "@/components/i-went";
-import { CalendarIcon, ClockIcon, PinIcon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { Badge, LoadProblem } from "@/components/public-shell";
 import { PlanButton } from "@/components/plan";
@@ -356,7 +355,7 @@ export default async function EventPage({
               >
                 {t("event.alsoAt", { name: mandir.name })}
               </h2>
-              <ul className="grid gap-3">
+              <ul className="grid">
                 {alsoOn.map((e) => (
                   <li key={e.id}>
                     <EventCardView
@@ -364,8 +363,6 @@ export default async function EventPage({
                       href={localePath(eventPath(mandir.slug, e.id))}
                       title={e.title}
                       kind={e.kind}
-                      at={e.next_starts_at}
-                      allDay={e.all_day}
                       when={formatEventStart(e.next_starts_at, e.all_day)}
                       cancelled={e.status === "cancelled"}
                       lang={storedLang()}
@@ -502,7 +499,11 @@ function Details({
   const rows: { label: string; icon: ReactNode; value: ReactNode }[] = [
     {
       label: t("event.when"),
-      icon: event.recurrence ? <CalendarIcon /> : <ClockIcon />,
+      icon: event.recurrence ? (
+        <Icon name="calendar" className="size-5" />
+      ) : (
+        <Icon name="clock" className="size-5" />
+      ),
       value: event.recurrence ? (
         <>
           <strong>{rule ?? t("event.repeats")}</strong>
@@ -517,7 +518,7 @@ function Details({
     },
     {
       label: t("event.where"),
-      icon: <PinIcon />,
+      icon: <Icon name="pin" className="size-5" />,
       value: event.venue_name ? (
         <>
           <strong>{event.venue_name}</strong>
