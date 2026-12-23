@@ -906,16 +906,6 @@ async function Manage({ params, searchParams }: PageProps<"/manage/[slug]">) {
   // The two things done now and then, beside Add events: a notice for
   // visitors, and sharing this week's events. Each opens in a sheet.
   const quickClass = `${actionPillClass} flex-1 basis-40 justify-center`;
-  const quickIcon = {
-    "aria-hidden": true,
-    viewBox: "0 0 24 24",
-    className: "size-5",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 2,
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
-  } as const;
   const settingClass =
     "hover:bg-sunk text-ink flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-3 transition active:scale-[0.99]";
 
