@@ -733,7 +733,6 @@ function MandirGroups({
   );
 }
 
-
 function SearchIcon() {
   return (
     <Icon
