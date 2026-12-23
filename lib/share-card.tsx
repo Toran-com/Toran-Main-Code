@@ -22,8 +22,6 @@ const colour = {
 
 const HEADLINE = "Yrsa";
 const READING = "Mukta";
-// Yrsa's letters are small for their size, as on the site.
-const HEADLINE_SCALE = 1.12;
 const PICTURE_WIDTH = 520;
 
 const read = (...parts: string[]) =>
@@ -132,7 +130,7 @@ function DateTile({ date, big }: { date: string; big: boolean }) {
       <span
         style={{
           fontFamily: HEADLINE,
-          fontSize: 88 * k * HEADLINE_SCALE,
+          fontSize: 88 * k,
           lineHeight: 1,
         }}
       >
@@ -199,7 +197,7 @@ export async function shareCard({
           <div
             style={{
               fontFamily: HEADLINE,
-              fontSize: titleSize * HEADLINE_SCALE,
+              fontSize: titleSize,
               lineHeight: 1.02,
             }}
           >
@@ -323,7 +321,7 @@ export async function seasonPoster({
         <div
           style={{
             fontFamily: HEADLINE,
-            fontSize: titleSize * HEADLINE_SCALE,
+            fontSize: titleSize,
             lineHeight: 1.02,
           }}
         >
@@ -351,7 +349,7 @@ export async function seasonPoster({
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 <div
                   style={{
-                    fontSize: (e.title.length > 44 ? 32 : 38) * HEADLINE_SCALE,
+                    fontSize: e.title.length > 44 ? 32 : 38,
                     fontFamily: HEADLINE,
                     lineHeight: 1.15,
                     maxWidth: 800,

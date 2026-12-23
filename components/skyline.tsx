@@ -1,117 +1,94 @@
-"use client";
-
 import type { CSSProperties } from "react";
 
 // The mandirs along the foot of the home page's welcome (public/art), with
 // what moves in front of them: a saffron flag on each pole, cut in strips
-// that ripple one after another like cloth, and a flame on every diya. Moved
-// by the page's styles alone (app/globals.css, "The home page's sky").
-// Decoration. A client component only so its drawing is sent once, in the
-// page, and not a second time as data.
+// that ripple one after another like cloth, and a flame on every diya.
+// Moved by the page's styles alone (app/globals.css, "The home page's
+// sky"), and only by sliding or fading whole pieces, which a phone's
+// graphics chip does by itself: an older phone stays free to scroll and
+// answer taps. Decoration.
 
 // Where scripts/draw-art.py puts the tops of the two flagpoles, and how big
-// each flag is, on the skyline's own 2400 by 670 drawing.
+// each flag is, on the skyline's own 2400 by 670 drawing (its top is -150).
 const FLAGS = [
-  { x: 650, y: 93, size: 0.6 },
-  { x: 1212, y: -119, size: 1.55 },
+  { x: 650, y: 93, size: 0.6, strips: 6 },
+  { x: 1212, y: -119, size: 1.55, strips: 16 },
 ];
-const STRIPS = 9;
-const DIYAS = Array.from({ length: 17 }, (_, i) => 80 + i * 140);
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
-const round = (v: number) => Math.round(v * 10) / 10;
+const round = (v: number) => Math.round(v * 100) / 100;
 
 export function Skyline({ below = false }: { below?: boolean }) {
-  const glow = below ? "diya-glow-below" : "diya-glow";
   return (
     <div
       aria-hidden="true"
       className={`skyline ${below ? "skyline-below mt-8" : "mt-6 sm:-mt-2"}`}
     >
-      <svg viewBox="0 -150 2400 670" fill="none" className="skyline-life">
-        <defs>
-          <radialGradient id={glow}>
-            <stop stopColor="#ffcf6b" stopOpacity=".8" />
-            <stop offset="1" stopColor="#ffcf6b" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        {FLAGS.map(({ x, y, size }) =>
-          Array.from({ length: STRIPS }, (_, i) => {
-            const long = 66 * size;
-            const tall = 32 * size;
-            const from = i / STRIPS;
-            // A hair of overlap, so no gap shows between strips.
-            const to = Math.min(1, (i + 1.12) / STRIPS);
-            return (
-              <path
-                key={`${x}-${i}`}
-                className="flag-strip"
-                style={
-                  {
-                    "--i": i,
-                    "--wave": `${round(from * 5 * size)}px`,
-                  } as Vars
-                }
-                fill={i % 4 === 2 ? "#f07a10" : "#ff8a1f"}
-                d={`M${round(x + from * long)} ${round(y + (tall / 2) * from)}L${round(x + to * long)} ${round(y + (tall / 2) * to)}V${round(y + tall - (tall / 2) * to)}L${round(x + from * long)} ${round(y + tall - (tall / 2) * from)}z`}
-              />
-            );
-          }),
+      <div className="skyline-life">
+        {/* At the foot of the page the flames in the picture are enough. */}
+        {!below && (
+          <>
+            <i className="diya-light" />
+            <i className="diya-flames" />
+            <i className="diya-flames" />
+          </>
         )}
-        {/* At the foot of the page the diyas in the picture are enough. */}
-        {(below ? [] : DIYAS).map((x, i) => (
-          <g key={x} transform={`translate(${x} 494)`}>
-            <circle
-              r="34"
-              cy="-10"
-              className="diya-halo"
-              fill={`url(#${glow})`}
-              style={{ "--i": i } as Vars}
-            />
-            <path
-              className="diya-flame"
-              style={{ "--i": i } as Vars}
-              d="M0-24q10 12 5 20q-5 6-10 0q-5-8 5-20z"
-              fill="#ffe9ad"
-            />
-          </g>
+        {FLAGS.map(({ x, y, size, strips }) => (
+          <span
+            key={x}
+            className="flag"
+            style={
+              {
+                left: `${round(x / 24)}%`,
+                top: `${round((y + 150) / 6.7)}%`,
+                "--size": size,
+                "--strips": strips,
+              } as Vars
+            }
+          >
+            {Array.from({ length: strips }, (_, i) => (
+              <i key={i} style={{ "--i": i } as Vars} />
+            ))}
+          </span>
         ))}
-      </svg>
+      </div>
     </div>
   );
 }
 
 // The sky behind them: the sun or the moon where it is at this hour
-// (lib/display.ts sets --sky-at), stars at night, and birds going home.
-const STARS = Array.from({ length: 26 }, (_, i) => ({
+// (lib/display.ts sets --sky-at), stars at night in three groups that
+// twinkle in turn, and birds going home.
+const STARS = Array.from({ length: 27 }, (_, i) => ({
   left: (i * 61.8) % 100,
   top: (i * 37.3) % 64,
 }));
 
 export function Sky() {
   return (
-    <div aria-hidden="true" className="absolute inset-0 -z-10">
+    <div aria-hidden="true" className="hero-sky-life absolute inset-0 -z-10">
       <div className="hero-stars">
-        {STARS.map((s, i) => (
-          <i
-            key={i}
-            style={
-              {
-                left: `${round(s.left)}%`,
-                top: `${round(s.top)}%`,
-                "--i": i,
-              } as Vars
-            }
-          />
+        {[0, 1, 2].map((group) => (
+          <div key={group}>
+            {STARS.filter((_, i) => i % 3 === group).map((s) => (
+              <i
+                key={s.left}
+                style={{
+                  left: `${round(s.left)}%`,
+                  top: `${round(s.top)}%`,
+                }}
+              />
+            ))}
+          </div>
         ))}
       </div>
       <div className="hero-orb" />
-      <svg viewBox="0 0 150 60" fill="none" className="hero-birds">
-        <path d="M10 40q9-13 16 0q7-13 16 0" />
-        <path d="M50 24q9-13 16 0q7-13 16 0" />
-        <path d="M62 52q8-11 14 0q6-11 14 0" />
-        <path d="M104 36q8-11 14 0q6-11 14 0" />
-      </svg>
+      <div className="hero-birds">
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
     </div>
   );
 }

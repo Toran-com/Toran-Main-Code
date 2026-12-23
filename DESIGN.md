@@ -335,7 +335,12 @@ speed budget.
   less motion, or when "Less movement" is on in Toran's own menu
   (`html[data-motion="less"]`; `wantsStill()` for what CSS can't stop).
   Anything that moves by itself for longer than five seconds must be
-  stopped by both. Never animate in a way that hides content from someone
+  stopped by both.
+- **Cheap to run:** the home page's sky only slides and fades whole pieces
+  (`transform`, `opacity`), so a phone's graphics chip does the work, and
+  each loop is long with many beats in it, because a page is woken every
+  time a loop starts over. Parts moving inside an SVG don't have this, so
+  only one poster moves at a time. Never animate in a way that hides content from someone
   who can't scroll or animate.
 
 ## Imagery

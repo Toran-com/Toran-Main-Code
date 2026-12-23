@@ -167,47 +167,121 @@ html[data-scrolled] .skyline-below {
   bottom: 0;
   left: 50%;
   width: calc(var(--tall) * 2400 / 670);
-  max-width: none;
   height: var(--tall);
   translate: -50% 0;
+}
+.skyline-life > i {
+  position: absolute;
+}
+/* Nothing moves once it's scrolled out of sight. */
+.skyline-life,
+.hero-sky-life {
+  content-visibility: auto;
 }
 .skyline-below:not([data-scrolled] *) > .skyline-life {
   visibility: hidden;
 }
-.flag-strip {
-  animation: flag-wave 620ms ease-in-out calc(var(--i) * -110ms) infinite
-    alternate;
+/* A flag 66 by 32 on the skyline's drawing (times its --size), narrowing to
+   a point, cut in --strips; each strip rides further the nearer it is to the
+   tip. One turn of its animation holds ten waves: a page is woken each time
+   an animation starts over, and this way that's seldom. */
+.flag {
+  --unit: calc(var(--tall) / 670 * var(--size));
+  position: absolute;
+  width: calc(66 * var(--unit));
+  height: calc(32 * var(--unit));
+}
+.flag > i {
+  --from: calc(var(--i) / var(--strips));
+  /* A hair of overlap, so no gap shows between strips. */
+  --to: min(1, (var(--i) + 1.25) / var(--strips));
+  --ride: calc(4.5 * var(--unit) * var(--from));
+  position: absolute;
+  inset: 0 auto 0 calc(var(--from) * 100%);
+  width: calc((var(--to) - var(--from)) * 100%);
+  background: #ff8a1f;
+  clip-path: polygon(
+    0 calc(var(--from) * 50%),
+    100% calc(var(--to) * 50%),
+    100% calc(100% - var(--to) * 50%),
+    0 calc(100% - var(--from) * 50%)
+  );
+  animation: flag-wave 12.4s ease-in-out calc(var(--from) * -900ms) infinite;
 }
 @keyframes flag-wave {
-  from {
-    transform: translateY(calc(var(--wave) * -1));
+  0%,
+  10%,
+  20%,
+  30%,
+  40%,
+  50%,
+  60%,
+  70%,
+  80%,
+  90%,
+  100% {
+    transform: translateY(calc(var(--ride) * -1));
   }
-  to {
-    transform: translateY(var(--wave));
+  5%,
+  15%,
+  25%,
+  35%,
+  45%,
+  55%,
+  65%,
+  75%,
+  85%,
+  95% {
+    transform: translateY(var(--ride));
   }
 }
-.diya-flame {
-  animation: diya-flicker 1.5s ease-in-out calc(var(--i) * -530ms) infinite;
+/* Every diya's flame in one piece, twice: each leaning its own way, and
+   fading into the other. */
+.diya-flames,
+.diya-light {
+  inset: auto 0 0;
+  --step: calc(var(--tall) * 140 / 670);
+  background-repeat: repeat-x;
+  background-position-x: calc(var(--tall) * 10 / 670);
+}
+.diya-flames {
+  height: calc(var(--tall) * 60 / 670);
+  background-size: var(--step) 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 60'%3E%3Cpath d='M66 6q15 14 10 24q-6 7-12 0q-5-9 2-24z' fill='%23ffe9ad'/%3E%3C/svg%3E");
+  animation: diya-flicker 1.7s ease-in-out infinite alternate;
+}
+.diya-flames + .diya-flames {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 60'%3E%3Cpath d='M75 11q7 12 2 20q-6 6-13 0q-6-9 11-20z' fill='%23ffdf8f'/%3E%3C/svg%3E");
+  animation-direction: alternate-reverse;
 }
 @keyframes diya-flicker {
-  25% {
-    transform: scale(0.92, 1.12) skewX(3deg);
+  0%,
+  18% {
+    opacity: 1;
   }
-  50% {
-    transform: scale(1.06, 0.9) skewX(-4deg);
+  45% {
+    opacity: 0.35;
   }
-  75% {
-    transform: scale(0.96, 1.06) skewX(2deg);
+  60% {
+    opacity: 0.8;
   }
-}
-.diya-halo {
-  opacity: 0.8;
-  animation: diya-halo 2.1s ease-in-out calc(var(--i) * -370ms) infinite
-    alternate;
-}
-@keyframes diya-halo {
   to {
-    opacity: 0.4;
+    opacity: 0;
+  }
+}
+.diya-light {
+  height: calc(var(--tall) * 90 / 670);
+  background-size: var(--step) 100%;
+  background-image: radial-gradient(
+    closest-side,
+    rgb(255 207 107 / 0.75),
+    rgb(255 207 107 / 0)
+  );
+  animation: diya-light 2.3s ease-in-out infinite alternate;
+}
+@keyframes diya-light {
+  to {
+    opacity: 0.45;
   }
 }
 @property --at {
@@ -250,14 +324,23 @@ html[data-sky="night"] .hero-orb {
 html[data-sky="night"] .hero-stars {
   display: block;
 }
-.hero-stars > i {
+.hero-stars > div {
+  position: absolute;
+  inset: 0;
+  animation: star-twinkle 2.8s ease-in-out infinite alternate;
+}
+.hero-stars > :nth-child(2) {
+  animation-delay: -1s;
+}
+.hero-stars > :nth-child(3) {
+  animation-delay: -2s;
+}
+.hero-stars i {
   position: absolute;
   width: 3px;
   height: 3px;
   border-radius: 50%;
   background: #fff;
-  animation: star-twinkle 3s ease-in-out calc(var(--i) * -700ms) infinite
-    alternate;
 }
 @keyframes star-twinkle {
   to {
@@ -270,25 +353,40 @@ html[data-sky="night"] .hero-stars {
   bottom: calc(clamp(13.5rem, 27.9vw, 27rem) * 0.86);
   left: 0;
   width: clamp(5.5rem, 10vw, 9rem);
-  stroke: rgb(255 255 255 / 0.8);
-  stroke-width: 3;
-  stroke-linecap: round;
+  aspect-ratio: 150 / 60;
   transform: translateX(-11rem);
   animation: birds-cross 32s linear 1.5s infinite;
 }
 html[data-sky="night"] .hero-birds {
   display: none;
 }
-.hero-birds > path {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: bird-flap 520ms ease-in-out infinite alternate;
+.hero-birds > i {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: 23%;
+  height: 24%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 14'%3E%3Cpath d='M1 13q9-15 16 0q7-15 16 0' fill='none' stroke='%23fff' stroke-opacity='.8' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transform-origin: 50% 90%;
+  animation: bird-flap 10.4s ease-in-out infinite;
+  --x: 6;
+  --y: 48;
 }
-.hero-birds > :nth-child(2n) {
+.hero-birds > :nth-child(2) {
+  --x: 33;
+  --y: 20;
   animation-delay: -210ms;
 }
-.hero-birds > :nth-child(3n) {
+.hero-birds > :nth-child(3) {
+  --x: 42;
+  --y: 72;
   animation-delay: -350ms;
+}
+.hero-birds > :nth-child(4) {
+  --x: 68;
+  --y: 42;
+  animation-delay: -120ms;
 }
 @keyframes birds-cross {
   70%,
@@ -297,8 +395,30 @@ html[data-sky="night"] .hero-birds {
   }
 }
 @keyframes bird-flap {
-  to {
+  5%,
+  15%,
+  25%,
+  35%,
+  45%,
+  55%,
+  65%,
+  75%,
+  85%,
+  95% {
     transform: scaleY(0.25);
+  }
+  0%,
+  10%,
+  20%,
+  30%,
+  40%,
+  50%,
+  60%,
+  70%,
+  80%,
+  90%,
+  100% {
+    transform: none;
   }
 }
 /* The headline's words, each rising from behind its own line. The room
